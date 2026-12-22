@@ -1,20 +1,28 @@
 /* Custom Trip Palette Override Template */
 @layer tokens {
   :root {
+    --tp-primary-deep: #1a252f;
+    --tp-on-primary-accent: #bfdbfe;
     --tp-splash-bg: radial-gradient(circle at 50% 42%, #34495e 0%, #1c2833 60%, #0d141a 100%);
     --tp-splash-glow: #bfdbfe;
     --tp-splash-kicker: #93c5fd;
     --tp-hero-date: #bfdbfe;
     --tp-pin-default: #2c3e50;
+    --tp-pin-must: #b91c1c;
+    --tp-pin-stay: #b45309;
+    --tp-pin-food: #15803d;
+    --tp-pin-transit: #1d4ed8;
   }
 
   [data-theme="light"] {
     --tp-primary: #2c3e50;
     --tp-primary-hover: #3b536b;
-    --tp-primary-deep: #1a252f;
-    --tp-secondary: #2563eb;
-    --tp-secondary-soft: rgba(37, 99, 235, 0.12);
-    --tp-highlight: #c0392b;
+    --tp-secondary: #1d4ed8;
+    --tp-secondary-soft: rgba(29, 78, 216, 0.11);
+    --tp-highlight: #b91c1c;
+    --tp-on-primary: #ffffff;
+    --tp-on-secondary: #ffffff;
+    --tp-on-highlight: #ffffff;
   }
 
   [data-theme="dark"] {
@@ -23,6 +31,9 @@
     --tp-secondary: #60a5fa;
     --tp-secondary-soft: rgba(96, 165, 250, 0.18);
     --tp-highlight: #f87171;
+    --tp-on-primary: #0b1523;
+    --tp-on-secondary: #081526;
+    --tp-on-highlight: #1a0707;
     --t3-accent-solid: #2563eb;
     --t3-accent-solid-hover: #1d4ed8;
   }

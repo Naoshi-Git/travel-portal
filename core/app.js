@@ -3,6 +3,7 @@
    Loads trips/manifest.json + trips/<id>/data.json + trips/<id>/theme.css
    ========================================================================== */
 
+import { esc, safeHref, prefersReducedMotion } from './utils.js';
 import {
   isStandalone,
   detectInstallEnv,
@@ -22,22 +23,37 @@ const GLOBAL_KEYS = {
 };
 
 const SVG_ICONS = {
-  chevronLeft: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
-  chevronRight: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
-  car: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/><path d="M5 12h14"/></svg>',
-  train: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="14" rx="2"/><path d="M4 11h16M8 17l-2 4m10-4l2 4"/><circle cx="8" cy="14" r="1"/><circle cx="16" cy="14" r="1"/></svg>',
-  calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
-  pin: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>',
-  book: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
-  stay: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>',
-  cube: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>',
-  layers: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
-  maximize: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
-  directions: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>',
-  external: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
-  phone: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
-  share: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0-12l-4 4m4-4l4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
-  close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+  chevronLeft: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  chevronRight: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>',
+  car: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/><path d="M5 12h14"/></svg>',
+  train: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="14" rx="2"/><path d="M4 11h16M8 17l-2 4m10-4l2 4"/><circle cx="8" cy="14" r="1"/><circle cx="16" cy="14" r="1"/></svg>',
+  bus: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M3 10h18M7 17v2m10-2v2"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/></svg>',
+  flight: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>',
+  walk: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M10 21l2-7 3 3v4M9 12l3-3 3 2 3 1M8 17l2-5"/></svg>',
+  ferry: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16l2-6h12l2 6M2 19c2 1 4 1 6 0s4-1 6 0 4 1 6 0M9 10V6h6v4"/></svg>',
+  clock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  wallet: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h2"/></svg>',
+  calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  pin: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>',
+  book: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  stay: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>',
+  cube: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>',
+  layers: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+  maximize: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
+  directions: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>',
+  external: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
+  phone: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+  share: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0-12l-4 4m4-4l4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
+  close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+};
+
+const TRANSIT_ICON_MAP = {
+  train: SVG_ICONS.train,
+  bus: SVG_ICONS.bus,
+  flight: SVG_ICONS.flight,
+  walk: SVG_ICONS.walk,
+  ferry: SVG_ICONS.ferry,
+  car: SVG_ICONS.car
 };
 
 const QUICK_ICON_MAP = {
@@ -53,12 +69,23 @@ let manifest = { defaultTripId: '', trips: [] };
 let trip = null;
 let splashTimer = null;
 let heroAutoTimer = null;
+let clockTimer = null;
 let loadSeq = 0;
+let lastFocusedEl = null;
+let sheetKeyHandler = null;
+let suppressHeroClick = false;
 
-function safeHref(url) {
-  const s = String(url ?? '').trim();
-  if (/^(?:https?:|tel:|\.?\/)/i.test(s)) return s;
-  return '#';
+function loadJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw !== null ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveJson(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
 }
 
 function loadLegacyJson(newKey, legacyKey, fallback) {
@@ -74,6 +101,7 @@ const state = {
   planDayIdx: 0,
   dayCourseMap: {},
   planSlideDir: null,
+  checklistOpen: false,
   mapFilter: 'all',
   mapLayer: 'pale',
   selectedSpotId: null,
@@ -81,30 +109,10 @@ const state = {
   guideChapterId: null,
   guideZoom: { scale: 1, x: 0, y: 0 },
   openDiscoveryId: null,
+  tipFilter: 'all',
   checklist: {},
   pwaDismissed: loadLegacyJson(GLOBAL_KEYS.pwaDismissed, 'ymg26_pwa_dismissed', false)
 };
-
-function loadJson(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw !== null ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function saveJson(key, val) {
-  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
-}
-
-function esc(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
 
 function showToast(msg) {
   const el = document.getElementById('toast');
@@ -112,7 +120,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add('is-show');
   clearTimeout(el._t);
-  el._t = setTimeout(() => el.classList.remove('is-show'), 2100);
+  el._t = setTimeout(() => el.classList.remove('is-show'), 2300);
 }
 
 function isIOSDevice() {
@@ -120,15 +128,14 @@ function isIOSDevice() {
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 
-function googleMapsUrl(spot) {
-  return `https://www.google.com/maps/dir/?api=1&destination=${spot.lat},${spot.lng}&travelmode=driving`;
+function resolveTravelMode(spot) {
+  const mode = spot?.travelMode || trip?.meta?.defaultTravelMode || 'driving';
+  return ['driving', 'transit', 'walking', 'bicycling'].includes(mode) ? mode : 'driving';
 }
 
-function openGoogleMapsApp(spot, event) {
-  if (isIOSDevice()) {
-    if (event) event.preventDefault();
-    window.location.href = `comgooglemaps://?daddr=${spot.lat},${spot.lng}&directionsmode=driving`;
-  }
+function googleMapsUrl(spot) {
+  const mode = resolveTravelMode(spot);
+  return `https://www.google.com/maps/dir/?api=1&destination=${spot.lat},${spot.lng}&travelmode=${encodeURIComponent(mode)}`;
 }
 
 function tripStorageKey(name) {
@@ -145,6 +152,61 @@ function getHeroBadgeText() {
   return trip.meta?.heroBadge || trip.meta?.dateRange || '';
 }
 
+function formatLocalClock(tz) {
+  try {
+    return new Intl.DateTimeFormat('ja-JP', {
+      timeZone: tz,
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    }).format(new Date());
+  } catch {
+    return '';
+  }
+}
+
+function getTzOffsetMinutes(tz, date = new Date()) {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      timeZoneName: 'shortOffset'
+    }).formatToParts(date);
+    const raw = (parts.find((p) => p.type === 'timeZoneName')?.value || '').trim();
+    if (raw === 'GMT' || raw === 'UTC') return 0;
+    const m = raw.match(/(?:GMT|UTC)([+-])(\d{1,2})(?::(\d{2}))?/);
+    if (!m) return null;
+    const sign = m[1] === '-' ? -1 : 1;
+    return sign * (Number(m[2]) * 60 + Number(m[3] || 0));
+  } catch {
+    return null;
+  }
+}
+
+function formatOffsetFromJst(tz, fallback = '') {
+  const localMin = getTzOffsetMinutes(tz);
+  const jstMin = 9 * 60;
+  if (localMin === null) return fallback;
+  const diffHours = (localMin - jstMin) / 60;
+  const sign = diffHours >= 0 ? '+' : '';
+  const rounded = Number.isInteger(diffHours) ? String(diffHours) : diffHours.toFixed(1);
+  return `${sign}${rounded}時間`;
+}
+
+function updateLiveClocks() {
+  document.querySelectorAll('[data-live-tz]').forEach((el) => {
+    const text = formatLocalClock(el.dataset.liveTz);
+    if (text) el.textContent = text;
+  });
+}
+
+function startClockTimer() {
+  clearInterval(clockTimer);
+  if (!trip?.meta?.timezones?.length) return;
+  clockTimer = setInterval(() => {
+    if (state.tab === 'home' && document.visibilityState === 'visible') updateLiveClocks();
+  }, 30000);
+}
+
 const mapCtrl = createMapController({
   esc,
   icons: SVG_ICONS,
@@ -153,8 +215,21 @@ const mapCtrl = createMapController({
 });
 
 /* ---- Theme & Document Metadata ---- */
+function syncThemeColorMeta() {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const color = isDark ? '#0c0f14' : (trip?.meta?.themeColor || '#0B3C5D');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+}
+
 function initTheme() {
-  document.documentElement.setAttribute('data-theme', loadLegacyJson(GLOBAL_KEYS.theme, 'ymg26_theme', 'light'));
+  const saved = loadLegacyJson(GLOBAL_KEYS.theme, 'ymg26_theme', null);
+  const initial = saved === 'dark' || saved === 'light'
+    ? saved
+    : window.matchMedia?.('(prefers-color-scheme: dark)')?.matches
+      ? 'dark'
+      : 'light';
+  document.documentElement.setAttribute('data-theme', initial);
+  syncThemeColorMeta();
 }
 
 function toggleTheme() {
@@ -162,6 +237,8 @@ function toggleTheme() {
   const next = cur === 'dark' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', next);
   saveJson(GLOBAL_KEYS.theme, next);
+  syncThemeColorMeta();
+  mapCtrl.refreshTheme();
   showToast(next === 'dark' ? 'ダークテーマ' : 'ライトテーマ');
 }
 
@@ -169,8 +246,8 @@ function applyTripChrome() {
   const m = trip.meta || {};
   document.title = m.pageTitle || `${m.brand || trip.id}｜Travel Portal`;
   document.querySelector('meta[name="description"]')?.setAttribute('content', m.description || '');
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', m.themeColor || '#0B3C5D');
   document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', m.pwaTitle || m.brand || 'Travel Portal');
+  syncThemeColorMeta();
 
   document.getElementById('topbar-title').textContent = m.brand || trip.id.toUpperCase();
   document.getElementById('topbar-sub').textContent = m.dateRange || '';
@@ -178,30 +255,64 @@ function applyTripChrome() {
   document.getElementById('nav-guide-label').textContent = m.guideTabLabel || 'ガイド';
 }
 
-function loadThemeStylesheet(tripId) {
+/* Double-buffered stylesheet swap prevents FOUC & racing rapid trip switches */
+function loadThemeStylesheet(tripId, seq) {
   return new Promise((resolve) => {
-    const link = document.getElementById('trip-theme-css');
-    if (!link) { resolve(); return; }
     const targetHref = `./trips/${encodeURIComponent(tripId)}/theme.css`;
-    if (link.getAttribute('href') === targetHref) { resolve(); return; }
+    const currentLink = document.getElementById('trip-theme-css');
+    if (currentLink && currentLink.getAttribute('href') === targetHref) {
+      resolve();
+      return;
+    }
+
+    document.querySelectorAll('link[data-trip-theme="loading"]').forEach((el) => el.remove());
+    const nextLink = document.createElement('link');
+    nextLink.rel = 'stylesheet';
+    nextLink.href = targetHref;
+    nextLink.dataset.tripTheme = 'loading';
+
     let done = false;
-    const finish = () => { if (!done) { done = true; resolve(); } };
-    const t = setTimeout(finish, 1200);
-    link.onload = () => { clearTimeout(t); finish(); };
-    link.onerror = () => { clearTimeout(t); finish(); };
-    link.href = targetHref;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(t);
+      if (seq !== loadSeq) {
+        nextLink.remove();
+        resolve();
+        return;
+      }
+      if (currentLink) currentLink.remove();
+      nextLink.removeAttribute('data-trip-theme');
+      nextLink.id = 'trip-theme-css';
+      resolve();
+    };
+    const t = setTimeout(finish, 1500);
+    nextLink.onload = finish;
+    nextLink.onerror = finish;
+
+    if (currentLink?.parentNode) currentLink.parentNode.insertBefore(nextLink, currentLink.nextSibling);
+    else document.head.appendChild(nextLink);
   });
 }
 
 /* ---- Opening Splash ---- */
+function dismissSplashImmediate() {
+  clearTimeout(splashTimer);
+  document.getElementById('opening-splash')?.classList.add('is-hidden');
+}
+
 function renderSplash(forceShow = false) {
   const root = document.getElementById('splash-root');
   const sp = trip?.splash;
   if (!root || !sp) return;
+  if (!forceShow && prefersReducedMotion()) {
+    root.innerHTML = '';
+    return;
+  }
 
   const svgBlock = sp.svgPath
     ? `
-      <svg class="splash-svg" viewBox="${esc(sp.viewBox || '22 20 178 136')}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <svg class="splash-svg" viewBox="${esc(sp.viewBox || '0 0 200 150')}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
           <filter id="tp-edge-glow" x="-30%" y="-30%" width="160%" height="160%">
             <feGaussianBlur stdDeviation="2.8" result="blur" />
@@ -223,7 +334,7 @@ function renderSplash(forceShow = false) {
         ${svgBlock}
         <div class="splash-copy" id="splash-copy">
           <div class="splash-kicker">${esc(sp.kicker || 'TRAVEL PORTAL')}</div>
-          <h1 class="splash-title">${esc(sp.title || trip.meta?.brand || '')}</h1>
+          <div class="splash-title">${esc(sp.title || trip.meta?.brand || '')}</div>
         </div>
       </div>
       <div class="splash-bottom" id="splash-bottom">
@@ -239,7 +350,7 @@ function renderSplash(forceShow = false) {
   const copyEl = document.getElementById('splash-copy');
   const bottomEl = document.getElementById('splash-bottom');
 
-  if (corePath && typeof corePath.getTotalLength === 'function') {
+  if (corePath && typeof corePath.getTotalLength === 'function' && !prefersReducedMotion()) {
     const len = Math.ceil(corePath.getTotalLength()) + 4;
     [corePath, glowPath].forEach((p) => {
       if (!p) return;
@@ -262,26 +373,28 @@ function renderSplash(forceShow = false) {
       });
     });
   } else {
-    requestAnimationFrame(() => {
-      copyEl?.classList.add('is-visible');
-      setTimeout(() => bottomEl?.classList.add('is-visible'), 220);
-    });
+    copyEl?.classList.add('is-visible');
+    bottomEl?.classList.add('is-visible');
   }
 
-  const dismiss = () => {
-    clearTimeout(splashTimer);
-    splashEl?.classList.add('is-hidden');
-  };
-  splashEl.addEventListener('click', dismiss);
+  splashEl.addEventListener('click', dismissSplashImmediate);
   splashEl.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') dismiss();
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      dismissSplashImmediate();
+    }
   });
 
   clearTimeout(splashTimer);
-  splashTimer = setTimeout(dismiss, forceShow ? 2350 : sp.svgPath ? 2150 : 1450);
+  splashTimer = setTimeout(dismissSplashImmediate, forceShow ? 2350 : sp.svgPath ? 2150 : 1450);
 }
 
-/* ---- Bottom Sheet ---- */
+/* ---- Bottom Sheet (with focus trap, inert background & Escape close) ---- */
+function getFocusableIn(container) {
+  return [...container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+    .filter((el) => el.offsetParent !== null);
+}
+
 function initSheetTouchDrag() {
   const backdrop = document.getElementById('sheet-backdrop');
   const panel = backdrop?.querySelector('.sheet-panel');
@@ -335,19 +448,78 @@ function openSheet(innerHtml, { mapMode = false } = {}) {
   const backdrop = document.getElementById('sheet-backdrop');
   const content = document.getElementById('sheet-content');
   const panel = backdrop?.querySelector('.sheet-panel');
+  const shell = document.querySelector('.app-shell');
   if (!backdrop || !content) return;
+
+  if (!backdrop.classList.contains('is-open')) {
+    lastFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  }
   if (panel) { panel.scrollTop = 0; panel.style.transform = ''; }
   backdrop.style.opacity = '';
   backdrop.classList.toggle('is-map-sheet', mapMode);
   content.innerHTML = innerHtml;
+
+  const heading = content.querySelector('h2');
+  if (heading) {
+    heading.id = 'sheet-title';
+    backdrop.setAttribute('aria-labelledby', 'sheet-title');
+  } else {
+    backdrop.removeAttribute('aria-labelledby');
+  }
+
+  backdrop.setAttribute('aria-hidden', 'false');
   backdrop.classList.add('is-open');
+  if (shell) shell.inert = true;
+
+  if (sheetKeyHandler) document.removeEventListener('keydown', sheetKeyHandler);
+  sheetKeyHandler = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeSheet();
+      return;
+    }
+    if (e.key === 'Tab' && panel) {
+      const focusable = getFocusableIn(panel);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  };
+  document.addEventListener('keydown', sheetKeyHandler);
+
+  requestAnimationFrame(() => {
+    const target = content.querySelector('#sheet-close-btn') || (panel ? getFocusableIn(panel)[0] : null);
+    target?.focus({ preventScroll: true });
+  });
 }
 
-function closeSheet() {
-  document.getElementById('sheet-backdrop')?.classList.remove('is-open');
+function closeSheet({ restoreFocus = true } = {}) {
+  const backdrop = document.getElementById('sheet-backdrop');
+  const shell = document.querySelector('.app-shell');
+  if (!backdrop) return;
+  const wasOpen = backdrop.classList.contains('is-open');
+  backdrop.classList.remove('is-open');
+  backdrop.setAttribute('aria-hidden', 'true');
+  if (shell) shell.inert = false;
+  if (sheetKeyHandler) {
+    document.removeEventListener('keydown', sheetKeyHandler);
+    sheetKeyHandler = null;
+  }
+  if (wasOpen && restoreFocus && lastFocusedEl && document.contains(lastFocusedEl)) {
+    lastFocusedEl.focus({ preventScroll: true });
+  }
+  lastFocusedEl = null;
 }
 
 function openSpotSheet(spotId, { fromMap = false } = {}) {
+  if (!trip) return;
   const spot = trip.spots?.find((s) => s.id === spotId);
   if (!spot) return;
 
@@ -379,6 +551,7 @@ function openSpotSheet(spotId, { fromMap = false } = {}) {
     <div class="gm-meta-line">
       ${spot.must ? '<span class="status-badge status-closed">MUST</span>' : ''}
       <span>${esc(catLabel)}</span>
+      ${spot.area ? `<span>·</span><span>${esc(spot.area)}</span>` : ''}
       ${spot.guideBadge ? `<span>·</span><span>${esc(spot.guideBadge)}</span>` : ''}
       ${distText ? `<span>·</span><span>${esc(distText)}</span>` : ''}
     </div>
@@ -405,7 +578,7 @@ function openSpotSheet(spotId, { fromMap = false } = {}) {
     <div class="sheet-meta-list">
       ${
         spot.address
-          ? `<div class="sheet-meta-row"><span class="sheet-meta-k">住所</span><span class="sheet-meta-v"><a class="sheet-link-inline" id="sheet-address-map-btn" href="${googleMapsUrl(spot)}" target="_blank" rel="noopener noreferrer">${esc(spot.address)} ↗</a></span></div>`
+          ? `<div class="sheet-meta-row"><span class="sheet-meta-k">所在地</span><span class="sheet-meta-v"><a class="sheet-link-inline" id="sheet-address-map-btn" href="${googleMapsUrl(spot)}" target="_blank" rel="noopener noreferrer">${esc(spot.address)} ↗</a></span></div>`
           : ''
       }
       ${
@@ -422,9 +595,7 @@ function openSpotSheet(spotId, { fromMap = false } = {}) {
     requestAnimationFrame(() => mapCtrl.centerSpot(spot, { sheetOpen: true, animate: true }));
   }
 
-  document.getElementById('sheet-close-btn')?.addEventListener('click', closeSheet);
-  document.getElementById('sheet-directions-btn')?.addEventListener('click', (e) => openGoogleMapsApp(spot, e));
-  document.getElementById('sheet-address-map-btn')?.addEventListener('click', (e) => openGoogleMapsApp(spot, e));
+  document.getElementById('sheet-close-btn')?.addEventListener('click', () => closeSheet());
   document.getElementById('sheet-share-btn')?.addEventListener('click', async () => {
     const shareText = `${spot.name}${spot.address ? `（${spot.address}）` : ''}`;
     const shareUrl = googleMapsUrl(spot);
@@ -437,17 +608,19 @@ function openSpotSheet(spotId, { fromMap = false } = {}) {
     } catch {}
   });
   document.getElementById('sheet-go-map')?.addEventListener('click', () => {
-    closeSheet();
+    closeSheet({ restoreFocus: false });
     state.selectedSpotId = spot.id;
     switchTab('map');
   });
   document.getElementById('sheet-guide-btn')?.addEventListener('click', (e) => {
-    closeSheet();
-    openGuideChapter(e.currentTarget.dataset.openGuide);
+    const chId = e.currentTarget.dataset.openGuide;
+    closeSheet({ restoreFocus: false });
+    openGuideChapter(chId);
   });
 }
 
 function openTripSwitcherSheet() {
+  if (!manifest.trips?.length) return;
   const cardsHtml = (manifest.trips || [])
     .map((item) => {
       const isCur = item.id === trip?.id;
@@ -482,11 +655,11 @@ function openTripSwitcherSheet() {
     <div class="portal-trip-list">${cardsHtml}</div>
   `);
 
-  document.getElementById('sheet-close-btn')?.addEventListener('click', closeSheet);
+  document.getElementById('sheet-close-btn')?.addEventListener('click', () => closeSheet());
   document.querySelectorAll('[data-switch-trip]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const nextId = btn.dataset.switchTrip;
-      closeSheet();
+      closeSheet({ restoreFocus: false });
       if (nextId !== trip?.id) {
         try {
           await loadTrip(nextId, { pushHistory: true, playSplash: false });
@@ -499,6 +672,7 @@ function openTripSwitcherSheet() {
 }
 
 function openPwaSheet() {
+  if (!trip) return;
   const env = detectInstallEnv();
   const envLabel = {
     'ios-safari': 'iOS Safari',
@@ -526,15 +700,18 @@ function openPwaSheet() {
     </div>
   `);
 
-  document.getElementById('sheet-close-btn')?.addEventListener('click', closeSheet);
+  document.getElementById('sheet-close-btn')?.addEventListener('click', () => closeSheet());
   document.getElementById('btn-replay-splash')?.addEventListener('click', () => {
-    closeSheet();
+    closeSheet({ restoreFocus: false });
     renderSplash(true);
   });
   document.getElementById('btn-clear-cache')?.addEventListener('click', async () => {
-    closeSheet();
-    showToast('最新版を取得しています…');
-    await clearPwaCache();
+    closeSheet({ restoreFocus: false });
+    showToast('接続を確認して最新版を取得しています…');
+    const result = await clearPwaCache();
+    if (result && result.ok === false) {
+      showToast('オフラインのためキャッシュ更新を中止しました（既存データを保持）');
+    }
   });
 }
 
@@ -552,6 +729,7 @@ function updateHeroSlide(idx) {
 
 function startHeroAuto() {
   clearInterval(heroAutoTimer);
+  if (prefersReducedMotion()) return;
   heroAutoTimer = setInterval(() => {
     if (state.tab === 'home' && document.visibilityState === 'visible') updateHeroSlide(state.heroIndex + 1);
   }, 4600);
@@ -567,7 +745,7 @@ function renderFooterCredits() {
       <details class="credits-details">
         <summary>
           <span>${esc(credits.summary || '写真クレジット・出典情報')}</span>
-          <span>▾</span>
+          <span aria-hidden="true">▾</span>
         </summary>
         <ul class="credits-list">
           ${photos.map((c) => `<li>${esc(c.label)}: <a href="${esc(safeHref(c.url))}" target="_blank" rel="noopener noreferrer">${esc(c.author)}</a> (${esc(c.license)})</li>`).join('')}
@@ -576,6 +754,33 @@ function renderFooterCredits() {
       </details>
     </footer>
   `;
+}
+
+function renderTravelInfoStrip() {
+  const tzs = trip.meta?.timezones || [];
+  const currencies = trip.meta?.currencies || [];
+  if (!tzs.length && !currencies.length) return '';
+  const chips = [];
+  tzs.forEach((tz) => {
+    const nowText = formatLocalClock(tz.iana);
+    const dynOffset = tz.iana ? formatOffsetFromJst(tz.iana, tz.offsetFromJst || '') : (tz.offsetFromJst || '');
+    chips.push(`
+      <div class="info-chip">
+        ${SVG_ICONS.clock}
+        <span>${esc(tz.label)}${dynOffset ? `（日本 ${esc(dynOffset)}）` : ''}</span>
+        ${nowText ? `<strong data-live-tz="${esc(tz.iana)}">${esc(nowText)}</strong>` : ''}
+      </div>
+    `);
+  });
+  currencies.forEach((cur) => {
+    chips.push(`
+      <div class="info-chip">
+        ${SVG_ICONS.wallet}
+        <span>${esc(cur.code)}${cur.note ? ` · ${esc(cur.note)}` : ''}</span>
+      </div>
+    `);
+  });
+  return `<div class="travel-info-strip">${chips.join('')}</div>`;
 }
 
 function renderCallout() {
@@ -595,6 +800,38 @@ function renderCallout() {
 }
 
 function renderStayCard() {
+  if (Array.isArray(trip.home?.stays) && trip.home.stays.length > 0) {
+    const cards = trip.home.stays
+      .map(
+        (st) => `
+          <button type="button" class="stay-mini-card" ${st.spotId ? `data-spot-id="${esc(st.spotId)}"` : ''}>
+            <img class="stay-mini-thumb" src="${esc(st.photo)}" alt="${esc(st.city)}" loading="lazy" decoding="async">
+            <div class="stay-mini-body">
+              <div class="stay-mini-top">
+                <span class="stay-mini-city">${esc(st.city)}</span>
+                ${st.badge ? `<span class="status-badge status-guide">${esc(st.badge)}</span>` : ''}
+              </div>
+              <p class="stay-mini-note">${esc(st.note)}</p>
+              ${
+                Array.isArray(st.highlights) && st.highlights.length
+                  ? `<div class="stay-mini-chips">${st.highlights.map((h) => `<span class="stay-mini-chip">${esc(h)}</span>`).join('')}</div>`
+                  : ''
+              }
+            </div>
+          </button>
+        `
+      )
+      .join('');
+    return `
+      <section class="section">
+        <div class="section-head">
+          <h3 class="section-title">${esc(trip.home.staysTitle || 'エリア別 滞在拠点ガイド')}</h3>
+        </div>
+        <div class="stays-multi-list">${cards}</div>
+      </section>
+    `;
+  }
+
   const st = trip.home?.stay;
   if (!st) return '';
   const meterHtml = st.meter
@@ -629,7 +866,7 @@ function renderStayCard() {
         ${hasViewer && st.guideChapterId ? `<button type="button" class="status-badge status-guide" data-open-guide="${esc(st.guideChapterId)}">${esc(st.guideBadgeLabel || 'ガイド')}</button>` : ''}
       </div>
       <div class="stay-card">
-        <div class="stay-media" ${st.spotId ? `data-spot-id="${esc(st.spotId)}"` : ''}>
+        <div class="stay-media" ${st.spotId ? `data-spot-id="${esc(st.spotId)}" role="button" tabindex="0" aria-label="${esc(st.name)}の詳細を見る"` : ''}>
           <img src="${esc(st.photo)}" alt="${esc(st.name)}">
           ${st.badge ? `<span class="stay-media-badge">${esc(st.badge)}</span>` : ''}
         </div>
@@ -682,23 +919,26 @@ function renderHome() {
       const s = trip.spots?.find((x) => x.id === spotId);
       if (!s) return '';
       const subText = s.mapSubline || (s.schedule?.[0] ? `${s.schedule[0].label} ${s.schedule[0].text}` : s.tagline);
+      const guideBtn = hasViewer && s.guideChapterId
+        ? `<button type="button" class="mosaic-badge is-guide-link" data-open-guide="${esc(s.guideChapterId)}">${esc(s.guideBadge || 'ガイド')}</button>`
+        : s.area
+          ? `<span class="mosaic-badge mosaic-area-tag">${esc(s.area)}</span>`
+          : '';
       return `
-        <article class="mosaic-card ${wide ? 'is-wide' : ''}" data-spot-id="${esc(s.id)}" role="button" tabindex="0">
-          <img src="${esc(s.photo)}" alt="${esc(s.name)}" loading="lazy" decoding="async">
-          <div class="mosaic-overlay">
-            <div class="mosaic-top">
-              <span class="mosaic-badge ${s.must ? 'is-must' : ''}">${s.must ? 'MUST' : esc(s.dayBadge || `DAY ${s.day}`)}</span>
-              ${
-                hasViewer && s.guideChapterId
-                  ? `<button type="button" class="mosaic-badge is-guide-link" data-open-guide="${esc(s.guideChapterId)}" data-stop-prop>${esc(s.guideBadge || 'ガイド')}</button>`
-                  : s.area ? `<span class="mosaic-badge">${esc(s.area)}</span>` : ''
-              }
+        <article class="mosaic-card ${wide ? 'is-wide' : ''}">
+          <button type="button" class="mosaic-main-btn" data-spot-id="${esc(s.id)}" aria-label="${esc(s.name)}の詳細を表示">
+            <img src="${esc(s.photo)}" alt="${esc(s.name)}" loading="lazy" decoding="async">
+            <div class="mosaic-overlay">
+              <div class="mosaic-top">
+                <span class="mosaic-badge ${s.must ? 'is-must' : ''}">${s.must ? 'MUST' : esc(s.dayBadge || `DAY ${s.day}`)}</span>
+              </div>
+              <div>
+                <div class="mosaic-name">${esc(s.shortName)}</div>
+                <div class="mosaic-sub">${esc(subText)}</div>
+              </div>
             </div>
-            <div>
-              <div class="mosaic-name">${esc(s.shortName)}</div>
-              <div class="mosaic-sub">${esc(subText)}</div>
-            </div>
-          </div>
+          </button>
+          ${guideBtn}
         </article>
       `;
     })
@@ -711,7 +951,7 @@ function renderHome() {
       <section class="hero-carousel" id="hero-carousel">
         <div class="hero-track" id="hero-track" style="transform:translateX(-${state.heroIndex * 100}%);">
           ${slides
-            .map((sl) => `<div class="hero-slide" data-spot-id="${esc(sl.spotId)}"><img class="hero-img" src="${esc(sl.photo)}" alt="${esc(sl.tag)}"></div>`)
+            .map((sl) => `<div class="hero-slide" data-spot-id="${esc(sl.spotId)}" data-hero-slide role="button" tabindex="0" aria-label="${esc(sl.tag)}の詳細を表示"><img class="hero-img" src="${esc(sl.photo)}" alt="${esc(sl.tag)}"></div>`)
             .join('')}
         </div>
         <div class="hero-scrim"></div>
@@ -722,7 +962,7 @@ function renderHome() {
         ${slides.length > 1 ? `<button class="hero-nav-btn prev" id="hero-prev" aria-label="前の写真">${SVG_ICONS.chevronLeft}</button><button class="hero-nav-btn next" id="hero-next" aria-label="次の写真">${SVG_ICONS.chevronRight}</button>` : ''}
         <div class="hero-body">
           <div class="hero-date">${esc(trip.meta?.dateRange || '')}</div>
-          <h2 class="hero-title">${esc(home.heroTitle || trip.meta?.subtitle || '')}</h2>
+          <h1 class="hero-title">${esc(home.heroTitle || trip.meta?.subtitle || '')}</h1>
           ${home.heroMeta ? `<div class="hero-meta">${SVG_ICONS.stay}<span>${esc(home.heroMeta)}</span></div>` : ''}
         </div>
         ${slides.length > 1 ? `<div class="hero-dots">${slides.map((_, i) => `<button class="hero-dot ${i === state.heroIndex ? 'is-active' : ''}" data-hero-dot="${i}" aria-label="スライド${i + 1}"></button>`).join('')}</div>` : ''}
@@ -730,10 +970,12 @@ function renderHome() {
 
       <div class="quick-strip">${quickActionsHtml}</div>
 
+      ${renderTravelInfoStrip()}
+
       ${showPwaNudge ? `
         <div class="pwa-nudge" id="pwa-nudge">
           <div class="pwa-nudge-left">
-            <img class="pwa-nudge-icon" src="./assets/icons/icon-192.png" alt="アイコン">
+            <img class="pwa-nudge-icon" src="./assets/icons/icon-192.png" alt="">
             <div>
               <div class="pwa-nudge-title">ホーム画面にアプリ追加</div>
               <div class="pwa-nudge-sub">道中でもオフラインですぐ開けます</div>
@@ -775,17 +1017,17 @@ function renderPlan() {
   const hasViewer = Boolean(trip.guide?.viewer?.chapters?.length);
 
   const daySelector = days.length === 2
-    ? `<div class="seg-bar">${days.map((d, i) => `<button class="seg-btn ${i === idx ? 'is-active' : ''}" data-plan-idx="${i}">${esc(d.label)}</button>`).join('')}</div>`
-    : `<div class="day-pills" role="tablist">${days.map((d, i) => `<button class="day-pill ${i === idx ? 'is-active' : ''}" data-plan-idx="${i}">${esc(d.label)}</button>`).join('')}</div>`;
+    ? `<div class="seg-bar" role="tablist" aria-label="日程切替">${days.map((d, i) => `<button class="seg-btn ${i === idx ? 'is-active' : ''}" role="tab" aria-selected="${i === idx ? 'true' : 'false'}" data-plan-idx="${i}">${esc(d.label)}</button>`).join('')}</div>`
+    : `<div class="day-pills" role="tablist" aria-label="日程切替">${days.map((d, i) => `<button class="day-pill ${i === idx ? 'is-active' : ''}" role="tab" aria-selected="${i === idx ? 'true' : 'false'}" data-plan-idx="${i}">${esc(d.label)}</button>`).join('')}</div>`;
 
   const coursePills = courses
-    ? `<div class="course-pills" role="tablist">${courses.map((c) => `<button class="chip-btn ${c.id === activeCourse.id ? 'is-active' : ''}" data-course-id="${esc(c.id)}" data-day-id="${esc(day.id)}">${esc(c.label)}</button>`).join('')}</div>`
+    ? `<div class="course-pills" role="tablist" aria-label="コース切替">${courses.map((c) => `<button class="chip-btn ${c.id === activeCourse.id ? 'is-active' : ''}" role="tab" aria-selected="${c.id === activeCourse.id ? 'true' : 'false'}" data-course-id="${esc(c.id)}" data-day-id="${esc(day.id)}">${esc(c.label)}</button>`).join('')}</div>`
     : '';
 
   const stopsHtml = (activeCourse.stops || [])
     .map((st) => {
       const spot = st.spotId ? trip.spots?.find((x) => x.id === st.spotId) : null;
-      const transitIcon = st.transitMode === 'train' ? SVG_ICONS.train : SVG_ICONS.car;
+      const transitIcon = TRANSIT_ICON_MAP[st.transitMode] || SVG_ICONS.car;
       return `
         <div class="tl-item">
           <div class="tl-time-col">
@@ -793,7 +1035,7 @@ function renderPlan() {
             <div class="tl-dot ${spot?.must ? 'is-must' : ''}"></div>
           </div>
           <div>
-            <div class="tl-card" ${spot ? `data-spot-id="${esc(spot.id)}"` : ''}>
+            <div class="tl-card" ${spot ? `data-spot-id="${esc(spot.id)}" role="button" tabindex="0"` : ''}>
               ${spot ? `<img class="tl-hero-img" src="${esc(spot.photo)}" alt="${esc(spot.shortName)}" loading="lazy" decoding="async">` : ''}
               <div class="tl-card-body">
                 <div class="tl-badges">
@@ -802,7 +1044,7 @@ function renderPlan() {
                 </div>
                 <div class="tl-title-row">
                   <h4 class="tl-title">${esc(st.title)}</h4>
-                  ${spot ? `<button class="tl-map-icon" data-map-spot="${esc(spot.id)}" data-stop-prop aria-label="地図で見る">${SVG_ICONS.pin}</button>` : ''}
+                  ${spot ? `<button class="tl-map-icon" data-map-spot="${esc(spot.id)}" data-stop-prop aria-label="${esc(spot.shortName)}を地図で見る">${SVG_ICONS.pin}</button>` : ''}
                 </div>
                 <p class="tl-desc">${esc(st.desc)}</p>
               </div>
@@ -819,7 +1061,7 @@ function renderPlan() {
   const checklistSection = checklist.length
     ? `
       <section class="section">
-        <details class="checklist-details">
+        <details class="checklist-details" id="plan-checklist-details" ${state.checklistOpen ? 'open' : ''}>
           <summary class="checklist-summary">
             <span>${esc(trip.plan?.checklistTitle || '出発前チェックリスト')}</span>
             <span class="section-count">${doneCount} / ${checklist.length} ▾</span>
@@ -837,14 +1079,20 @@ function renderPlan() {
   const slideCls = state.planSlideDir === 'left' ? 'plan-slide-from-right' : state.planSlideDir === 'right' ? 'plan-slide-from-left' : '';
   state.planSlideDir = null;
 
+  const cityMeta = activeCourse.city || day.city || '';
+  const tzMeta = activeCourse.timezone || day.timezone || '';
+
   return `
     <div id="plan-swipe-area" class="${slideCls}">
       <section class="section">
         ${daySelector}
         ${coursePills}
         <div class="route-summary-bar">
-          <span>${esc(activeCourse.routeLabel || day.routeLabel || '')}</span>
-          <strong>${esc(activeCourse.metrics || day.metrics || '')}</strong>
+          <div class="route-summary-main">
+            ${cityMeta ? `<span class="day-city-pill">${esc(cityMeta)}</span>` : ''}
+            <span>${esc(activeCourse.routeLabel || day.routeLabel || '')}</span>
+          </div>
+          <strong>${esc(activeCourse.metrics || day.metrics || tzMeta)}</strong>
         </div>
         <div class="timeline">${stopsHtml}</div>
       </section>
@@ -863,8 +1111,9 @@ function openGuideChapter(chId) {
 }
 
 function switchTab(tab) {
+  if (!trip) return;
   if (state.tab === tab && tab !== 'map') {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
     return;
   }
   if (state.tab === 'map' && tab !== 'map') mapCtrl.destroy();
@@ -882,9 +1131,14 @@ function render() {
   if (state.tab === 'home') main.innerHTML = renderHome();
   else if (state.tab === 'plan') main.innerHTML = renderPlan();
   else if (state.tab === 'map') main.innerHTML = mapCtrl.renderShell(trip, state);
-  else if (state.tab === 'guide') main.innerHTML = renderGuideView(trip, state, { esc, renderFooterCredits });
+  else if (state.tab === 'guide') main.innerHTML = renderGuideView(trip, state, { renderFooterCredits });
 
-  document.querySelectorAll('.nav-item').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.tab === state.tab));
+  document.querySelectorAll('.nav-item').forEach((btn) => {
+    const active = btn.dataset.tab === state.tab;
+    btn.classList.toggle('is-active', active);
+    if (active) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
+  });
   bindViewEvents();
   if (state.tab === 'map') mapCtrl.init(trip, state);
 }
@@ -895,7 +1149,25 @@ function bindViewEvents() {
   main.querySelectorAll('[data-stop-prop]').forEach((el) => el.addEventListener('click', (e) => e.stopPropagation()));
   main.querySelectorAll('[data-go-tab]').forEach((el) => el.addEventListener('click', () => switchTab(el.dataset.goTab)));
   main.querySelectorAll('[data-open-guide]').forEach((el) => el.addEventListener('click', (e) => { e.stopPropagation(); openGuideChapter(el.dataset.openGuide); }));
-  main.querySelectorAll('[data-spot-id]').forEach((el) => el.addEventListener('click', () => openSpotSheet(el.dataset.spotId)));
+  main.querySelectorAll('[data-spot-id]').forEach((el) => {
+    const isHero = el.hasAttribute('data-hero-slide');
+    const activate = () => {
+      if (isHero && suppressHeroClick) {
+        suppressHeroClick = false;
+        return;
+      }
+      openSpotSheet(el.dataset.spotId);
+    };
+    el.addEventListener('click', activate);
+    if (el.getAttribute('role') === 'button') {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activate();
+        }
+      });
+    }
+  });
   main.querySelectorAll('[data-map-spot]').forEach((el) => el.addEventListener('click', () => { state.selectedSpotId = el.dataset.mapSpot; switchTab('map'); }));
 
   main.querySelector('#hero-prev')?.addEventListener('click', (e) => { e.stopPropagation(); updateHeroSlide(state.heroIndex - 1); startHeroAuto(); });
@@ -905,9 +1177,13 @@ function bindViewEvents() {
   const carousel = main.querySelector('#hero-carousel');
   if (carousel) {
     let startX = 0;
-    carousel.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+    carousel.addEventListener('touchstart', (e) => {
+      suppressHeroClick = false;
+      startX = e.touches[0].clientX;
+    }, { passive: true });
     carousel.addEventListener('touchend', (e) => {
       const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 10) suppressHeroClick = true;
       if (Math.abs(dx) > 36) { updateHeroSlide(state.heroIndex + (dx < 0 ? 1 : -1)); startHeroAuto(); }
     }, { passive: true });
   }
@@ -957,6 +1233,10 @@ function bindViewEvents() {
         render();
       });
     });
+    const checklistDetails = main.querySelector('#plan-checklist-details');
+    checklistDetails?.addEventListener('toggle', () => {
+      state.checklistOpen = checklistDetails.open;
+    });
     main.querySelectorAll('[data-check-id]').forEach((cb) => {
       cb.addEventListener('change', () => {
         state.checklist[cb.dataset.checkId] = cb.checked;
@@ -971,56 +1251,75 @@ function bindViewEvents() {
   }
 
   if (state.tab === 'map') mapCtrl.bindEvents();
-  if (state.tab === 'guide') bindGuideEvents(trip, state, { esc, openSpotSheet });
+  if (state.tab === 'guide') bindGuideEvents(trip, state, { openSpotSheet });
 }
 
-/* ---- Trip Loader ---- */
+/* ---- Atomic Trip Loader ---- */
 async function loadTrip(tripId, { pushHistory = false, playSplash = false } = {}) {
   const seq = ++loadSeq;
-  const validIds = new Set((manifest.trips || []).map((t) => t.id));
-  const resolvedId = validIds.has(tripId) ? tripId : manifest.defaultTripId;
-  const res = await fetch(`./trips/${encodeURIComponent(resolvedId)}/data.json`, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`Failed to load trip: ${resolvedId}`);
-  const nextTrip = await res.json();
-  if (seq !== loadSeq) return;
+  const main = document.getElementById('main-view');
+  const subEl = document.getElementById('topbar-sub');
+  const prevSub = subEl?.textContent || '';
 
-  mapCtrl.destroy();
-  trip = nextTrip;
-  saveJson(GLOBAL_KEYS.lastTrip, trip.id);
+  closeSheet({ restoreFocus: false });
+  dismissSplashImmediate();
+  main?.setAttribute('aria-busy', 'true');
+  if (subEl && trip) subEl.textContent = '読み込み中…';
 
-  await loadThemeStylesheet(trip.id);
-  if (seq !== loadSeq) return;
+  try {
+    const validIds = new Set((manifest.trips || []).map((t) => t.id));
+    const resolvedId = validIds.has(tripId) ? tripId : manifest.defaultTripId;
+    const res = await fetch(`./trips/${encodeURIComponent(resolvedId)}/data.json`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`Failed to load trip: ${resolvedId}`);
+    const nextTrip = await res.json();
+    if (seq !== loadSeq) return;
 
-  state.heroIndex = 0;
-  state.planDayIdx = 0;
-  state.mapFilter = 'all';
-  state.mapLayer = 'pale';
-  state.selectedSpotId = null;
-  state.openDiscoveryId = null;
-  state.guideZoom = { scale: 1, x: 0, y: 0 };
-  state.guideChapterId = trip.guide?.viewer?.chapters?.[0]?.id || null;
-  state.dayCourseMap = trip.id === 'yamaguchi-2026'
-    ? loadJson(tripStorageKey('dayCourse'), null) || (() => {
-        const old = loadJson('ymg26_day2_course', null);
-        return old ? { day2: old } : {};
-      })()
-    : loadJson(tripStorageKey('dayCourse'), {});
-  state.checklist = trip.id === 'yamaguchi-2026'
-    ? loadLegacyJson(tripStorageKey('checklist'), 'ymg26_checklist', {})
-    : loadJson(tripStorageKey('checklist'), {});
+    await loadThemeStylesheet(nextTrip.id, seq);
+    if (seq !== loadSeq) return;
 
-  if (pushHistory) {
-    const u = new URL(window.location.href);
-    u.searchParams.set('trip', trip.id);
-    u.searchParams.delete('view');
-    history.pushState({ tripId: trip.id }, '', u.pathname + u.search + u.hash);
+    mapCtrl.destroy();
+    trip = nextTrip;
+    saveJson(GLOBAL_KEYS.lastTrip, trip.id);
+
+    state.heroIndex = 0;
+    state.planDayIdx = 0;
+    state.checklistOpen = false;
+    state.mapFilter = 'all';
+    state.mapLayer = 'pale';
+    state.selectedSpotId = null;
+    state.openDiscoveryId = null;
+    state.tipFilter = trip.guide?.tipFilters?.[0]?.id || 'all';
+    state.guideZoom = { scale: 1, x: 0, y: 0 };
+    state.guideChapterId = trip.guide?.viewer?.chapters?.[0]?.id || null;
+    state.dayCourseMap = trip.id === 'yamaguchi-2026'
+      ? loadJson(tripStorageKey('dayCourse'), null) || (() => {
+          const old = loadJson('ymg26_day2_course', null);
+          return old ? { day2: old } : {};
+        })()
+      : loadJson(tripStorageKey('dayCourse'), {});
+    state.checklist = trip.id === 'yamaguchi-2026'
+      ? loadLegacyJson(tripStorageKey('checklist'), 'ymg26_checklist', {})
+      : loadJson(tripStorageKey('checklist'), {});
+
+    if (pushHistory) {
+      const u = new URL(window.location.href);
+      u.searchParams.set('trip', trip.id);
+      u.searchParams.delete('view');
+      history.pushState({ tripId: trip.id }, '', u.pathname + u.search + u.hash);
+    }
+
+    applyTripChrome();
+    if (playSplash) renderSplash(false);
+    startHeroAuto();
+    startClockTimer();
+    render();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  } catch (err) {
+    if (seq === loadSeq && subEl && trip) subEl.textContent = prevSub;
+    throw err;
+  } finally {
+    if (seq === loadSeq) main?.removeAttribute('aria-busy');
   }
-
-  applyTripChrome();
-  if (playSplash) renderSplash(false);
-  startHeroAuto();
-  render();
-  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 /* ---- Pull-to-Refresh (iOS PWA standalone) ---- */
@@ -1029,7 +1328,7 @@ function initPullToRefresh() {
   const el = document.createElement('div');
   el.id = 'ptr-indicator';
   el.className = 'ptr-indicator';
-  el.innerHTML = `<svg class="ptr-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg><span id="ptr-label">引いて更新</span>`;
+  el.innerHTML = `<svg class="ptr-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg><span id="ptr-label">引いて更新</span>`;
   document.body.appendChild(el);
   const label = document.getElementById('ptr-label');
   const spinner = el.querySelector('.ptr-spinner');
@@ -1037,7 +1336,8 @@ function initPullToRefresh() {
   let pulling = false, startY = 0, startX = 0, pullDist = 0, refreshing = false;
 
   document.addEventListener('touchstart', (e) => {
-    if (refreshing || state.tab === 'map' || document.getElementById('sheet-backdrop')?.classList.contains('is-open')) return;
+    const splashVisible = Boolean(document.querySelector('#opening-splash:not(.is-hidden)'));
+    if (refreshing || splashVisible || state.tab === 'map' || document.getElementById('sheet-backdrop')?.classList.contains('is-open')) return;
     if (state.guideZoom.scale > 1.02 || window.scrollY > 2 || e.touches.length !== 1) return;
     pulling = true; startY = e.touches[0].clientY; startX = e.touches[0].clientX; pullDist = 0;
   }, { passive: true });
@@ -1099,7 +1399,9 @@ async function boot() {
   });
 
   window.addEventListener('popstate', async (e) => {
-    const id = e.state?.tripId || new URLSearchParams(window.location.search).get('trip') || manifest.defaultTripId;
+    closeSheet({ restoreFocus: false });
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('trip') || e.state?.tripId || manifest.defaultTripId;
     if (id && id !== trip?.id) {
       try {
         await loadTrip(id, { pushHistory: false, playSplash: false });
@@ -1107,6 +1409,7 @@ async function boot() {
         showToast('オフラインのためこの旅行データを読み込めませんでした');
       }
     }
+    if (params.get('view') === 'portal') openTripSwitcherSheet();
   });
 
   const mRes = await fetch('./trips/manifest.json', { cache: 'no-store' });

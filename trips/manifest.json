@@ -18,6 +18,15 @@
       "region": "秋田・男鹿・乳頭",
       "cover": "./trips/akita-2026/assets/photos/tsurunoyu.jpg",
       "has3d": true
+    },
+    {
+      "id": "europe-2026",
+      "title": "EUROPE 2026",
+      "subtitle": "7カ国13都市＋バチカン 周遊モデル",
+      "dateRange": "西欧・中欧・伊・西（鉄道・バス軸）",
+      "region": "欧州7カ国",
+      "cover": "./trips/europe-2026/assets/photos/barcelona-sagrada.jpg",
+      "has3d": true
     }
   ]
 }

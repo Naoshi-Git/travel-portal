@@ -1,14 +1,41 @@
 /* ==========================================================================
-   Travel Portal Core — Guide Tab (Optional Image Viewer, Matrix, Discoveries, Tips)
+   Travel Portal Core — Guide Tab (Viewer, Matrix, Discoveries, Filterable Tips)
    ========================================================================== */
 
-function safeHref(url) {
-  const s = String(url ?? '').trim();
-  if (/^(?:https?:|tel:|\.?\/)/i.test(s)) return s;
-  return '#';
+import { esc, safeHref } from './utils.js';
+
+function renderTipsItems(tips, filterId) {
+  const filtered = !filterId || filterId === 'all'
+    ? tips
+    : tips.filter((t) => t.category === filterId || t.area === filterId);
+
+  if (!filtered.length) {
+    return `<div class="tip-card"><p class="tip-card-body">該当するメモはありません。</p></div>`;
+  }
+
+  return filtered
+    .map(
+      (t) => `
+        <article class="tip-card">
+          <div class="tip-card-head">
+            <h4 class="tip-card-title">${esc(t.title)}</h4>
+            ${t.tag ? `<span class="tip-tag">${esc(t.tag)}</span>` : ''}
+          </div>
+          <p class="tip-card-body">${esc(t.body)}</p>
+          ${
+            Array.isArray(t.links) && t.links.length
+              ? `<div class="tip-links">${t.links
+                  .map((lnk) => `<a class="tip-link-chip" href="${esc(safeHref(lnk.url))}" target="_blank" rel="noopener noreferrer">${esc(lnk.label)} ↗</a>`)
+                  .join('')}</div>`
+              : ''
+          }
+        </article>
+      `
+    )
+    .join('');
 }
 
-export function renderGuideView(trip, state, { esc, renderFooterCredits }) {
+export function renderGuideView(trip, state, { renderFooterCredits }) {
   const guide = trip.guide || {};
   const sections = [];
 
@@ -25,7 +52,7 @@ export function renderGuideView(trip, state, { esc, renderFooterCredits }) {
           ${v.chapters
             .map(
               (c) => `
-                <button class="guide-grid-btn ${c.id === ch.id ? 'is-active' : ''}" data-guide-ch="${esc(c.id)}">
+                <button class="guide-grid-btn ${c.id === ch.id ? 'is-active' : ''}" role="tab" aria-selected="${c.id === ch.id ? 'true' : 'false'}" data-guide-ch="${esc(c.id)}">
                   <span class="guide-grid-label">${esc(c.label)}</span>
                   <span class="guide-grid-page">${esc(c.page)}</span>
                 </button>
@@ -84,8 +111,8 @@ export function renderGuideView(trip, state, { esc, renderFooterCredits }) {
                   const clickable = Boolean(r.spotId);
                   const cells = r.cells || [];
                   return `
-                    <tr class="${clickable ? 'matrix-row-clickable' : ''}" ${clickable ? `data-spot-id="${esc(r.spotId)}"` : ''}>
-                      <td style="font-weight:700;">${esc(r.name)}${clickable ? ' <span class="matrix-chevron">›</span>' : ''}</td>
+                    <tr class="${clickable ? 'matrix-row-clickable' : ''}" ${clickable ? `data-spot-id="${esc(r.spotId)}" tabindex="0" role="button"` : ''}>
+                      <td style="font-weight:700;">${esc(r.name)}${clickable ? ' <span class="matrix-chevron" aria-hidden="true">›</span>' : ''}</td>
                       ${cells
                         .map((c) => `<td><span class="status-badge status-${esc(c.status || 'guide')}">${esc(c.text)}</span></td>`)
                         .join('')}
@@ -112,7 +139,7 @@ export function renderGuideView(trip, state, { esc, renderFooterCredits }) {
             ${pair
               .map(
                 (d) => `
-                  <button class="disc-card ${state.openDiscoveryId === d.id ? 'is-active' : ''}" data-disc-id="${esc(d.id)}" data-row-idx="${rowIdx}">
+                  <button class="disc-card ${state.openDiscoveryId === d.id ? 'is-active' : ''}" data-disc-id="${esc(d.id)}" data-row-idx="${rowIdx}" aria-expanded="${state.openDiscoveryId === d.id ? 'true' : 'false'}">
                     <div class="disc-media">
                       <img src="${esc(d.photo)}" alt="${esc(d.label)}" loading="lazy" decoding="async">
                       <div class="disc-media-scrim">
@@ -127,7 +154,7 @@ export function renderGuideView(trip, state, { esc, renderFooterCredits }) {
           </div>
           <div class="disc-drawer ${openCard ? 'is-open' : ''}" data-drawer-row="${rowIdx}">
             <div class="disc-drawer-inner" data-drawer-inner="${rowIdx}">
-              ${openCard ? buildDiscoveryDrawer(openCard, esc) : ''}
+              ${openCard ? buildDiscoveryDrawer(openCard) : ''}
             </div>
           </div>
         </div>
@@ -145,22 +172,22 @@ export function renderGuideView(trip, state, { esc, renderFooterCredits }) {
   }
 
   if (Array.isArray(guide.tips) && guide.tips.length > 0) {
+    const filters = Array.isArray(guide.tipFilters) && guide.tipFilters.length ? guide.tipFilters : null;
+    const activeFilter = filters ? (state.tipFilter || filters[0].id) : 'all';
     sections.push(`
       <section class="section">
         <div class="section-head">
           <h3 class="section-title">${esc(guide.tipsTitle || '現地メモ・注意点')}</h3>
         </div>
-        <div class="tips-list">
-          ${guide.tips
-            .map(
-              (t) => `
-                <article class="tip-card">
-                  <h4 class="tip-card-title">${esc(t.title)}</h4>
-                  <p class="tip-card-body">${esc(t.body)}</p>
-                </article>
-              `
-            )
-            .join('')}
+        ${
+          filters
+            ? `<div class="tip-filters" role="tablist" aria-label="実用メモフィルタ">${filters
+                .map((f) => `<button class="chip-btn ${activeFilter === f.id ? 'is-active' : ''}" role="tab" aria-selected="${activeFilter === f.id ? 'true' : 'false'}" data-tip-filter="${esc(f.id)}">${esc(f.label)}</button>`)
+                .join('')}</div>`
+            : ''
+        }
+        <div class="tips-list" id="tips-list-container">
+          ${renderTipsItems(guide.tips, activeFilter)}
         </div>
       </section>
     `);
@@ -169,7 +196,7 @@ export function renderGuideView(trip, state, { esc, renderFooterCredits }) {
   return `${sections.join('')}${renderFooterCredits()}`;
 }
 
-function buildDiscoveryDrawer(card, esc) {
+function buildDiscoveryDrawer(card) {
   if (!card) return '';
   return `
     <div class="disc-drawer-box">
@@ -184,9 +211,10 @@ function buildDiscoveryDrawer(card, esc) {
   `;
 }
 
-export function bindGuideEvents(trip, state, { esc, openSpotSheet }) {
+export function bindGuideEvents(trip, state, { openSpotSheet }) {
   const viewer = trip.guide?.viewer;
   const discoveries = trip.guide?.discoveries || [];
+  const tips = trip.guide?.tips || [];
 
   const applyZoom = (scale, x = state.guideZoom.x, y = state.guideZoom.y, { panning = false } = {}) => {
     const wrap = document.getElementById('guide-preview-wrap');
@@ -214,7 +242,11 @@ export function bindGuideEvents(trip, state, { esc, openSpotSheet }) {
       btn.addEventListener('click', () => {
         const ch = viewer.chapters.find((c) => c.id === btn.dataset.guideCh) || viewer.chapters[0];
         state.guideChapterId = ch.id;
-        document.querySelectorAll('[data-guide-ch]').forEach((b) => b.classList.toggle('is-active', b.dataset.guideCh === ch.id));
+        document.querySelectorAll('[data-guide-ch]').forEach((b) => {
+          const active = b.dataset.guideCh === ch.id;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
         const title = document.getElementById('guide-viewer-title');
         const link = document.getElementById('guide-viewer-open');
         const img = document.getElementById('guide-preview-img');
@@ -289,13 +321,17 @@ export function bindGuideEvents(trip, state, { esc, openSpotSheet }) {
       const rowIdx = Number(btn.dataset.rowIdx);
       const nextId = state.openDiscoveryId === cardId ? null : cardId;
       state.openDiscoveryId = nextId;
-      document.querySelectorAll('.disc-card').forEach((b) => b.classList.toggle('is-active', b.dataset.discId === nextId));
+      document.querySelectorAll('.disc-card').forEach((b) => {
+        const active = b.dataset.discId === nextId;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-expanded', active ? 'true' : 'false');
+      });
       document.querySelectorAll('.disc-drawer').forEach((drawer) => {
         const inner = drawer.querySelector('.disc-drawer-inner');
         if (nextId && Number(drawer.dataset.drawerRow) === rowIdx) {
           const card = discoveries.find((c) => c.id === nextId);
           if (inner) {
-            inner.innerHTML = buildDiscoveryDrawer(card, esc);
+            inner.innerHTML = buildDiscoveryDrawer(card);
             inner.querySelectorAll('[data-spot-id]').forEach((el) => {
               el.addEventListener('click', () => openSpotSheet(el.dataset.spotId));
             });
@@ -305,6 +341,19 @@ export function bindGuideEvents(trip, state, { esc, openSpotSheet }) {
           drawer.classList.remove('is-open');
         }
       });
+    });
+  });
+
+  document.querySelectorAll('[data-tip-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.tipFilter = btn.dataset.tipFilter;
+      document.querySelectorAll('[data-tip-filter]').forEach((b) => {
+        const active = b.dataset.tipFilter === state.tipFilter;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      const container = document.getElementById('tips-list-container');
+      if (container) container.innerHTML = renderTipsItems(tips, state.tipFilter);
     });
   });
 }

@@ -2,6 +2,8 @@
    Travel Portal Core — PWA Install Guide & Service Worker Helpers
    ========================================================================== */
 
+import { esc } from './utils.js';
+
 export function isStandalone() {
   try {
     return Boolean(
@@ -53,14 +55,6 @@ const SVG_INAPP_OPEN = `
   <circle cx="290" cy="28" r="13" fill="var(--t3-accent-soft)" stroke="var(--t3-accent)" stroke-width="1.6"/>
   <polygon points="295,23 288,26 285,33 292,30" fill="var(--t3-accent)"/>
 </svg>`;
-
-function esc(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
 
 export function buildPwaGuideHtml(env = detectInstallEnv(), { appTitle = 'Travel Portal', offlineHint = '電波が弱い移動先でもアプリのように素早く開けます。' } = {}) {
   if (env === 'ios-inapp') {
@@ -171,9 +165,25 @@ export function cleanCacheBustParam() {
   } catch {}
 }
 
+async function checkOnlineReachable(timeoutMs = 3000) {
+  if (navigator.onLine === false) return false;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`./trips/manifest.json?_ping=${Date.now()}`, { cache: 'no-store', signal: controller.signal });
+    return res.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function reloadFresh({ clearAll = false } = {}) {
   try {
     if (clearAll) {
+      const online = await checkOnlineReachable();
+      if (!online) return { ok: false, reason: 'offline' };
       if ('caches' in window) {
         const keys = await caches.keys();
         await Promise.all(keys.map((k) => caches.delete(k)));
@@ -186,12 +196,15 @@ export async function reloadFresh({ clearAll = false } = {}) {
       const reg = await navigator.serviceWorker.getRegistration();
       if (reg) await reg.update().catch(() => {});
     }
-  } catch {}
+  } catch {
+    return { ok: false, reason: 'error' };
+  }
   const u = new URL(window.location.href);
   u.searchParams.set('_cb', String(Date.now()));
   window.location.replace(u.toString());
+  return { ok: true };
 }
 
 export async function clearPwaCache() {
-  await reloadFresh({ clearAll: true });
+  return await reloadFresh({ clearAll: true });
 }

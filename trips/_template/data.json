@@ -11,7 +11,14 @@
     "heroBadge": "TEMPLATE",
     "themeColor": "#2C3E50",
     "guideTabLabel": "ガイド",
-    "offlineHint": "移動中のオフライン環境でも旅程や都市別メモをすぐ確認できます。"
+    "defaultTravelMode": "transit",
+    "offlineHint": "移動中のオフライン環境でも旅程や都市別メモをすぐ確認できます。",
+    "timezones": [
+      { "label": "中欧時間", "iana": "Europe/Paris", "offsetFromJst": "-7/-8時間" }
+    ],
+    "currencies": [
+      { "code": "EUR", "note": "ユーロ圏" }
+    ]
   },
   "splash": {
     "kicker": "EUROPE TEMPLATE",
@@ -260,7 +267,9 @@
     "hudSub": "Terrarium × 衛星画像",
     "credit": "Elevation: AWS Terrain Tiles (Mapzen Terrarium) · Imagery: Esri · MapLibre GL",
     "accent": "#60a5fa",
-    "exaggeration": 1.8,
+    "exaggeration": 1.4,
+    "exaggerationMin": 0.8,
+    "exaggerationMax": 2.5,
     "routeCoords": [
       [2.3522, 48.8566],
       [12.4964, 41.9028],

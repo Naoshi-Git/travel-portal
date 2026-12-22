@@ -1,13 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0B3C5D"/>
-  <!-- Minimal Torii top beam (Kasagi) -->
-  <path d="M104 176 Q256 196 408 176 L396 144 Q256 164 116 144 Z" fill="#D64531"/>
-  <!-- Second beam (Nuki) -->
-  <rect x="136" y="212" width="240" height="26" rx="6" fill="#D64531"/>
-  <!-- Left & Right Pillars -->
-  <rect x="172" y="168" width="32" height="176" rx="6" fill="#FFFFFF"/>
-  <rect x="308" y="168" width="32" height="176" rx="6" fill="#FFFFFF"/>
-  <!-- Tsunoshima Bridge / Japan Sea Arc -->
-  <path d="M88 358 Q256 308 424 358" fill="none" stroke="#22B8CF" stroke-width="24" stroke-linecap="round"/>
-  <path d="M128 398 Q256 364 384 398" fill="none" stroke="#7DD3FC" stroke-width="14" stroke-linecap="round" opacity="0.75"/>
+  <rect width="512" height="512" rx="112" fill="#0F2A4A"/>
+  <circle cx="256" cy="256" r="158" fill="none" stroke="rgba(125,211,252,0.28)" stroke-width="14"/>
+  <path d="M126 322 Q256 382 386 322" fill="none" stroke="#38BDF8" stroke-width="16" stroke-linecap="round" opacity="0.85"/>
+  <path d="M168 356 Q256 396 344 356" fill="none" stroke="#7DD3FC" stroke-width="10" stroke-linecap="round" opacity="0.55"/>
+  <circle cx="256" cy="256" r="112" fill="none" stroke="#E2E8F0" stroke-width="12" opacity="0.9"/>
+  <line x1="256" y1="128" x2="256" y2="160" stroke="#E2E8F0" stroke-width="12" stroke-linecap="round"/>
+  <line x1="256" y1="352" x2="256" y2="384" stroke="#E2E8F0" stroke-width="12" stroke-linecap="round"/>
+  <line x1="128" y1="256" x2="160" y2="256" stroke="#E2E8F0" stroke-width="12" stroke-linecap="round"/>
+  <line x1="352" y1="256" x2="384" y2="256" stroke="#E2E8F0" stroke-width="12" stroke-linecap="round"/>
+  <polygon points="256,144 294,256 256,242 218,256" fill="#F59E0B"/>
+  <polygon points="256,368 294,256 256,242 218,256" fill="#FFFFFF"/>
+  <circle cx="256" cy="256" r="16" fill="#0F2A4A" stroke="#FFFFFF" stroke-width="6"/>
 </svg>

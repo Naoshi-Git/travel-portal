@@ -1,23 +1,28 @@
 /* Yamaguchi Coastal Palette Override */
 @layer tokens {
   :root {
+    --tp-primary-deep: #07263d;
+    --tp-on-primary-accent: #93e2f5;
     --tp-splash-bg: radial-gradient(circle at 50% 42%, #0e4368 0%, #072840 58%, #04192a 100%);
     --tp-splash-glow: #bae6fd;
     --tp-splash-kicker: #93e2f5;
     --tp-hero-date: #93e2f5;
     --tp-pin-default: #0b3c5d;
-    --tp-pin-must: #d64531;
+    --tp-pin-must: #c83324;
     --tp-pin-stay: #b45309;
     --tp-pin-food: #15803d;
+    --tp-pin-transit: #0369a1;
   }
 
   [data-theme="light"] {
     --tp-primary: #0b3c5d;
     --tp-primary-hover: #0e4e78;
-    --tp-primary-deep: #07263d;
     --tp-secondary: #0b6f8c;
     --tp-secondary-soft: rgba(11, 111, 140, 0.11);
-    --tp-highlight: #d64531;
+    --tp-highlight: #c83324;
+    --tp-on-primary: #ffffff;
+    --tp-on-secondary: #ffffff;
+    --tp-on-highlight: #ffffff;
     --tp-meter-grad: linear-gradient(90deg, #d7e1ec 0%, #8fd3e8 42%, #1a88b5 76%, #0b3c5d 100%);
   }
 
@@ -27,6 +32,9 @@
     --tp-secondary: #22b8cf;
     --tp-secondary-soft: rgba(34, 184, 207, 0.16);
     --tp-highlight: #f26c57;
+    --tp-on-primary: #061523;
+    --tp-on-secondary: #061523;
+    --tp-on-highlight: #140806;
     --tp-meter-grad: linear-gradient(90deg, #334155 0%, #38bdf8 48%, #0ea5e9 78%, #0284c7 100%);
     --t3-accent-solid: #0b6f8c;
     --t3-accent-solid-hover: #095970;

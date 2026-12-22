@@ -1,0 +1,1198 @@
+{
+  "id": "europe-2026",
+  "meta": {
+    "brand": "EUROPE",
+    "shortLabel": "欧州",
+    "pageTitle": "EUROPE 2026｜7カ国13都市 周遊ガイド",
+    "pwaTitle": "欧州周遊2026",
+    "description": "パリ・ブリュッセル・ベルリン・プラハ・ウィーン・ヴェネツィア・フィレンツェ・ピサ・ローマ・バチカン・マドリード・コルドバ・グラナダ・バルセロナを結ぶ欧州周遊ポータル",
+    "dateRange": "7カ国13都市＋バチカン｜周遊モデル",
+    "departureIso": null,
+    "heroBadge": "RAIL & MULTI-CITY",
+    "themeColor": "#1B3B6F",
+    "guideTabLabel": "ガイド",
+    "defaultTravelMode": "transit",
+    "offlineHint": "地下鉄や長距離列車の電波が弱い区間でも旅程・交通決済メモをすぐ開けます。",
+    "timezones": [
+      { "label": "中欧時間", "iana": "Europe/Paris", "offsetFromJst": "-7/-8時間" }
+    ],
+    "currencies": [
+      { "code": "EUR", "note": "仏・白・独・墺・伊・西" },
+      { "code": "CZK", "note": "チェコ（カード中心）" }
+    ]
+  },
+  "splash": {
+    "kicker": "GRAND RAIL LOOP",
+    "title": "欧州、十三都市",
+    "datePill": "7 COUNTRIES · 13 CITIES + VATICAN",
+    "ariaLabel": "欧州周遊ポータルを開始"
+  },
+  "categoryLabels": {
+    "scenic": "見どころ・建築",
+    "stay": "拠点エリア",
+    "food": "食文化",
+    "transit": "駅・移動拠点"
+  },
+  "home": {
+    "heroTitle": "西欧・中欧・イタリア・スペイン",
+    "heroMeta": "高速鉄道 × 寝台列車 × 長距離バス",
+    "heroSlides": [
+      {
+        "spotId": "barcelona-sagrada",
+        "photo": "./trips/europe-2026/assets/photos/barcelona-sagrada.jpg",
+        "tag": "バルセロナ｜サグラダ・ファミリア"
+      },
+      {
+        "spotId": "granada-alhambra",
+        "photo": "./trips/europe-2026/assets/photos/granada-alhambra.jpg",
+        "tag": "グラナダ｜アルハンブラ宮殿"
+      },
+      {
+        "spotId": "rome-colosseum",
+        "photo": "./trips/europe-2026/assets/photos/rome-colosseum.jpg",
+        "tag": "ローマ｜コロッセオ"
+      },
+      {
+        "spotId": "prague-charles-bridge",
+        "photo": "./trips/europe-2026/assets/photos/prague-charles-bridge.jpg",
+        "tag": "プラハ｜カレル橋"
+      },
+      {
+        "spotId": "paris-eiffel",
+        "photo": "./trips/europe-2026/assets/photos/paris-eiffel.jpg",
+        "tag": "パリ｜エッフェル塔"
+      }
+    ],
+    "quickActions": [
+      { "label": "予定表", "icon": "plan", "type": "tab", "target": "plan" },
+      { "label": "マップ", "icon": "map", "type": "tab", "target": "map" },
+      { "label": "現地ガイド", "icon": "guide", "type": "tab", "target": "guide" },
+      { "label": "3D地形", "icon": "3d", "type": "3d", "target": "3d" }
+    ],
+    "callout": {
+      "tag": "PLANNING",
+      "segments": [
+        { "text": "人気施設（" },
+        { "text": "バチカン・ルーブル・アルハンブラ・サグラダ", "bold": true },
+        { "text": "）は公式の時間指定枠を最優先で確保。都市ごとの" },
+        { "text": "タッチ決済方式（4分類）", "bold": true },
+        { "text": "と鉄道・ストの一次情報をガイドタブに集約しています。" }
+      ]
+    },
+    "mosaicTitle": "欧州ハイライト",
+    "mosaic": [
+      { "spotId": "barcelona-sagrada", "wide": true },
+      { "spotId": "granada-alhambra", "wide": false },
+      { "spotId": "rome-colosseum", "wide": false },
+      { "spotId": "venice-rialto", "wide": false },
+      { "spotId": "prague-charles-bridge", "wide": false },
+      { "spotId": "paris-louvre", "wide": false }
+    ],
+    "staysTitle": "エリア別 滞在拠点ガイド",
+    "stays": [
+      {
+        "city": "西欧（パリ・ブリュッセル）",
+        "badge": "メトロ／鉄道直結",
+        "spotId": "paris-louvre",
+        "photo": "./trips/europe-2026/assets/photos/paris-eiffel.jpg",
+        "note": "長距離発着駅（リヨン駅・ベルシー周辺）からメトロ1本で動けるエリアが便利。パリは Wallet の Navigo 対応。",
+        "highlights": ["Navigo", "朝枠優先", "荷物預かり活用"]
+      },
+      {
+        "city": "中欧（ベルリン・プラハ・ウィーン）",
+        "badge": "国際鉄道・夜行軸",
+        "spotId": "vienna-opera",
+        "photo": "./trips/europe-2026/assets/photos/vienna-opera.jpg",
+        "note": "中央駅アクセス重視で夜行・早朝列車へ備える。ベルリン・プラハはアプリ内券、ウィーンは Tap+Ride または通常券。",
+        "highlights": ["DB Navigator", "PID Lítačka", "CZK少額"]
+      },
+      {
+        "city": "イタリア（ヴェネツィア〜ローマ）",
+        "badge": "EMV 直接タッチ",
+        "spotId": "florence-duomo",
+        "photo": "./trips/europe-2026/assets/photos/venice-rialto.jpg",
+        "note": "高速鉄道駅（メストレ／SMN／テルミニ）周辺が動きやすい。市内交通は同一の銀行カード・スマホを継続タッチ。",
+        "highlights": ["EMV対応", "遅延補償確認", "早朝列対策"]
+      },
+      {
+        "city": "スペイン（マドリード〜バルセロナ）",
+        "badge": "AVE・市内統合券",
+        "spotId": "barcelona-park-guell",
+        "photo": "./trips/europe-2026/assets/photos/madrid-palace.jpg",
+        "note": "歴史地区徒歩圏や地下鉄乗換駅が拠点向き。バルセロナは移動回数に応じて T-casual / T-usual を選択。",
+        "highlights": ["T-mobilitat", "パスポート原本", "祝日休業注意"]
+      }
+    ]
+  },
+  "spots": [
+    {
+      "id": "paris-louvre",
+      "name": "ルーブル美術館",
+      "shortName": "ルーブル美術館",
+      "area": "パリ",
+      "category": "scenic",
+      "must": true,
+      "day": 1,
+      "lat": 48.8606,
+      "lng": 2.3376,
+      "travelMode": "transit",
+      "photo": "./trips/europe-2026/assets/photos/paris-louvre.jpg",
+      "tagline": "世界最大級の美術館・ピラミッド入口",
+      "desc": "日時指定チケットの事前予約が基本。館内は広大なため「翼 → 階 → 部屋番号」でモナ・リザ、サモトラケのニケ、ミロのヴィーナスなど見たい作品を絞って巡ると疲れにくいです。",
+      "schedule": [
+        { "label": "予約", "text": "日時指定枠を最優先", "status": "warn" },
+        { "label": "所要", "text": "目安 2〜3 時間", "status": "open" }
+      ],
+      "address": "Rue de Rivoli, 75001 Paris, France",
+      "officialUrl": "https://www.louvre.fr/en/visit/hours-admission/tickets-and-prices"
+    },
+    {
+      "id": "paris-eiffel",
+      "name": "エッフェル塔・シャン・ド・マルス",
+      "shortName": "エッフェル塔",
+      "area": "パリ",
+      "category": "scenic",
+      "must": true,
+      "day": 1,
+      "lat": 48.8584,
+      "lng": 2.2945,
+      "travelMode": "transit",
+      "photo": "./trips/europe-2026/assets/photos/paris-eiffel.jpg",
+      "tagline": "夕景から毎時のシャンパンフラッシュまで",
+      "desc": "展望台へ上らなくてもトロカデロ広場やシャン・ド・マルス公園から全景を望めます。日没前から夜まで滞在すると、暮れゆく空と点灯・点滅演出を続けて楽しめます。",
+      "schedule": [
+        { "label": "夜景", "text": "毎時0分に点滅演出", "status": "open" }
+      ],
+      "address": "Av. Gustave Eiffel, 75007 Paris, France",
+      "officialUrl": "https://www.toureiffel.paris/en"
+    },
+    {
+      "id": "brussels-grand-place",
+      "name": "グラン・プラス",
+      "shortName": "グラン・プラス",
+      "area": "ブリュッセル",
+      "category": "scenic",
+      "must": false,
+      "day": 2,
+      "lat": 50.8467,
+      "lng": 4.3525,
+      "travelMode": "walking",
+      "photo": "./trips/europe-2026/assets/photos/brussels-grand-place.jpg",
+      "tagline": "ギルドハウスに囲まれた世界遺産の広場",
+      "desc": "ブリュッセル旧市街の中心。市庁舎のゴシック建築と黄金装飾のギルドハウス群が集まり、小便小僧や芸術の丘、聖ミカエル・聖グドゥラ大聖堂へ徒歩でつなげられます。",
+      "schedule": [
+        { "label": "散策", "text": "終日見学可", "status": "open" }
+      ],
+      "address": "Grote Markt, 1000 Brussel, Belgium",
+      "officialUrl": "https://www.visit.brussels/en"
+    },
+    {
+      "id": "berlin-east-side",
+      "name": "イースト・サイド・ギャラリー",
+      "shortName": "ベルリンの壁",
+      "area": "ベルリン",
+      "category": "scenic",
+      "must": true,
+      "day": 3,
+      "lat": 52.505,
+      "lng": 13.4397,
+      "travelMode": "transit",
+      "photo": "./trips/europe-2026/assets/photos/berlin-east-side.jpg",
+      "tagline": "シュプレー川沿いに残る冷戦史と壁画群",
+      "desc": "現存するベルリンの壁最長区間を利用した野外ギャラリー。川との位置関係を見ることで、東西分断が地図上で具体的に理解できます。チェックポイント・チャーリーやテロのトポグラフィーとあわせた一日歩行に最適です。",
+      "schedule": [
+        { "label": "見学", "text": "終日無料（屋外）", "status": "open" }
+      ],
+      "address": "Mühlenstraße, 10243 Berlin, Germany",
+      "officialUrl": "https://www.stiftung-berliner-mauer.de/en/east-side-gallery"
+    },
+    {
+      "id": "berlin-brandenburg",
+      "name": "ブランデンブルク門・国会議事堂",
+      "shortName": "ブランデンブルク門",
+      "area": "ベルリン",
+      "category": "scenic",
+      "must": true,
+      "day": 3,
+      "lat": 52.5163,
+      "lng": 13.3777,
+      "travelMode": "walking",
+      "photo": "./trips/europe-2026/assets/photos/berlin-brandenburg.jpg",
+      "tagline": "再統一の象徴とガラスドーム夜景",
+      "desc": "ベルリン歴史軸の終着点。隣接するドイツ国会議事堂のガラスドーム見学は事前予約制で無料、夜に訪れると市街の明かりを一望できます。",
+      "schedule": [
+        { "label": "議事堂", "text": "要事前予約・無料", "status": "warn" }
+      ],
+      "address": "Pariser Platz, 10117 Berlin, Germany",
+      "officialUrl": "https://www.bundestag.de/en/visitthebundestag/dome"
+    },
+    {
+      "id": "prague-charles-bridge",
+      "name": "カレル橋・プラハ城エリア",
+      "shortName": "カレル橋・プラハ城",
+      "area": "プラハ",
+      "category": "scenic",
+      "must": true,
+      "day": 4,
+      "lat": 50.0865,
+      "lng": 14.4114,
+      "travelMode": "walking",
+      "photo": "./trips/europe-2026/assets/photos/prague-charles-bridge.jpg",
+      "tagline": "ゴシックとロマネスクが連なる旧市街景観",
+      "desc": "ヴルタヴァ川に架かる石橋からプラハ城（聖ヴィート大聖堂・聖イジー教会・黄金の小路）を望む景観は圧巻。日没後は旧市街橋塔から赤い屋根群の夜景が見られます。",
+      "schedule": [
+        { "label": "早朝", "text": "混雑回避は朝7〜8時台", "status": "open" }
+      ],
+      "address": "Karlův most, 110 00 Praha 1, Czechia",
+      "officialUrl": "https://prague.eu/en/"
+    },
+    {
+      "id": "vienna-opera",
+      "name": "ウィーン国立歌劇場",
+      "shortName": "ウィーン国立歌劇場",
+      "area": "ウィーン",
+      "category": "scenic",
+      "must": true,
+      "day": 5,
+      "lat": 48.2032,
+      "lng": 16.3691,
+      "travelMode": "transit",
+      "photo": "./trips/europe-2026/assets/photos/vienna-opera.jpg",
+      "tagline": "音楽の都を代表するオペラハウス",
+      "desc": "公式の立見券などを活用すれば、手頃に本場のオペラ演出と劇場の空気を体験できます。開演前の待機時間や幕間のホワイエも含めて楽しめるスポットです。",
+      "schedule": [
+        { "label": "観劇", "text": "公式演目・販売枠確認", "status": "warn" }
+      ],
+      "address": "Opernring 2, 1010 Wien, Austria",
+      "officialUrl": "https://www.wiener-staatsoper.at/en/"
+    },
+    {
+      "id": "vienna-schonbrunn",
+      "name": "シェーンブルン宮殿・庭園",
+      "shortName": "シェーンブルン宮殿",
+      "area": "ウィーン",
+      "category": "scenic",
+      "must": false,
+      "day": 5,
+      "lat": 48.1845,
+      "lng": 16.3122,
+      "travelMode": "transit",
+      "photo": "./trips/europe-2026/assets/photos/vienna-schonbrunn.jpg",
+      "tagline": "ハプスブルク家の離宮とグロリエッテ丘",
+      "desc": "広大な庭園とネプチューンの泉を抜け、丘の上のグロリエッテまで歩くと宮殿とウィーン市街を見渡せます。オーストリア国立図書館やシュテファン大聖堂と合わせてバロック・ゴシックを比較できます。",
+      "schedule": [
+        { "label": "庭園", "text": "散策のみなら無料", "status": "open" }
+      ],
+      "address": "Schönbrunner Schloßstraße 47, 1130 Wien, Austria",
+      "officialUrl": "https://www.schoenbrunn.at/en/"
+    },
+    {
+      "id": "venice-rialto",
+      "name": "リアルト橋・大運河エリア",
+      "shortName": "リアルト橋",
+      "area": "ヴェネツィア",
+      "category": "scenic",
+      "must": true,
+      "day": 6,
+      "lat": 45.438,
+      "lng": 12.3359,
+      "travelMode": "walking",
+      "photo": "./trips/europe-2026/assets/photos/venice-rialto.jpg",
+      "tagline": "大運河の象徴とサン・マルコ方面への動線",
+      "desc": "朝と夜で表情が変わる水辺の中心地。サン・マルコ鐘楼からのラグーン展望や運河のゴンドラと組み合わせると、1泊でも水上都市の立体感を味わえます。人混みではバッグを前掛けにします。",
+      "schedule": [
+        { "label": "水上バス", "text": "ACTV EMV対応", "status": "open" }
+      ],
+      "address": "Sestiere San Polo, 30125 Venezia VE, Italy",
+      "officialUrl": "https://www.veneziaunica.it/en"
+    },
+    {
+      "id": "florence-duomo",
+      "name": "フィレンツェ大聖堂・旧市街",
+      "shortName": "フィレンツェ大聖堂",
+      "area": "フィレンツェ",
+      "category": "scenic",
+      "must": true,
+      "day": 7,
+      "lat": 43.7731,
+      "lng": 11.256,
+      "travelMode": "walking",
+      "photo": "./trips/europe-2026/assets/photos/florence-duomo.jpg",
+      "tagline": "ルネサンスの街並みと赤瓦のクーポラ",
+      "desc": "華やかな大理石外観と静謐な内部空間の対比が印象的。ウフィツィ美術館（事前予約推奨）、ヴェッキオ橋、夕暮れのミケランジェロ広場まで徒歩で結べます。",
+      "schedule": [
+        { "label": "ウフィツィ", "text": "事前予約推奨", "status": "warn" }
+      ],
+      "address": "Piazza del Duomo, 50122 Firenze FI, Italy",
+      "officialUrl": "https://www.uffizi.it/en/tickets"
+    },
+    {
+      "id": "pisa-miracoli",
+      "name": "ピサの奇跡の広場（斜塔）",
+      "shortName": "ピサの斜塔",
+      "area": "ピサ",
+      "category": "scenic",
+      "must": false,
+      "day": 7,
+      "lat": 43.723,
+      "lng": 10.3966,
+      "travelMode": "walking",
+      "photo": "./trips/europe-2026/assets/photos/pisa-miracoli.jpg",
+      "tagline": "大聖堂・洗礼堂・斜塔が並ぶ芝生広場",
+      "desc": "フィレンツェ〜ローマ間の途中下車でも外観見学が可能です。ピサ中央駅から往復歩く距離があるため、大きな荷物は駅ロッカーや預かりサービスの利用を検討すると楽です。",
+      "schedule": [
+        { "label": "登塔", "text": "公式枠・時間確認", "status": "warn" }
+      ],
+      "address": "Piazza del Duomo, 56126 Pisa PI, Italy",
+      "officialUrl": "https://www.opapisa.it/en/"
+    },
+    {
+      "id": "vatican-st-peters",
+      "name": "バチカン美術館・サン・ピエトロ大聖堂",
+      "shortName": "バチカン",
+      "area": "ローマ・バチカン",
+      "category": "scenic",
+      "must": true,
+      "day": 8,
+      "lat": 41.9022,
+      "lng": 12.4539,
+      "travelMode": "transit",
+      "photo": "./trips/europe-2026/assets/photos/vatican-st-peters.jpg",
+      "tagline": "システィーナ礼拝堂とクーポラ頂上の眺望",
+      "desc": "バチカン美術館は予約なし列が数時間待ちになりやすいため日時指定券を最優先で確保します。館内は長距離を歩くため水と休憩を用意し、午後にサン・ピエトロ大聖堂とクーポラへ繋げると動線がまとまります。",
+      "schedule": [
+        { "label": "美術館", "text": "最優先で事前予約", "status": "warn" }
+      ],
+      "address": "Piazza San Pietro, 00120 Città del Vaticano",
+      "officialUrl": "https://tickets.museivaticani.va/"
+    },
+    {
+      "id": "rome-colosseum",
+      "name": "コロッセオ・フォロ・ロマーノ",
+      "shortName": "コロッセオ",
+      "area": "ローマ・バチカン",
+      "category": "scenic",
+      "must": true,
+      "day": 8,
+      "lat": 41.8902,
+      "lng": 12.4922,
+      "travelMode": "transit",
+      "photo": "./trips/europe-2026/assets/photos/rome-colosseum.jpg",
+      "tagline": "古代ローマの闘技場と公共広場遺跡",
+      "desc": "コロッセオ入場とフォロ・ロマーノ／パラティーノの丘で午前を丸ごと使う規模です。時間指定チケットを公式で購入し、パスポート等の本人確認書類を携行します。",
+      "schedule": [
+        { "label": "予約", "text": "公式時間指定券", "status": "warn" }
+      ],
+      "address": "Piazza del Colosseo, 1, 00184 Roma RM, Italy",
+      "officialUrl": "https://ticketing.colosseo.it/en/"
+    },
+    {
+      "id": "madrid-palace",
+      "name": "マドリード王宮・プラド美術館エリア",
+      "shortName": "マドリード王宮",
+      "area": "マドリード",
+      "category": "scenic",
+      "must": true,
+      "day": 9,
+      "lat": 40.418,
+      "lng": -3.7143,
+      "travelMode": "walking",
+      "photo": "./trips/europe-2026/assets/photos/madrid-palace.jpg",
+      "tagline": "王宮・旧市街広場・プラド美術館を徒歩連結",
+      "desc": "プエルタ・デル・ソルやマヨール広場から王宮、サン・ミゲル市場、プラド美術館まで徒歩で回れます。プラド美術館は全部を網羅しようとせず、ベラスケスやゴヤなど目当てを決めて鑑賞するのがコツです。",
+      "schedule": [
+        { "label": "王宮", "text": "公式オンライン枠あり", "status": "open" }
+      ],
+      "address": "C. de Bailén, s/n, 28071 Madrid, Spain",
+      "officialUrl": "https://tickets.patrimonionacional.es/en/tickets/palacio-real-de-madrid"
+    },
+    {
+      "id": "cordoba-mezquita",
+      "name": "メスキータ＝大聖堂",
+      "shortName": "メスキータ",
+      "area": "コルドバ",
+      "category": "scenic",
+      "must": true,
+      "day": 10,
+      "lat": 37.8789,
+      "lng": -4.7794,
+      "travelMode": "walking",
+      "photo": "./trips/europe-2026/assets/photos/cordoba-mezquita.jpg",
+      "tagline": "イスラムの赤白アーチとキリスト教大聖堂が共存",
+      "desc": "アンダルシア歴史の重層性を体感できる唯一無二の宗教建築。旧市街のユダヤ人街やローマ橋とも歩いて回れます。夏の昼間は日差しが強いため水分補給を忘れずに。",
+      "schedule": [
+        { "label": "見学", "text": "公式時間・料金確認", "status": "open" }
+      ],
+      "address": "C. Cardenal Herrero, 1, 14003 Córdoba, Spain",
+      "officialUrl": "https://mezquita-catedraldecordoba.es/en/organiza-la-visita/entradas-y-horarios/"
+    },
+    {
+      "id": "granada-alhambra",
+      "name": "アルハンブラ宮殿・ヘネラリフェ",
+      "shortName": "アルハンブラ宮殿",
+      "area": "グラナダ",
+      "category": "scenic",
+      "must": true,
+      "day": 10,
+      "lat": 37.1761,
+      "lng": -3.5881,
+      "travelMode": "transit",
+      "photo": "./trips/europe-2026/assets/photos/granada-alhambra.jpg",
+      "tagline": "ナスル朝建築とシエラネバダ山脈の借景",
+      "desc": "ナスル朝宮殿の入場枠は厳格な時間指定で、売切れが非常に早い難関スポット。入場時はパスポート原本の提示が必須です。夕方は対岸のサン・ニコラス展望台から眺める景観も定番。",
+      "schedule": [
+        { "label": "必携", "text": "パスポート原本", "status": "closed" },
+        { "label": "予約", "text": "ナスル宮殿時間厳守", "status": "warn" }
+      ],
+      "address": "C. Real de la Alhambra, s/n, 18009 Granada, Spain",
+      "officialUrl": "https://tickets.alhambra-patronato.es/en/"
+    },
+    {
+      "id": "barcelona-sagrada",
+      "name": "サグラダ・ファミリア",
+      "shortName": "サグラダ・ファミリア",
+      "area": "バルセロナ",
+      "category": "scenic",
+      "must": true,
+      "day": 11,
+      "lat": 41.4036,
+      "lng": 2.1744,
+      "travelMode": "transit",
+      "photo": "./trips/europe-2026/assets/photos/barcelona-sagrada.jpg",
+      "tagline": "光が満ちるガウディ建築の象徴",
+      "desc": "塔に上る場合は入場枠と別時刻で管理されるため購入画面をよく確認。朝はガウディ広場の池越しに眺める外観も人気です。カタルーニャ音楽堂やカサ・ミラとあわせてモデルニスモ建築を巡れます。",
+      "schedule": [
+        { "label": "予約", "text": "塔付き日時券を事前確保", "status": "warn" }
+      ],
+      "address": "C/ de Mallorca, 401, 08013 Barcelona, Spain",
+      "officialUrl": "https://sagradafamilia.org/en/tickets/"
+    },
+    {
+      "id": "barcelona-park-guell",
+      "name": "グエル公園",
+      "shortName": "グエル公園",
+      "area": "バルセロナ",
+      "category": "scenic",
+      "must": true,
+      "day": 11,
+      "lat": 41.4145,
+      "lng": 2.1527,
+      "travelMode": "transit",
+      "photo": "./trips/europe-2026/assets/photos/barcelona-park-guell.jpg",
+      "tagline": "モザイク装飾と地中海を望む丘上公園",
+      "desc": "有料エリアは時間指定制のため事前購入を推奨。坂や階段が多いので歩きやすい靴で訪れ、サグラダ・ファミリアと同日に回る場合は移動余裕を大きめに取ります。",
+      "schedule": [
+        { "label": "予約", "text": "時間指定枠を事前購入", "status": "warn" }
+      ],
+      "address": "08024 Barcelona, Spain",
+      "officialUrl": "https://parkguell.barcelona/en/planning-your-visit/faqs"
+    }
+  ],
+  "plan": {
+    "checklistTitle": "欧州周遊 渡航前チェックリスト",
+    "checklist": [
+      { "id": "eu-pass", "text": "パスポート残存有効期間・海外旅行保険・コピー控え" },
+      { "id": "eu-tickets", "text": "時間指定必須枠（バチカン・ルーブル・アルハンブラ・サグラダ・コロッセオ・ウフィツィ）" },
+      { "id": "eu-wallet", "text": "タッチ決済対応カード複数枚（別ブランド）＋少額現金" },
+      { "id": "eu-apps", "text": "鉄道・配車・翻訳（オフライン言語）・オフライン地図の事前準備" },
+      { "id": "eu-sim", "text": "eSIM / 海外ローミングの日数カバーとモバイルバッテリー確認" },
+      { "id": "eu-sec", "text": "スリ対策の斜め掛けバッグ・ストラップ・防犯ポーチ準備" }
+    ],
+    "days": [
+      {
+        "id": "stage1",
+        "label": "1. パリ",
+        "city": "France",
+        "timezone": "CET/CEST",
+        "routeLabel": "シテ島 → ルーブル → 凱旋門 → エッフェル塔",
+        "metrics": "Navigo / 徒歩",
+        "stops": [
+          {
+            "time": "午前",
+            "spotId": "paris-louvre",
+            "title": "ノートルダム ＆ ルーブル美術館",
+            "desc": "朝はシテ島のノートルダム大聖堂を見学後、予約枠でルーブル美術館へ。作品を翼・階・部屋番号で整理して回ります。",
+            "badge": { "text": "事前予約推奨", "type": "warn" },
+            "transitMode": "walk",
+            "nextTransit": "チュイルリー庭園・シャンゼリゼ通りを西へ徒歩"
+          },
+          {
+            "time": "夕方〜夜",
+            "spotId": "paris-eiffel",
+            "title": "エッフェル塔 ＆ シャン・ド・マルス",
+            "desc": "日没前から夜景、毎時の点滅演出まで鑑賞。夕食は大衆食堂ビストロで鴨のコンフィなどの定番料理。",
+            "badge": { "text": "夜景ハイライト", "type": "open" },
+            "transitMode": "bus",
+            "nextTransit": "長距離バスでブリュッセルへ（約4時間）"
+          }
+        ]
+      },
+      {
+        "id": "stage2",
+        "label": "2. ブリュッセル",
+        "city": "Belgium",
+        "timezone": "CET/CEST",
+        "routeLabel": "グラン・プラス → 旧市街 → 大聖堂",
+        "metrics": "EMV 直接タッチ",
+        "stops": [
+          {
+            "time": "終日",
+            "spotId": "brussels-grand-place",
+            "title": "グラン・プラス ＆ ベルギー旧市街",
+            "desc": "ギルドハウスが囲む広場を中心に小便小僧・芸術の丘・聖ミカエル大聖堂を徒歩で散策。フリッツや2種のワッフル食べ比べも定番。",
+            "badge": { "text": "1日周遊可", "type": "open" },
+            "transitMode": "bus",
+            "nextTransit": "夜行長距離バスでベルリンへ"
+          }
+        ]
+      },
+      {
+        "id": "stage3",
+        "label": "3. ベルリン",
+        "city": "Germany",
+        "timezone": "CET/CEST",
+        "routeLabel": "壁 → 歴史軸 → ブランデンブルク門 → 議事堂",
+        "metrics": "DB Navigator",
+        "stops": [
+          {
+            "time": "昼",
+            "spotId": "berlin-east-side",
+            "title": "イースト・サイド・ギャラリー",
+            "desc": "壁とシュプレー川の位置関係から冷戦期の構造を体感。チェックポイント・チャーリーやテロのトポグラフィーへ繋げます。",
+            "badge": { "text": "冷戦史", "type": "open" },
+            "transitMode": "train",
+            "nextTransit": "Sバーン / 徒歩で中心歴史軸へ"
+          },
+          {
+            "time": "夕方〜夜",
+            "spotId": "berlin-brandenburg",
+            "title": "ブランデンブルク門 ＆ 国会議事堂",
+            "desc": "カリーヴルストや白ソーセージを楽しんだ後、事前予約した国会議事堂ガラスドームから市街の夜景を一望。",
+            "badge": { "text": "要事前予約", "type": "warn" },
+            "transitMode": "train",
+            "nextTransit": "国際列車でプラハへ（約4時間）"
+          }
+        ]
+      },
+      {
+        "id": "stage4",
+        "label": "4. プラハ",
+        "city": "Czechia",
+        "timezone": "CET/CEST",
+        "routeLabel": "プラハ城 → カレル橋 → 旧市街広場",
+        "metrics": "CZK / PIDアプリ",
+        "stops": [
+          {
+            "time": "午後〜夜",
+            "spotId": "prague-charles-bridge",
+            "title": "プラハ城 ＆ カレル橋・旧市街",
+            "desc": "ロマネスクの聖イジー教会とゴシックの聖ヴィート大聖堂を見比べ、夕暮れのカレル橋と旧市街橋塔からの赤い屋根群を眺めます。",
+            "badge": { "text": "建築比較", "type": "open" },
+            "transitMode": "bus",
+            "nextTransit": "長距離バスでウィーンへ（約4.5時間）"
+          }
+        ]
+      },
+      {
+        "id": "stage5",
+        "label": "5. ウィーン",
+        "city": "Austria",
+        "timezone": "CET/CEST",
+        "routeLabel": "国立歌劇場 → 旧市街 → シェーンブルン",
+        "metrics": "Tap+Ride / 鉄道",
+        "stops": [
+          {
+            "time": "夜",
+            "spotId": "vienna-opera",
+            "title": "ウィーン国立歌劇場 オペラ鑑賞",
+            "desc": "本場のオペラ舞台と幕間の劇場文化を体感。立見券など公式枠を事前確認して計画します。",
+            "badge": { "text": "文化体験", "type": "open" },
+            "transitMode": "train",
+            "nextTransit": "地下鉄U4でシェーンブルン方面へ"
+          },
+          {
+            "time": "翌日",
+            "spotId": "vienna-schonbrunn",
+            "title": "シェーンブルン宮殿・国立図書館",
+            "desc": "ザッハトルテやシュニッツェルの合間に、バロック装飾の国立図書館・シュテファン大聖堂・離宮庭園を巡ります。",
+            "badge": { "text": "宮殿・庭園", "type": "open" },
+            "transitMode": "train",
+            "nextTransit": "夜行寝台列車でアルプス越え・ヴェネツィアへ"
+          }
+        ]
+      },
+      {
+        "id": "stage6",
+        "label": "6. ヴェネツィア",
+        "city": "Italy",
+        "timezone": "CET/CEST",
+        "routeLabel": "リアルト橋 → 大運河 → サン・マルコ広場",
+        "metrics": "ACTV EMV",
+        "stops": [
+          {
+            "time": "午後〜夜",
+            "spotId": "venice-rialto",
+            "title": "リアルト橋 ＆ 大運河・鐘楼",
+            "desc": "イカ墨パスタやチケッティの小皿を楽しみつつ、鐘楼からのラグーン眺望と水上の夜景を満喫。",
+            "badge": { "text": "水上都市", "type": "open" },
+            "transitMode": "train",
+            "nextTransit": "高速鉄道でフィレンツェへ（約2時間強）"
+          }
+        ]
+      },
+      {
+        "id": "stage7",
+        "label": "7. フィレンツェ・ピサ",
+        "city": "Italy",
+        "timezone": "CET/CEST",
+        "routeLabel": "大聖堂 → ウフィツィ → ミケランジェロ広場 → ピサ",
+        "metrics": "Tip Tap / 鉄道",
+        "stops": [
+          {
+            "time": "午後〜夕",
+            "spotId": "florence-duomo",
+            "title": "大聖堂・ウフィツィ美術館・丘上夕景",
+            "desc": "ルネサンス建築と絵画を鑑賞し、夕方はミケランジェロ広場へ。名物ビステッカやスキアッチャータも楽しめます。",
+            "badge": { "text": "事前予約推奨", "type": "warn" },
+            "transitMode": "train",
+            "nextTransit": "普通列車でピサへ（約1時間）"
+          },
+          {
+            "time": "翌日午後",
+            "spotId": "pisa-miracoli",
+            "title": "ピサ・奇跡の広場（途中下車）",
+            "desc": "斜塔・大聖堂・洗礼堂を外観見学。大型荷物は駅ロッカー等の預かりを使うと往復が楽になります。",
+            "badge": { "text": "外観モデル", "type": "guide" },
+            "transitMode": "train",
+            "nextTransit": "幹線鉄道でローマへ（遅延補償規定も確認）"
+          }
+        ]
+      },
+      {
+        "id": "stage8",
+        "label": "8. バチカン・ローマ",
+        "city": "Vatican / Italy",
+        "timezone": "CET/CEST",
+        "routeLabel": "バチカン → 旧市街広場 → コロッセオ遺跡",
+        "metrics": "ATAC Tap&Go",
+        "stops": [
+          {
+            "time": "1日目",
+            "spotId": "vatican-st-peters",
+            "title": "バチカン美術館 ＆ サン・ピエトロ",
+            "desc": "日時指定券を最優先で確保。午後はクーポラ展望と旧市街（パンテオン・トレビの泉・ナヴォーナ広場）へ。",
+            "badge": { "text": "最優先予約", "type": "closed" },
+            "transitMode": "train",
+            "nextTransit": "地下鉄で古代ローマ遺跡エリアへ"
+          },
+          {
+            "time": "2日目",
+            "spotId": "rome-colosseum",
+            "title": "コロッセオ ＆ フォロ・ロマーノ",
+            "desc": "古代闘技場と皇帝宮殿遺跡を連続見学。カチョ・エ・ペペやカルボナーラ、マリトッツォなどのローマ名物を組み合わせます。",
+            "badge": { "text": "要時間指定", "type": "warn" },
+            "transitMode": "flight",
+            "nextTransit": "LCC等でマドリードへ移動"
+          }
+        ]
+      },
+      {
+        "id": "stage9",
+        "label": "9. マドリード",
+        "city": "Spain",
+        "timezone": "CET/CEST",
+        "routeLabel": "マヨール広場 → 王宮 → 市場 → プラド美術館",
+        "metrics": "EMV / 徒歩",
+        "stops": [
+          {
+            "time": "終日",
+            "spotId": "madrid-palace",
+            "title": "マドリード王宮 ＆ プラド美術館",
+            "desc": "イカフライサンド、生ハムの等級食べ比べ、サン・ミゲル市場、夜のチュロスなど旧市街バル文化と王宮・絵画を両立。",
+            "badge": { "text": "徒歩周遊", "type": "open" },
+            "transitMode": "train",
+            "nextTransit": "高速鉄道 AVE でコルドバへ（約1時間45分）"
+          }
+        ]
+      },
+      {
+        "id": "stage10",
+        "label": "10. コルドバ・グラナダ",
+        "city": "Spain",
+        "timezone": "CET/CEST",
+        "routeLabel": "メスキータ → ローマ橋 → アルハンブラ宮殿",
+        "metrics": "AVE / 徒歩",
+        "stops": [
+          {
+            "time": "1日目",
+            "spotId": "cordoba-mezquita",
+            "title": "コルドバ・メスキータ ＆ 旧市街",
+            "desc": "イスラムとキリスト教が重なる建築とユダヤ人街、ローマ橋を見学。駅コインロッカー利用時はユーロ硬貨を用意。",
+            "badge": { "text": "硬貨注意", "type": "guide" },
+            "transitMode": "train",
+            "nextTransit": "鉄道でグラナダへ"
+          },
+          {
+            "time": "2日目",
+            "spotId": "granada-alhambra",
+            "title": "アルハンブラ宮殿 ＆ 夕景展望台",
+            "desc": "ナスル朝宮殿はパスポート原本必携。無料タパス文化やサン・ニコラス展望台の夕景、サクロモンテの洞窟フラメンコも必見。",
+            "badge": { "text": "原本必携", "type": "closed" },
+            "transitMode": "flight",
+            "nextTransit": "国内線でバルセロナへ"
+          }
+        ]
+      },
+      {
+        "id": "stage11",
+        "label": "11. バルセロナ",
+        "city": "Spain",
+        "timezone": "CET/CEST",
+        "routeLabel": "サグラダ → グエル公園 → カタルーニャ音楽堂",
+        "metrics": "T-mobilitat",
+        "stops": [
+          {
+            "time": "1日目",
+            "spotId": "barcelona-sagrada",
+            "title": "サグラダ・ファミリア ＆ モデルニスモ",
+            "desc": "内部＋塔の時間指定枠を軸に、カタルーニャ音楽堂やカサ・ミラ、ボケリア市場、海の幸や黒い米料理を巡ります。",
+            "badge": { "text": "最優先予約", "type": "warn" },
+            "transitMode": "bus",
+            "nextTransit": "市バス / 地下鉄で丘上のグエル公園へ"
+          },
+          {
+            "time": "2日目",
+            "spotId": "barcelona-park-guell",
+            "title": "グエル公園 ＆ 旧市街・モンジュイック",
+            "desc": "坂道の多い丘上公園は歩きやすい靴で訪問。祝祭期は市場休業や公共交通の迂回情報を TMB 公式で事前確認します。",
+            "badge": { "text": "祝日確認", "type": "warn" },
+            "transitMode": "walk",
+            "nextTransit": null
+          }
+        ]
+      }
+    ]
+  },
+  "map": {
+    "tilePreset": "international",
+    "center": [45.8, 7.2],
+    "zoom": 5,
+    "focusZoom": 13,
+    "maxFitUserKm": 2500,
+    "filters": [
+      { "id": "all", "label": "すべて" },
+      { "id": "must", "label": "MUST" },
+      { "id": "west", "label": "仏・白・独", "type": "area", "areas": ["パリ", "ブリュッセル", "ベルリン"] },
+      { "id": "central", "label": "中欧", "type": "area", "areas": ["プラハ", "ウィーン"] },
+      { "id": "italy", "label": "イタリア", "type": "area", "areas": ["ヴェネツィア", "フィレンツェ", "ピサ", "ローマ・バチカン"] },
+      { "id": "spain", "label": "スペイン", "type": "area", "areas": ["マドリード", "コルドバ", "グラナダ", "バルセロナ"] }
+    ],
+    "routeCoords": [
+      [
+        [48.8606, 2.3376],
+        [50.8467, 4.3525],
+        [52.5163, 13.3777],
+        [50.0865, 14.4114],
+        [48.2032, 16.3691],
+        [45.438, 12.3359],
+        [43.7731, 11.256],
+        [43.723, 10.3966],
+        [41.8902, 12.4922]
+      ],
+      [
+        [41.8902, 12.4922],
+        [40.418, -3.7143],
+        [37.8789, -4.7794],
+        [37.1761, -3.5881],
+        [41.4036, 2.1744]
+      ]
+    ]
+  },
+  "guide": {
+    "viewer": null,
+    "matrix": {
+      "title": "都市別 タッチ決済・現地交通早見表",
+      "hint": "横スクロール可",
+      "columns": ["都市", "方式", "乗車時の操作", "注意点"],
+      "rows": [
+        {
+          "spotId": "paris-louvre",
+          "name": "パリ（Navigo）",
+          "cells": [
+            { "text": "B: Wallet交通券", "status": "open" },
+            { "text": "Wallet内 Navigo", "status": "guide" },
+            { "text": "空港券は別条件", "status": "warn" }
+          ]
+        },
+        {
+          "spotId": "brussels-grand-place",
+          "name": "ブリュッセル（STIB）",
+          "cells": [
+            { "text": "A: EMV直接", "status": "open" },
+            { "text": "銀行カード/スマホ", "status": "guide" },
+            { "text": "同一端末を継続", "status": "warn" }
+          ]
+        },
+        {
+          "spotId": "berlin-brandenburg",
+          "name": "ベルリン（VBB）",
+          "cells": [
+            { "text": "C: アプリ内券", "status": "guide" },
+            { "text": "DB Navigator表示", "status": "guide" },
+            { "text": "Wallet追加不可", "status": "warn" }
+          ]
+        },
+        {
+          "spotId": "prague-charles-bridge",
+          "name": "プラハ（PID）",
+          "cells": [
+            { "text": "C: アプリ内券", "status": "guide" },
+            { "text": "PID Lítačka有効化", "status": "guide" },
+            { "text": "2分前までに有効化", "status": "warn" }
+          ]
+        },
+        {
+          "spotId": "vienna-opera",
+          "name": "ウィーン（Tap+Ride）",
+          "cells": [
+            { "text": "D: 端末都度購入", "status": "open" },
+            { "text": "対応9駅端末タッチ", "status": "guide" },
+            { "text": "複数回なら通常券", "status": "guide" }
+          ]
+        },
+        {
+          "spotId": "venice-rialto",
+          "name": "ヴェネツィア（ACTV）",
+          "cells": [
+            { "text": "A: EMV直接", "status": "open" },
+            { "text": "水上バス端末タッチ", "status": "guide" },
+            { "text": "路線によりtap-out", "status": "warn" }
+          ]
+        },
+        {
+          "spotId": "florence-duomo",
+          "name": "フィレンツェ・ピサ",
+          "cells": [
+            { "text": "A: EMV直接", "status": "open" },
+            { "text": "Tip Tap 1回/2回", "status": "guide" },
+            { "text": "郊外線は降車時必須", "status": "warn" }
+          ]
+        },
+        {
+          "spotId": "rome-colosseum",
+          "name": "ローマ（ATAC）",
+          "cells": [
+            { "text": "A: EMV直接", "status": "open" },
+            { "text": "改札へ同一端末", "status": "guide" },
+            { "text": "100分以内乗換可", "status": "open" }
+          ]
+        },
+        {
+          "spotId": "madrid-palace",
+          "name": "マドリード（Metro）",
+          "cells": [
+            { "text": "A: EMV直接", "status": "open" },
+            { "text": "改札リーダー単券", "status": "guide" },
+            { "text": "物理カードも携行", "status": "guide" }
+          ]
+        },
+        {
+          "spotId": "cordoba-mezquita",
+          "name": "コルドバ（AUCORSA）",
+          "cells": [
+            { "text": "A: 車内タッチ", "status": "open" },
+            { "text": "運転席横で単券", "status": "guide" },
+            { "text": "駅ロッカー硬貨要", "status": "warn" }
+          ]
+        },
+        {
+          "spotId": "granada-alhambra",
+          "name": "グラナダ（市バス）",
+          "cells": [
+            { "text": "カード車内決済", "status": "warn" },
+            { "text": "物理カード予備", "status": "guide" },
+            { "text": "C30/C32で丘上へ", "status": "guide" }
+          ]
+        },
+        {
+          "spotId": "barcelona-sagrada",
+          "name": "バルセロナ（TMB）",
+          "cells": [
+            { "text": "T-mobilitat中心", "status": "guide" },
+            { "text": "T-casual / T-usual", "status": "open" },
+            { "text": "空港L9可否を確認", "status": "warn" }
+          ]
+        }
+      ]
+    },
+    "discoveriesTitle": "数字と建築で知る欧州周遊",
+    "discoveries": [
+      {
+        "id": "eu-cities",
+        "stat": "7カ国 13都市",
+        "label": "＋バチカン市国の周遊ループ",
+        "photo": "./trips/europe-2026/assets/photos/paris-eiffel.jpg",
+        "spotId": "paris-eiffel",
+        "detail": "フランスからベルギー、ドイツ、チェコ、オーストリア、イタリアと縦断し、スペインを横断してバルセロナへ至る多都市ルート。数時間の鉄道移動で建築様式・言語・食文化が一変します。"
+      },
+      {
+        "id": "eu-arch",
+        "stat": "4様式",
+        "label": "ロマネスク・ゴシック・バロック・イスラム",
+        "photo": "./trips/europe-2026/assets/photos/cordoba-mezquita.jpg",
+        "spotId": "cordoba-mezquita",
+        "detail": "プラハの聖イジー教会（ロマネスク）、ノートルダムや聖ヴィート（ゴシック）、ウィーン国立図書館（バロック）、コルドバのメスキータやアルハンブラ（イスラム建築と融合）を実地で比べられます。"
+      },
+      {
+        "id": "eu-delay",
+        "stat": "60分+",
+        "label": "欧州長距離鉄道の遅延補償目安",
+        "photo": "./trips/europe-2026/assets/photos/pisa-miracoli.jpg",
+        "spotId": "pisa-miracoli",
+        "detail": "EU圏の幹線鉄道では大幅遅延時に事業者公式の補償対象になる場合があります。チケットと実際の到着時刻表示を残しておき、乗継は余裕ある設計を心がけます。"
+      },
+      {
+        "id": "eu-reserve",
+        "stat": "6施設",
+        "label": "早期確保が必須の時間指定スポット",
+        "photo": "./trips/europe-2026/assets/photos/vatican-st-peters.jpg",
+        "spotId": "vatican-st-peters",
+        "detail": "バチカン美術館、ルーブル美術館、アルハンブラ宮殿（ナスル朝）、サグラダ・ファミリア、コロッセオ、グエル公園は予約枠が早期に埋まります。ウフィツィ美術館も早めの確保が安心です。"
+      },
+      {
+        "id": "eu-pay",
+        "stat": "4分類",
+        "label": "「Apple Pay対応」の落とし穴",
+        "photo": "./trips/europe-2026/assets/photos/brussels-grand-place.jpg",
+        "spotId": "brussels-grand-place",
+        "detail": "①銀行カード直接タッチ（EMV）、②Walletへ交通カード発行、③アプリ内QR券（決済手段としてApple Pay利用）、④端末で都度1回券購入の4種類を区別して使うと改札で迷いません。"
+      },
+      {
+        "id": "eu-alps",
+        "stat": "3,400m+",
+        "label": "シエラネバダ・アルプスの起伏",
+        "photo": "./trips/europe-2026/assets/photos/granada-alhambra.jpg",
+        "spotId": "granada-alhambra",
+        "detail": "3D地形ビューでは AWS Terrarium 標高タイルを使い、アルプス越えの地形やグラナダ背後のシエラネバダ山脈、フィレンツェ盆地の立体感をそのまま確認できます。"
+      }
+    ],
+    "tipsTitle": "欧州周遊 実用メモ・公式リンク",
+    "tipFilters": [
+      { "id": "all", "label": "すべて" },
+      { "id": "booking", "label": "予約・施設" },
+      { "id": "transit", "label": "交通・決済" },
+      { "id": "rail", "label": "鉄道・運行" },
+      { "id": "local", "label": "現地実用" }
+    ],
+    "tips": [
+      {
+        "title": "時間指定チケットは公式サイトを第一優先に",
+        "category": "booking",
+        "tag": "予約",
+        "body": "バチカン美術館・ルーブル・アルハンブラ・サグラダ・コロッセオ・グエル公園は売切れが早く、転売サイトは割高です。アルハンブラ入場時はパスポート原本が必須。学割は日本の学生証だけでは対象外の施設（EU居住条件など）もあるため公式条件を確認します。",
+        "links": [
+          { "label": "バチカン公式", "url": "https://tickets.museivaticani.va/" },
+          { "label": "ルーブル公式", "url": "https://www.louvre.fr/en/visit/hours-admission/tickets-and-prices" },
+          { "label": "アルハンブラ公式", "url": "https://tickets.alhambra-patronato.es/en/" },
+          { "label": "サグラダ公式", "url": "https://sagradafamilia.org/en/tickets/" }
+        ]
+      },
+      {
+        "title": "同一行程ではスマホ・物理カードを切り替えない",
+        "category": "transit",
+        "tag": "決済",
+        "body": "EMV直接タッチ都市では、スマホ（Apple Pay等）と物理カードは別の識別トークンとして処理されます。乗継・降車タッチ・1日上限運賃の計算を正しく効かせるため、1行程の最初から最後まで同じ端末を使います。予備の物理カードもすぐ出せる場所へ。",
+        "links": [
+          { "label": "STIB ブリュッセル", "url": "https://www.stib-mivb.be/buy/your-bank-card-is-your-ticket" },
+          { "label": "ATAC ローマ", "url": "https://www.atac.roma.it/en/tickets-and-passes/tap-go" },
+          { "label": "ACTV ヴェネツィア", "url": "https://actv.avmspa.it/en/content/emv-payment" }
+        ]
+      },
+      {
+        "title": "通貨は EUR 中心・チェコのみ CZK（DCC回避）",
+        "category": "transit",
+        "tag": "通貨",
+        "body": "カード端末や ATM で「円建て決済」を勧められた場合は断り、必ず現地通貨（EUR / CZK）建てを選びます。一般ATMの独自手数料表示にも注意。駅ロッカーなど一部はユーロ硬貨専用のため、€1・€2 硬貨を少量残しておくと便利です。",
+        "links": [
+          { "label": "TMB バルセロナ運賃", "url": "https://www.tmb.cat/en/barcelona-fares-metro-bus/transport-ticket-fares" },
+          { "label": "パリ Navigo 公式", "url": "https://www.iledefrance-mobilites.fr/en/tarifs-titre-de-transport-en-commun-2026" }
+        ]
+      },
+      {
+        "title": "ストライキ・計画工事は前日と当日に一次情報確認",
+        "category": "rail",
+        "tag": "運行",
+        "body": "イタリア・フランス・ドイツ・スペインでは計画保守やストが直前に告知されることがあります。移動日の48時間前〜出発直前に鉄道事業者アプリと公式運行情報ページを必ず確認し、遅延時は乗車券と表示画面を保存してください。",
+        "links": [
+          { "label": "Trenitalia 運行情報", "url": "https://www.trenitalia.com/it/informazioni/Infomobilita/notizie-infomobilita.app.html" },
+          { "label": "DB 公式", "url": "https://www.bahn.de/angebot/verbuende/vbb" },
+          { "label": "PID プラハ", "url": "https://www.pidlitacka.cz/en/faq/mobile-app" },
+          { "label": "Wiener Linien", "url": "https://www.wienerlinien.at/tapandride" }
+        ]
+      },
+      {
+        "title": "治安・スリ対策と祝祭日の休業リスク",
+        "category": "local",
+        "tag": "安全",
+        "body": "主要駅・地下鉄ドア付近・リアルト橋や観光名所の混雑部ではバッグを必ず前掛けにし、スマホはストラップで保持します。また現地の祝日（バルセロナのメルセ祭など）は市場の休業やバス迂回が発生するため、前日に公式案内を点検します。",
+        "links": [
+          { "label": "コロッセオ公式", "url": "https://ticketing.colosseo.it/en/" },
+          { "label": "ウフィツィ公式", "url": "https://www.uffizi.it/en/tickets" }
+        ]
+      },
+      {
+        "title": "通信・オフライン準備と席料・水のマナー",
+        "category": "local",
+        "tag": "実用",
+        "body": "美術館の地下や地下鉄では電波が弱いため、チケット画面・館内図・翻訳のオフライン言語パック・都市別オフライン地図を事前保存しておきます。欧州の飲食店では席料（コペルト）やボトルウォーター代が別計上されることがあるのでメニュー記載を確認します。"
+      }
+    ]
+  },
+  "terrain3d": {
+    "terrainSource": "aws-terrarium",
+    "pageTitle": "EUROPE 3D Terrain Lab｜AWS Terrarium 標高 × 衛星画像",
+    "kicker": "TERRARIUM 3D LAB",
+    "loadingTitle": "欧州3D地形データを生成中",
+    "loadingSub": "AWS Terrarium 標高タイル × 航空写真",
+    "hudTitle": "EUROPE 3D",
+    "hudSub": "Terrarium × 衛星画像",
+    "credit": "Elevation: AWS Terrain Tiles (Terrarium) · Imagery: Esri · MapLibre GL",
+    "accent": "#fbbf24",
+    "exaggeration": 1.4,
+    "exaggerationMin": 0.8,
+    "exaggerationMax": 2.5,
+    "routeCoords": [
+      [
+        [2.3376, 48.8606],
+        [4.3525, 50.8467],
+        [13.3777, 52.5163],
+        [14.4114, 50.0865],
+        [16.3691, 48.2032],
+        [12.3359, 45.438],
+        [11.256, 43.7731],
+        [10.3966, 43.723],
+        [12.4922, 41.8902]
+      ],
+      [
+        [12.4922, 41.8902],
+        [-3.7143, 40.418],
+        [-4.7794, 37.8789],
+        [-3.5881, 37.1761],
+        [2.1744, 41.4036]
+      ]
+    ],
+    "scenes": [
+      {
+        "id": "granada-sierra",
+        "label": "グラナダ・山岳",
+        "name": "アルハンブラ宮殿 ＆ シエラネバダ",
+        "desc": "グラナダ旧市街の丘と背後に連なる 3,400m 級山脈を AWS Terrarium 標高で立体表示",
+        "center": [-3.5881, 37.1761],
+        "zoom": 11.4,
+        "pitch": 62,
+        "bearing": 118,
+        "orbitDelta": 28,
+        "exaggeration": 1.3,
+        "must": true,
+        "pin": [-3.5881, 37.1761]
+      },
+      {
+        "id": "alps-crossing",
+        "label": "アルプス越え",
+        "name": "東アルプス縦断（ウィーン〜ヴェネツィア軸）",
+        "desc": "中欧からイタリア側へ抜ける山岳回廊の起伏を低倍誇張で自然に俯瞰",
+        "center": [13.25, 46.65],
+        "zoom": 8.4,
+        "pitch": 60,
+        "bearing": 215,
+        "orbitDelta": 24,
+        "exaggeration": 1.2,
+        "must": false,
+        "pin": null
+      },
+      {
+        "id": "florence-basin",
+        "label": "フィレンツェ",
+        "name": "アルノ盆地 ＆ ミケランジェロ広場",
+        "desc": "トスカーナの丘に囲まれた旧市街とアルノ川沿いの地形を俯瞰",
+        "center": [11.256, 43.7731],
+        "zoom": 12.6,
+        "pitch": 60,
+        "bearing": 152,
+        "orbitDelta": 30,
+        "exaggeration": 1.5,
+        "must": true,
+        "pin": [11.256, 43.7731]
+      },
+      {
+        "id": "rome-hills",
+        "label": "ローマ",
+        "name": "ローマ中心部 ＆ バチカン",
+        "desc": "テヴェレ川の蛇行と七つの丘、コロッセオ〜バチカン間の位置関係",
+        "center": [12.478, 41.896],
+        "zoom": 13.0,
+        "pitch": 58,
+        "bearing": -26,
+        "orbitDelta": 28,
+        "exaggeration": 1.6,
+        "must": true,
+        "pin": [12.4922, 41.8902]
+      },
+      {
+        "id": "barcelona-coast",
+        "label": "バルセロナ",
+        "name": "サグラダ・グエル公園 ＆ 地中海",
+        "desc": "背後のコルセロラ山地から地中海へ下る市街地形と海岸線",
+        "center": [2.165, 41.396],
+        "zoom": 12.1,
+        "pitch": 60,
+        "bearing": 42,
+        "orbitDelta": 28,
+        "exaggeration": 1.5,
+        "must": true,
+        "pin": [2.1744, 41.4036]
+      },
+      {
+        "id": "europe-overview",
+        "label": "欧州全体",
+        "name": "フィナーレ：7カ国13都市 周遊パノラマ",
+        "desc": "アルプス・ピレネー・地中海を一望する欧州周遊ルート全体",
+        "center": [6.8, 44.6],
+        "zoom": 4.9,
+        "pitch": 46,
+        "bearing": 8,
+        "orbitDelta": 14,
+        "exaggeration": 1.8,
+        "must": false,
+        "pin": null
+      }
+    ]
+  },
+  "credits": {
+    "summary": "写真クレジット・出典情報（Wikimedia Commons / OpenStreetMap / AWS）",
+    "photos": [
+      { "label": "エッフェル塔", "author": "Alexander Kachkaev", "license": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:The_Eiffel_Tower_at_the_sunset,_Paris_20_April_2013.jpg" },
+      { "label": "ルーブル美術館", "author": "Benh LIEU SONG", "license": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Louvre_Museum_Wikimedia_Commons.jpg" },
+      { "label": "グラン・プラス", "author": "Celuici", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Grand-Place,_Brussels_-_panorama,_June_2018.jpg" },
+      { "label": "ブランデンブルク門", "author": "Dietmar Rabich", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Berlin,_Brandenburger_Tor_--_2008_--_0153.jpg" },
+      { "label": "ベルリンの壁", "author": "Lklundin", "license": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Segment_with_Graffiti_of_the_Berlin_Wall_(3_of_4)_(cropped).jpg" },
+      { "label": "カレル橋", "author": "Tilman2007", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Karl%C5%AFv_most_Praha,_Star%C3%A9_M%C4%9Bsto_20170810_007.jpg" },
+      { "label": "ウィーン国立歌劇場", "author": "Wiener Staatsoper GmbH", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Wiener_Staatsoper_Front.jpg" },
+      { "label": "シェーンブルン宮殿", "author": "C.Stadler/Bwag", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Wien_-_Schloss_Sch%C3%B6nbrunn.JPG" },
+      { "label": "リアルト橋", "author": "kallerna", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Rialto_2025_4.jpg" },
+      { "label": "フィレンツェ大聖堂", "author": "Gary Campbell-Hall", "license": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Cattedrale_di_Santa_Maria_del_Fiore_%E2%80%93_Il_Duomo_di_Firenze.jpg" },
+      { "label": "ピサの奇跡の広場", "author": "Gerd Eichmann", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Pisa-Piazza_dei_Miracoli-10-Totale_von_Baptisterium-1983-gje.jpg" },
+      { "label": "サン・ピエトロ大聖堂", "author": "Alvesgaspar", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Basilica_di_San_Pietro_in_Vaticano_September_2015-1a.jpg" },
+      { "label": "コロッセオ", "author": "Diliff", "license": "CC BY-SA 2.5", "url": "https://commons.wikimedia.org/wiki/File:Colosseum_in_Rome,_Italy_-_April_2007.jpg" },
+      { "label": "マドリード王宮", "author": "Tim Adams", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Palacio_Real_de_Madrid_Julio_2016_(cropped).jpg" },
+      { "label": "メスキータ＝大聖堂", "author": "Toni Castillo Quero", "license": "CC BY-SA 2.0", "url": "https://commons.wikimedia.org/wiki/File:Mezquita_de_C%C3%B3rdoba_desde_el_aire_(C%C3%B3rdoba,_Espa%C3%B1a).jpg" },
+      { "label": "アルハンブラ宮殿", "author": "JPRoger", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Granada-Alhambra_et_Sierra-Nevada.jpg" },
+      { "label": "サグラダ・ファミリア", "author": "Alvesgaspar", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sagrada_Familia_March_2015-10a.jpg" },
+      { "label": "グエル公園", "author": "essetefano", "license": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Parc_guell_-_panoramio.jpg" }
+    ],
+    "extra": [
+      "地図・衛星画像: Esri / OpenStreetMap contributors / Leaflet",
+      "3D標高タイル: AWS Terrain Tiles (Terrarium) / MapLibre GL"
+    ]
+  }
+}

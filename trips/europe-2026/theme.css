@@ -1,0 +1,42 @@
+/* Europe Multi-City Cobalt & Terracotta Gold Palette Override */
+@layer tokens {
+  :root {
+    --tp-primary-deep: #10243e;
+    --tp-on-primary-accent: #fcd34d;
+    --tp-splash-bg: radial-gradient(circle at 50% 42%, #1d3f6b 0%, #10243e 58%, #071324 100%);
+    --tp-splash-glow: #fcd34d;
+    --tp-splash-kicker: #fde68a;
+    --tp-hero-date: #fde68a;
+    --tp-pin-default: #1b3b6f;
+    --tp-pin-must: #b83b2d;
+    --tp-pin-stay: #9a5b13;
+    --tp-pin-food: #166534;
+    --tp-pin-transit: #1d4ed8;
+  }
+
+  [data-theme="light"] {
+    --tp-primary: #1b3b6f;
+    --tp-primary-hover: #254f94;
+    --tp-secondary: #1e40af;
+    --tp-secondary-soft: rgba(30, 64, 175, 0.1);
+    --tp-highlight: #b83b2d;
+    --tp-on-primary: #ffffff;
+    --tp-on-secondary: #ffffff;
+    --tp-on-highlight: #ffffff;
+    --tp-meter-grad: linear-gradient(90deg, #dbeafe 0%, #3b82f6 50%, #1b3b6f 100%);
+  }
+
+  [data-theme="dark"] {
+    --tp-primary: #93c5fd;
+    --tp-primary-hover: #bfdbfe;
+    --tp-secondary: #fbbf24;
+    --tp-secondary-soft: rgba(251, 191, 36, 0.16);
+    --tp-highlight: #f87171;
+    --tp-on-primary: #091526;
+    --tp-on-secondary: #140f02;
+    --tp-on-highlight: #1a0707;
+    --tp-meter-grad: linear-gradient(90deg, #334155 0%, #60a5fa 50%, #fbbf24 100%);
+    --t3-accent-solid: #1d4ed8;
+    --t3-accent-solid-hover: #1e40af;
+  }
+}
