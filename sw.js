@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yamaguchi-trip-v1';
+const CACHE_NAME = 'yamaguchi-trip-v2';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -8,21 +8,11 @@ const STATIC_ASSETS = [
   './js/data.js',
   './js/pwa.js',
   './js/app.js',
+  './js/yamaguchi-svg.js',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/apple-touch-icon.png',
-  './assets/icons/favicon.svg',
-  './assets/photos/tsunoshima-bridge.jpg',
-  './assets/photos/tsunoshima-lighthouse.jpg',
-  './assets/photos/motonosumi.jpg',
-  './assets/photos/nagato-yumoto.jpg',
-  './assets/photos/nagato-onsen-town.jpg',
-  './assets/photos/kawarasoba.jpg',
-  './assets/photos/akiyoshido.jpg',
-  './assets/photos/akiyoshidai.jpg',
-  './assets/photos/kintaikyo.jpg',
-  './assets/photos/taineiji.jpg',
-  './assets/photos/shoin-shrine.jpg'
+  './assets/icons/favicon.svg'
 ];
 
 self.addEventListener('install', (event) => {

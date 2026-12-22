@@ -3,15 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-  <title>山口旅 2026–27｜角島・元乃隅・長門湯本</title>
-  <meta name="description" content="12/31–1/1 岡山・東新田発、角島大橋・元乃隅神社・長門湯本温泉 山村別館をめぐる家族旅行ポータル">
-  <meta name="theme-color" content="#0F2A4A">
+  <title>YAMAGUCHI 2026–27｜角島・元乃隅・長門湯本</title>
+  <meta name="description" content="2026.12.31 Thu – 2027.01.01 Fri 角島大橋・元乃隅神社・長門湯本温泉 山村別館をめぐる山口旅行ポータル">
+  <meta name="theme-color" content="#0B3C5D">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="山口旅26-27">
+  <meta name="apple-mobile-web-app-title" content="YAMAGUCHI">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
   <link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="./css/t3-tokens.css">
   <link rel="stylesheet" href="./css/app.css">
@@ -21,15 +24,15 @@
 
   <div class="app-shell">
     <header class="topbar">
-      <div class="topbar-brand">
+      <button class="topbar-brand" id="brand-home-btn" aria-label="ホームへ戻る">
         <div class="topbar-mark" aria-hidden="true">
-          <img src="./assets/icons/favicon.svg" alt="" width="26" height="26" style="border-radius:6px;">
+          <img src="./assets/icons/favicon.svg" alt="" width="30" height="30">
         </div>
         <div class="topbar-title-wrap">
-          <div class="topbar-title">山口旅 2026–27</div>
-          <div class="topbar-sub">12.31 – 01.01｜NAGATO YUMOTO</div>
+          <div class="topbar-title">YAMAGUCHI</div>
+          <div class="topbar-sub">2026.12.31 Thu – 01.01 Fri</div>
         </div>
-      </div>
+      </button>
       <div class="topbar-actions">
         <button class="icon-btn" id="btn-pwa-open" aria-label="ホーム画面に追加・設定" title="アプリ追加・設定">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0-12l-4 4m4-4l4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
@@ -61,7 +64,7 @@
       <button class="nav-item" data-tab="guide">
         <svg class="icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
         <svg class="icon-filled" viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 2A2.5 2.5 0 0 0 4 4.5v15A2.5 2.5 0 0 0 6.5 22H20V2H6.5zm0 15H18v3H6.5a1 1 0 0 1 0-2H18v-1H6.5z"/></svg>
-        <span>豆知識</span>
+        <span>るるぶ</span>
       </button>
     </nav>
   </div>
