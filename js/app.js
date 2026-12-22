@@ -1,5 +1,5 @@
 /* ==========================================================================
-   YAMAGUCHI 2026–27 — Interactive Mobile-First SPA Controller
+   YAMAGUCHI 2026–27 — Interactive Mobile-First SPA Controller (v3)
    ========================================================================== */
 
 import {
@@ -14,7 +14,7 @@ import {
   CHECKLIST_DEFAULT,
   PHOTO_CREDITS
 } from './data.js';
-import { YAMAGUCHI_SVG_PATHS } from './yamaguchi-svg.js';
+import { YAMAGUCHI_MAINLAND_PATH } from './yamaguchi-svg.js';
 import {
   isStandalone,
   detectInstallEnv,
@@ -28,6 +28,32 @@ const STORAGE_KEYS = {
   checklist: 'ymg26_checklist',
   pwaDismissed: 'ymg26_pwa_dismissed',
   day2Course: 'ymg26_day2_course'
+};
+
+const YAMAGUCHI_CENTER = { lat: 34.3, lng: 131.2 };
+const MAX_FIT_USER_KM = 120;
+
+const CATEGORY_LABELS = {
+  scenic: '絶景スポット',
+  stay: '宿・温泉',
+  food: 'グルメ・道の駅',
+  day2: '元旦観光候補'
+};
+
+const SVG_ICONS = {
+  chevronLeft: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  chevronRight: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
+  car: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7l-2 5v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/><path d="M5 12h14"/></svg>',
+  ryokan: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>',
+  layers: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+  maximize: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
+  directions: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>',
+  pin: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>',
+  book: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  external: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
+  phone: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+  share: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0-12l-4 4m4-4l4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
+  close: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
 };
 
 const state = {
@@ -121,25 +147,21 @@ function toggleTheme() {
   showToast(next === 'dark' ? 'ダークテーマ' : 'ライトテーマ');
 }
 
-/* ---- Opening Splash (Luminous Silhouette Trace) ---- */
+/* ---- Opening Splash (Single-Stroke Edge Trace -> Edge Flash -> Smooth Fade) ---- */
 function renderSplash(forceShow = false) {
   const root = document.getElementById('splash-root');
   if (!root) return;
 
-  const pathsHtml = YAMAGUCHI_SVG_PATHS.map(
-    (d) => `<path class="splash-outline" d="${d}" />`
-  ).join('');
-
   root.innerHTML = `
     <div class="opening-splash" id="opening-splash" role="button" tabindex="0" aria-label="山口ポータルを開始">
       <div class="splash-stage">
-        <div class="splash-aura" aria-hidden="true"></div>
-        <svg class="splash-svg" viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          ${pathsHtml}
+        <svg class="splash-svg" viewBox="22 20 178 136" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path class="splash-edge-glow" id="splash-edge-glow" d="${YAMAGUCHI_MAINLAND_PATH}" />
+          <path class="splash-edge-core" id="splash-edge-core" d="${YAMAGUCHI_MAINLAND_PATH}" />
         </svg>
         <div class="splash-copy">
           <div class="splash-kicker">DISCOVER YAMAGUCHI</div>
-          <h1 class="splash-title">山口を新発見</h1>
+          <h1 class="splash-title">新発見、山口</h1>
         </div>
       </div>
       <div class="splash-bottom">
@@ -148,6 +170,15 @@ function renderSplash(forceShow = false) {
       </div>
     </div>
   `;
+
+  // Set exact SVG stroke length so the one-stroke trace completes accurately
+  const corePath = document.getElementById('splash-edge-core');
+  const glowPath = document.getElementById('splash-edge-glow');
+  if (corePath && typeof corePath.getTotalLength === 'function') {
+    const len = Math.ceil(corePath.getTotalLength()) + 4;
+    corePath.style.setProperty('--path-len', String(len));
+    if (glowPath) glowPath.style.setProperty('--path-len', String(len));
+  }
 
   const splashEl = document.getElementById('opening-splash');
   const dismiss = () => {
@@ -160,46 +191,99 @@ function renderSplash(forceShow = false) {
   });
 
   clearTimeout(splashTimer);
-  splashTimer = setTimeout(dismiss, forceShow ? 2300 : 2000);
+  splashTimer = setTimeout(dismiss, forceShow ? 2600 : 2350);
 }
 
-/* ---- Streamlined Spot Detail Sheet ---- */
+/* ---- Unified Google Maps–Style Spot Detail Sheet ---- */
 function openSpotSheet(spotId) {
   const spot = SPOTS.find((s) => s.id === spotId);
   if (!spot) return;
+
   const distText = state.userLoc
-    ? `現在地から約 ${haversineKm(state.userLoc.lat, state.userLoc.lng, spot.lat, spot.lng).toFixed(1)} km`
+    ? `現在地から ${haversineKm(state.userLoc.lat, state.userLoc.lng, spot.lat, spot.lng).toFixed(1)} km`
     : null;
+  const catLabel = CATEGORY_LABELS[spot.category] || 'スポット';
 
   openSheet(`
-    <img class="sheet-photo" src="${esc(spot.photo)}" alt="${esc(spot.name)}">
-    <div class="tl-badges" style="margin-bottom:8px;">
+    <div class="gm-header">
+      <h2 class="gm-title">${esc(spot.name)}</h2>
+      <div class="gm-header-actions">
+        <button class="gm-circle-btn" id="sheet-share-btn" aria-label="共有" title="共有">${SVG_ICONS.share}</button>
+        <button class="gm-circle-btn" id="sheet-close-btn" aria-label="閉じる" title="閉じる">${SVG_ICONS.close}</button>
+      </div>
+    </div>
+
+    <div class="gm-meta-line">
       ${spot.must ? '<span class="status-badge status-closed">MUST</span>' : ''}
-      <a class="status-badge status-rurubu" href="${esc(spot.rurubuUrl)}" target="_blank" rel="noopener">るるぶ ${esc(spot.rurubuPage)} ↗</a>
-      <span class="status-badge status-${spot.status1231}">12/31 ${esc(spot.hours1231)}</span>
-      <span class="status-badge status-${spot.status0101}">1/1 ${esc(spot.hours0101)}</span>
+      <span>${esc(catLabel)}</span>
+      <span>·</span>
+      <span>るるぶ ${esc(spot.rurubuPage)}</span>
+      ${distText ? `<span>·</span><span>${esc(distText)}</span>` : ''}
     </div>
-    <div class="sheet-title-row">
-      <a class="sheet-title-link" href="${esc(spot.officialUrl)}" target="_blank" rel="noopener" title="公式情報を開く">${esc(spot.name)} ↗</a>
-      <button class="tl-map-icon" id="sheet-go-map" title="地図で見る" aria-label="地図で見る">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+
+    <div class="gm-status-line">
+      <span class="gm-status-${spot.status1231}">12/31 ${esc(spot.hours1231)}</span>
+      <span class="gm-status-sep">·</span>
+      <span class="gm-status-${spot.status0101}">1/1 ${esc(spot.hours0101)}</span>
+    </div>
+
+    <div class="gm-action-pills">
+      <a class="gm-pill gm-pill-primary" href="${googleMapsUrl(spot)}" target="_blank" rel="noopener">
+        ${SVG_ICONS.directions}経路
+      </a>
+      <button class="gm-pill gm-pill-soft" id="sheet-go-map">
+        ${SVG_ICONS.pin}マップ
       </button>
+      <a class="gm-pill gm-pill-soft" href="${esc(spot.rurubuUrl)}" target="_blank" rel="noopener">
+        ${SVG_ICONS.book}るるぶ ${esc(spot.rurubuPage)}
+      </a>
+      <a class="gm-pill gm-pill-soft" href="${esc(spot.officialUrl)}" target="_blank" rel="noopener">
+        ${SVG_ICONS.external}公式
+      </a>
+      ${
+        spot.tel
+          ? `<a class="gm-pill gm-pill-soft" href="tel:${esc(spot.tel)}">${SVG_ICONS.phone}電話</a>`
+          : ''
+      }
     </div>
-    <p style="font-size:13px;color:var(--t3-text-secondary);margin:8px 0 0;line-height:1.6;">${esc(spot.desc)}</p>
+
+    <img class="gm-photo" src="${esc(spot.photo)}" alt="${esc(spot.name)}">
+    <p class="gm-desc">${esc(spot.desc)}</p>
+
     <div class="sheet-meta-list">
       <div class="sheet-meta-row">
-        <span class="sheet-meta-k">住所（Googleマップ）</span>
+        <span class="sheet-meta-k">住所</span>
         <span class="sheet-meta-v"><a class="sheet-link-inline" href="${googleMapsUrl(spot)}" target="_blank" rel="noopener">${esc(spot.address)} ↗</a></span>
       </div>
-      ${spot.tel ? `<div class="sheet-meta-row"><span class="sheet-meta-k">電話</span><span class="sheet-meta-v"><a class="sheet-link-inline" href="tel:${esc(spot.tel)}">${esc(spot.tel)}</a></span></div>` : ''}
-      ${distText ? `<div class="sheet-meta-row"><span class="sheet-meta-k">直線距離</span><span class="sheet-meta-v">${esc(distText)}</span></div>` : ''}
+      ${
+        spot.tel
+          ? `<div class="sheet-meta-row"><span class="sheet-meta-k">電話</span><span class="sheet-meta-v"><a class="sheet-link-inline" href="tel:${esc(spot.tel)}">${esc(spot.tel)}</a></span></div>`
+          : ''
+      }
     </div>
   `);
 
+  document.getElementById('sheet-close-btn')?.addEventListener('click', closeSheet);
+  document.getElementById('sheet-share-btn')?.addEventListener('click', async () => {
+    const shareText = `${spot.name}（${spot.address}）`;
+    const shareUrl = googleMapsUrl(spot);
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: spot.name, text: shareText, url: shareUrl });
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
+        showToast('スポット情報をコピーしました');
+      }
+    } catch {}
+  });
   document.getElementById('sheet-go-map')?.addEventListener('click', () => {
     closeSheet();
     state.selectedSpotId = spot.id;
-    switchTab('map');
+    if (state.tab === 'map') {
+      focusMapSpot(spot.id, { openDetail: false });
+    } else {
+      switchTab('map');
+    }
   });
 }
 
@@ -214,9 +298,12 @@ function openPwaSheet() {
   }[env];
 
   openSheet(`
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-      <h2 style="margin:0;font-size:17px;font-weight:800;">ホーム画面に追加（PWA）</h2>
-      <span class="status-badge status-rurubu">${esc(envLabel)}</span>
+    <div class="gm-header" style="margin-bottom:8px;">
+      <h2 class="gm-title" style="font-size:17px;">ホーム画面に追加（PWA）</h2>
+      <div class="gm-header-actions">
+        <span class="status-badge status-rurubu">${esc(envLabel)}</span>
+        <button class="gm-circle-btn" id="sheet-close-btn" aria-label="閉じる">${SVG_ICONS.close}</button>
+      </div>
     </div>
     ${buildPwaGuideHtml(env)}
     <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--t3-border-subtle);display:flex;gap:8px;">
@@ -225,6 +312,7 @@ function openPwaSheet() {
     </div>
   `);
 
+  document.getElementById('sheet-close-btn')?.addEventListener('click', closeSheet);
   document.getElementById('btn-replay-splash')?.addEventListener('click', () => {
     closeSheet();
     renderSplash(true);
@@ -302,113 +390,141 @@ function renderHome() {
   const showPwaNudge = !isStandalone() && !state.pwaDismissed;
 
   return `
-    <section class="hero-carousel" id="hero-carousel">
-      <div class="hero-track" id="hero-track" style="transform:translateX(-${state.heroIndex * 100}%);">
-        ${HERO_SLIDES.map(
-          (sl) => `
-            <div class="hero-slide" data-spot-id="${sl.spotId}">
-              <img class="hero-img" src="${esc(sl.photo)}" alt="${esc(sl.tag)}">
+    <div class="view-enter">
+      <section class="hero-carousel" id="hero-carousel">
+        <div class="hero-track" id="hero-track" style="transform:translateX(-${state.heroIndex * 100}%);">
+          ${HERO_SLIDES.map(
+            (sl) => `
+              <div class="hero-slide" data-spot-id="${sl.spotId}">
+                <img class="hero-img" src="${esc(sl.photo)}" alt="${esc(sl.tag)}">
+              </div>
+            `
+          ).join('')}
+        </div>
+        <div class="hero-scrim"></div>
+        <div class="hero-top-row">
+          <div class="hero-countdown"><span class="dot"></span>${esc(getCountdownLabel())}</div>
+          <div class="hero-slide-tag" id="hero-slide-tag">${esc(HERO_SLIDES[state.heroIndex].tag)}</div>
+        </div>
+        <button class="hero-nav-btn prev" id="hero-prev" aria-label="前の写真">${SVG_ICONS.chevronLeft}</button>
+        <button class="hero-nav-btn next" id="hero-next" aria-label="次の写真">${SVG_ICONS.chevronRight}</button>
+        <div class="hero-body">
+          <div class="hero-date">${esc(TRIP_META.dateRangeEn)}</div>
+          <h2 class="hero-title">角島・元乃隅・長門湯本</h2>
+          <div class="hero-meta">${SVG_ICONS.ryokan}<span>山村別館 泊</span></div>
+        </div>
+        <div class="hero-dots">
+          ${HERO_SLIDES.map(
+            (_, i) => `<button class="hero-dot ${i === state.heroIndex ? 'is-active' : ''}" data-hero-dot="${i}" aria-label="スライド${i + 1}"></button>`
+          ).join('')}
+        </div>
+      </section>
+
+      <div class="quick-strip">
+        <button class="quick-btn" data-go-tab="plan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          予定表
+        </button>
+        <button class="quick-btn" data-go-tab="map">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+          マップ
+        </button>
+        <button class="quick-btn" data-go-tab="guide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          るるぶ2027
+        </button>
+        <a class="quick-btn" href="${esc(TRIP_META.ryokan.url)}" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+          山村別館
+        </a>
+      </div>
+
+      ${showPwaNudge ? `
+        <div class="pwa-nudge" id="pwa-nudge">
+          <div class="pwa-nudge-left">
+            <img class="pwa-nudge-icon" src="./assets/icons/icon-192.png" alt="アイコン">
+            <div>
+              <div class="pwa-nudge-title">ホーム画面にアプリ追加</div>
+              <div class="pwa-nudge-sub">道中でもオフラインですぐ開けます</div>
             </div>
-          `
-        ).join('')}
-      </div>
-      <div class="hero-scrim"></div>
-      <div class="hero-top-row">
-        <div class="hero-countdown"><span class="dot"></span>${esc(getCountdownLabel())}</div>
-        <div class="hero-slide-tag" id="hero-slide-tag">${esc(HERO_SLIDES[state.heroIndex].tag)}</div>
-      </div>
-      <button class="hero-nav-btn prev" id="hero-prev" aria-label="前の写真">‹</button>
-      <button class="hero-nav-btn next" id="hero-next" aria-label="次の写真">›</button>
-      <div class="hero-body">
-        <div class="hero-date">${esc(TRIP_META.dateRangeEn)}</div>
-        <h2 class="hero-title">角島・元乃隅・長門湯本</h2>
-        <div class="hero-meta">♨️ 山村別館 泊</div>
-      </div>
-      <div class="hero-dots">
-        ${HERO_SLIDES.map(
-          (_, i) => `<button class="hero-dot ${i === state.heroIndex ? 'is-active' : ''}" data-hero-dot="${i}" aria-label="スライド${i + 1}"></button>`
-        ).join('')}
-      </div>
-    </section>
+          </div>
+          <div class="pwa-nudge-actions">
+            <button class="pwa-nudge-cta" id="open-pwa-from-nudge">手順</button>
+            <button class="icon-btn" id="dismiss-pwa-nudge" aria-label="閉じる">${SVG_ICONS.close}</button>
+          </div>
+        </div>
+      ` : ''}
 
-    <div class="quick-strip">
-      <button class="quick-btn" data-go-tab="plan">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-        予定表
-      </button>
-      <button class="quick-btn" data-go-tab="map">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
-        マップ
-      </button>
-      <button class="quick-btn" data-go-tab="guide">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        るるぶ2027
-      </button>
-      <a class="quick-btn" href="${esc(TRIP_META.ryokan.url)}" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
-        山村別館
-      </a>
+      <section class="section">
+        <div class="bbc-callout">
+          <span class="bbc-tag">BBC 2027</span>
+          <div class="bbc-text">
+            宿泊先の<strong>長門湯本温泉</strong>が英国BBC「<strong>2027年に行くべき世界の20か所</strong>」に選出（日本から2か所のみ）。開湯600年の節目を先取り！
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h3 class="section-title">絶景＆グルメ</h3>
+          <button class="section-link" data-go-tab="map">マップで見る →</button>
+        </div>
+        <div class="photo-mosaic">${mosaicHtml}</div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h3 class="section-title">12/31 宿泊のお宿</h3>
+          <a class="status-badge status-rurubu" href="${esc(SPOTS.find((s) => s.id === 'yamamura-bekkan').rurubuUrl)}" target="_blank" rel="noopener">るるぶ P.106 ↗</a>
+        </div>
+        <div class="stay-card">
+          <div class="stay-media" data-spot-id="yamamura-bekkan">
+            <img src="./assets/photos/nagato-onsen-town.jpg" alt="長門湯本温泉">
+            <span class="stay-media-badge">創業1925年・長門湯本温泉</span>
+          </div>
+          <div class="stay-body">
+            <h4 class="stay-name">${esc(TRIP_META.ryokan.name)}</h4>
+            <p style="margin:4px 0 0;font-size:12px;color:var(--t3-text-secondary);">${esc(TRIP_META.ryokan.features)}</p>
+
+            <div class="stay-time-grid">
+              <div class="stay-time-cell">
+                <span class="stay-time-k">CHECK IN</span>
+                <span class="stay-time-v">${esc(TRIP_META.ryokan.checkin)}</span>
+              </div>
+              <div class="stay-time-cell">
+                <span class="stay-time-k">CHECK OUT</span>
+                <span class="stay-time-v">${esc(TRIP_META.ryokan.checkout)}</span>
+              </div>
+            </div>
+
+            <div class="stay-ph-card">
+              <div class="stay-ph-head">
+                <div class="stay-ph-num-wrap">
+                  <span class="stay-ph-prefix">pH</span>
+                  <span class="stay-ph-num">9.7</span>
+                </div>
+                <span class="stay-ph-tag">美肌の湯 · 強アルカリ性</span>
+              </div>
+              <div class="ph-scale-bar" aria-label="pHスケール 9.7 強アルカリ性">
+                <div class="ph-scale-marker"></div>
+              </div>
+              <div class="ph-scale-labels">
+                <span>酸性 1</span>
+                <span>中性 7.0</span>
+                <span>強アルカリ 14</span>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <a class="t3-btn t3-btn-primary" href="${esc(TRIP_META.ryokan.url)}" target="_blank" rel="noopener">公式サイト ↗</a>
+              <a class="t3-btn t3-btn-secondary" href="tel:${esc(TRIP_META.ryokan.tel)}">電話する</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      ${renderFooterCredits()}
     </div>
-
-    ${showPwaNudge ? `
-      <div class="pwa-nudge" id="pwa-nudge">
-        <div class="pwa-nudge-left">
-          <img class="pwa-nudge-icon" src="./assets/icons/icon-192.png" alt="アイコン">
-          <div>
-            <div class="pwa-nudge-title">ホーム画面にアプリ追加</div>
-            <div class="pwa-nudge-sub">道中でもオフラインですぐ開けます</div>
-          </div>
-        </div>
-        <div class="pwa-nudge-actions">
-          <button class="pwa-nudge-cta" id="open-pwa-from-nudge">手順</button>
-          <button class="icon-btn" id="dismiss-pwa-nudge" aria-label="閉じる">✕</button>
-        </div>
-      </div>
-    ` : ''}
-
-    <section class="section">
-      <div class="bbc-callout">
-        <span class="bbc-tag">BBC 2027</span>
-        <div class="bbc-text">
-          宿泊先の<strong>長門湯本温泉</strong>が英国BBC「<strong>2027年に行くべき世界の20か所</strong>」に選出（日本から2か所のみ）。開湯600年の節目を先取り！
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-head">
-        <h3 class="section-title">絶景＆グルメ</h3>
-        <button class="section-link" data-go-tab="map">マップで見る →</button>
-      </div>
-      <div class="photo-mosaic">${mosaicHtml}</div>
-    </section>
-
-    <section class="section">
-      <div class="section-head">
-        <h3 class="section-title">12/31 宿泊のお宿</h3>
-        <a class="status-badge status-rurubu" href="${esc(SPOTS.find((s) => s.id === 'yamamura-bekkan').rurubuUrl)}" target="_blank" rel="noopener">るるぶ P.106 ↗</a>
-      </div>
-      <div class="stay-card">
-        <div class="stay-media" data-spot-id="yamamura-bekkan">
-          <img src="./assets/photos/nagato-onsen-town.jpg" alt="長門湯本温泉">
-          <span class="stay-media-badge">創業1925年・長門湯本温泉</span>
-        </div>
-        <div class="stay-body">
-          <h4 class="stay-name">${esc(TRIP_META.ryokan.name)}</h4>
-          <p style="margin:4px 0 0;font-size:12px;color:var(--t3-text-secondary);">${esc(TRIP_META.ryokan.features)}</p>
-          <div class="stay-facts">
-            <div class="fact-cell"><div class="fact-label">IN / OUT</div><div class="fact-val">${TRIP_META.ryokan.checkin} / ${TRIP_META.ryokan.checkout}</div></div>
-            <div class="fact-cell"><div class="fact-label">泉質</div><div class="fact-val">pH9.7 美肌の湯</div></div>
-          </div>
-          <div class="btn-row">
-            <a class="t3-btn t3-btn-primary" href="${esc(TRIP_META.ryokan.url)}" target="_blank" rel="noopener">公式サイト ↗</a>
-            <a class="t3-btn t3-btn-secondary" href="tel:${esc(TRIP_META.ryokan.tel)}">電話する</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    ${renderFooterCredits()}
   `;
 }
 
@@ -451,16 +567,18 @@ function renderPlan() {
                   <h4 class="tl-title">${esc(st.title)}</h4>
                   ${
                     spot
-                      ? `<button class="tl-map-icon" data-map-spot="${spot.id}" data-stop-prop aria-label="地図で見る">
-                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
-                        </button>`
+                      ? `<button class="tl-map-icon" data-map-spot="${spot.id}" data-stop-prop aria-label="地図で見る">${SVG_ICONS.pin}</button>`
                       : ''
                   }
                 </div>
                 <p class="tl-desc">${esc(st.desc)}</p>
               </div>
             </div>
-            ${st.nextTransit ? `<div class="tl-transit">${esc(st.nextTransit)}</div>` : '<div style="height:10px;"></div>'}
+            ${
+              st.nextTransit
+                ? `<div class="tl-transit">${SVG_ICONS.car}<span>${esc(st.nextTransit)}</span></div>`
+                : '<div style="height:10px;"></div>'
+            }
           </div>
         </div>
       `;
@@ -478,30 +596,32 @@ function renderPlan() {
   ).join('');
 
   return `
-    <section class="section">
-      <div class="seg-bar">
-        <button class="seg-btn ${isDay1 ? 'is-active' : ''}" data-plan-day="1">12/31 Thu</button>
-        <button class="seg-btn ${!isDay1 ? 'is-active' : ''}" data-plan-day="2">01/01 Fri</button>
-      </div>
-      ${coursePills}
-      <div class="route-summary-bar">
-        <span>${esc(data.routeLabel)}</span>
-        <strong>${esc(data.metrics)}</strong>
-      </div>
-      <div class="timeline">${stopsHtml}</div>
-    </section>
+    <div class="view-enter">
+      <section class="section">
+        <div class="seg-bar">
+          <button class="seg-btn ${isDay1 ? 'is-active' : ''}" data-plan-day="1">12/31 Thu</button>
+          <button class="seg-btn ${!isDay1 ? 'is-active' : ''}" data-plan-day="2">01/01 Fri</button>
+        </div>
+        ${coursePills}
+        <div class="route-summary-bar">
+          <span>${esc(data.routeLabel)}</span>
+          <strong>${esc(data.metrics)}</strong>
+        </div>
+        <div class="timeline">${stopsHtml}</div>
+      </section>
 
-    <section class="section">
-      <details class="checklist-details">
-        <summary class="checklist-summary">
-          <span>出発前チェックリスト</span>
-          <span class="section-count">${doneCount} / ${CHECKLIST_DEFAULT.length} ▾</span>
-        </summary>
-        ${checklistHtml}
-      </details>
-    </section>
+      <section class="section">
+        <details class="checklist-details">
+          <summary class="checklist-summary">
+            <span>出発前チェックリスト</span>
+            <span class="section-count">${doneCount} / ${CHECKLIST_DEFAULT.length} ▾</span>
+          </summary>
+          ${checklistHtml}
+        </details>
+      </section>
 
-    ${renderFooterCredits()}
+      ${renderFooterCredits()}
+    </div>
   `;
 }
 
@@ -545,7 +665,7 @@ function renderMapShell() {
     .join('');
 
   return `
-    <div class="map-view-wrap">
+    <div class="map-view-wrap view-enter">
       <div class="map-filter-bar">
         ${filters
           .map(
@@ -561,9 +681,12 @@ function renderMapShell() {
             ${state.userLoc ? '現在地ON' : '現在地'}
           </button>
           <button class="map-float-btn ${state.mapLayer === 'photo' ? 'is-active' : ''}" id="btn-toggle-layer">
-            ${state.mapLayer === 'photo' ? '🛰 航空写真' : '🗺 地図切替'}
+            ${SVG_ICONS.layers}
+            ${state.mapLayer === 'photo' ? '航空写真' : '地図切替'}
           </button>
-          <button class="map-float-btn" id="btn-fit-all">全体表示</button>
+          <button class="map-float-btn" id="btn-fit-all">
+            ${SVG_ICONS.maximize}全体表示
+          </button>
         </div>
         <div class="map-carousel-overlay" id="map-carousel">${chipsHtml}</div>
       </div>
@@ -582,6 +705,22 @@ function applyTileLayer() {
     attribution: '国土地理院',
     maxZoom: 18
   }).addTo(leafletMap);
+}
+
+function focusMapSpot(spotId, { openDetail = false } = {}) {
+  state.selectedSpotId = spotId;
+  const spot = SPOTS.find((s) => s.id === spotId);
+  if (spot && leafletMap) {
+    leafletMap.flyTo([spot.lat, spot.lng], 13, { duration: 0.55 });
+  }
+  document.querySelectorAll('.map-spot-chip').forEach((card) => {
+    const active = card.dataset.focusSpot === spotId;
+    card.classList.toggle('is-selected', active);
+    if (active) {
+      card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  });
+  if (openDetail) openSpotSheet(spotId);
 }
 
 function initLeafletMap() {
@@ -608,7 +747,7 @@ function initLeafletMap() {
   window.L.polyline(routeCoords, {
     color: state.mapLayer === 'photo' ? '#38bdf8' : '#0b3c5d',
     weight: 3,
-    opacity: 0.78,
+    opacity: 0.8,
     dashArray: '6 6'
   }).addTo(routeLayer);
 
@@ -625,20 +764,27 @@ function initLeafletMap() {
     });
     const m = window.L.marker([s.lat, s.lng], { icon }).addTo(markerLayer);
     m.on('click', () => {
-      state.selectedSpotId = s.id;
-      openSpotSheet(s.id);
+      focusMapSpot(s.id, { openDetail: true });
     });
     bounds.push([s.lat, s.lng]);
   });
 
+  // Include user location in fitBounds ONLY if within 120km of Yamaguchi
   if (state.userLoc) {
     renderUserMarker();
-    bounds.push([state.userLoc.lat, state.userLoc.lng]);
+    const distFromYmg = haversineKm(state.userLoc.lat, state.userLoc.lng, YAMAGUCHI_CENTER.lat, YAMAGUCHI_CENTER.lng);
+    if (distFromYmg <= MAX_FIT_USER_KM) {
+      bounds.push([state.userLoc.lat, state.userLoc.lng]);
+    }
   }
 
   const sel = state.selectedSpotId ? spots.find((s) => s.id === state.selectedSpotId) : null;
   if (sel) {
     leafletMap.setView([sel.lat, sel.lng], 13);
+    setTimeout(() => {
+      const card = document.querySelector(`.map-spot-chip[data-focus-spot="${sel.id}"]`);
+      card?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }, 120);
   } else if (bounds.length > 1) {
     leafletMap.fitBounds(bounds, { paddingTopLeft: [36, 48], paddingBottomRight: [36, 118] });
   } else if (bounds.length === 1) {
@@ -669,90 +815,155 @@ function requestCurrentLocation() {
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       state.userLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      showToast('現在地をマップに反映しました');
+      const distFromYmg = haversineKm(state.userLoc.lat, state.userLoc.lng, YAMAGUCHI_CENTER.lat, YAMAGUCHI_CENTER.lng);
+      showToast(distFromYmg > MAX_FIT_USER_KM ? '現在地を取得（全体表示は山口優先）' : '現在地をマップに反映しました');
       render();
-      if (leafletMap) leafletMap.setView([state.userLoc.lat, state.userLoc.lng], 11);
+      if (leafletMap) leafletMap.flyTo([state.userLoc.lat, state.userLoc.lng], 11, { duration: 0.7 });
     },
     () => showToast('位置情報の許可を確認してください'),
     { enableHighAccuracy: true, timeout: 8000 }
   );
 }
 
-/* ---- View 4: Rurubu Embedded Viewer & Visual Guide ---- */
+/* ---- View 4: Rurubu Embedded Viewer & Paired-Row Animated Visual Guide ---- */
+function buildDiscoveryDrawerContent(card) {
+  if (!card) return '';
+  return `
+    <div class="disc-drawer-box">
+      <div class="disc-drawer-head">
+        <div class="disc-drawer-title">${esc(card.stat)} — ${esc(card.label)}</div>
+      </div>
+      <p class="disc-drawer-text">${esc(card.detail)}</p>
+      ${
+        card.spotId
+          ? `<button class="disc-drawer-link" data-spot-id="${esc(card.spotId)}">スポット詳細・地図を見る →</button>`
+          : ''
+      }
+    </div>
+  `;
+}
+
 function renderGuide() {
   const ch = RURUBU_CHAPTERS.find((c) => c.id === state.rurubuChapterId) || RURUBU_CHAPTERS[0];
 
+  // Pair cards into 2-column rows so an animated drawer opens cleanly beneath each row (zero blank gaps!)
+  const rowsHtml = [];
+  for (let i = 0; i < DISCOVERY_CARDS.length; i += 2) {
+    const pair = DISCOVERY_CARDS.slice(i, i + 2);
+    const rowIdx = i / 2;
+    const openCard = pair.find((c) => c.id === state.openDiscoveryId) || null;
+
+    rowsHtml.push(`
+      <div class="discovery-row-group" data-disc-row="${rowIdx}">
+        <div class="discovery-pair">
+          ${pair
+            .map(
+              (d) => `
+                <button class="disc-card ${state.openDiscoveryId === d.id ? 'is-active' : ''}" data-disc-id="${d.id}" data-row-idx="${rowIdx}">
+                  <div class="disc-media">
+                    <img src="${esc(d.photo)}" alt="${esc(d.label)}" loading="lazy">
+                    <div class="disc-media-scrim">
+                      <div class="disc-stat">${esc(d.stat)}</div>
+                      <div class="disc-label">${esc(d.label)}</div>
+                    </div>
+                  </div>
+                </button>
+              `
+            )
+            .join('')}
+        </div>
+        <div class="disc-drawer ${openCard ? 'is-open' : ''}" data-drawer-row="${rowIdx}">
+          <div class="disc-drawer-inner" data-drawer-inner="${rowIdx}">
+            ${openCard ? buildDiscoveryDrawerContent(openCard) : ''}
+          </div>
+        </div>
+      </div>
+    `);
+  }
+
   return `
-    <section class="section">
-      <div class="section-head">
-        <h3 class="section-title">るるぶ山口 2027 ビューア</h3>
-        <a class="section-link" href="${esc(TRIP_META.rurubuDriveUrl)}" target="_blank" rel="noopener">Driveフォルダ ↗</a>
-      </div>
-      <div class="course-pills" style="padding:0 0 8px;">
-        ${RURUBU_CHAPTERS.map(
-          (c) => `<button class="chip-btn ${c.id === ch.id ? 'is-active' : ''}" data-rurubu-ch="${c.id}">${esc(c.label)} <span style="opacity:0.75;font-size:10.5px;">${esc(c.page)}</span></button>`
-        ).join('')}
-      </div>
-      <div class="rurubu-viewer-card">
-        <div class="rurubu-viewer-head">
-          <div style="font-size:12.5px;font-weight:800;">${esc(ch.label)}（${esc(ch.page)}）</div>
-          <a style="font-size:11.5px;font-weight:700;color:#93e2f5;" href="${esc(ch.viewUrl)}" target="_blank" rel="noopener">全画面で開く ↗</a>
+    <div class="view-enter">
+      <section class="section">
+        <div class="section-head">
+          <h3 class="section-title">るるぶ山口 2027 ビューア</h3>
+          <a class="section-link" href="${esc(TRIP_META.rurubuDriveUrl)}" target="_blank" rel="noopener">Driveフォルダ ↗</a>
         </div>
-        <div class="rurubu-iframe-wrap">
-          <iframe class="rurubu-iframe" src="${esc(ch.previewUrl)}" title="るるぶ山口2027 ${esc(ch.label)}" loading="lazy" allow="autoplay"></iframe>
-        </div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-head">
-        <h3 class="section-title">年末年始（12/31・1/1）営業早見表</h3>
-        <span class="section-count">行タップで詳細</span>
-      </div>
-      <table class="hours-table">
-        <thead>
-          <tr><th>スポット・店舗</th><th>12/31 Thu</th><th>01/01 Fri</th></tr>
-        </thead>
-        <tbody>
-          ${HOLIDAY_HOURS_MATRIX.map(
-            (r) => `
-              <tr class="${r.spotId ? 'hours-row-clickable' : ''}" ${r.spotId ? `data-spot-id="${r.spotId}"` : ''}>
-                <td style="font-weight:700;">${esc(r.name)}${r.spotId ? ' <span style="color:var(--ymg-sea);">›</span>' : ''}</td>
-                <td><span class="status-badge status-${r.s1231}">${esc(r.d1231)}</span></td>
-                <td><span class="status-badge status-${r.s0101}">${esc(r.d0101)}</span></td>
-              </tr>
-            `
+        <div class="course-pills" style="padding:0 0 8px;">
+          ${RURUBU_CHAPTERS.map(
+            (c) => `<button class="chip-btn ${c.id === ch.id ? 'is-active' : ''}" data-rurubu-ch="${c.id}">${esc(c.label)} <span style="opacity:0.75;font-size:10.5px;">${esc(c.page)}</span></button>`
           ).join('')}
-        </tbody>
-      </table>
-    </section>
+        </div>
+        <div class="rurubu-viewer-card">
+          <div class="rurubu-viewer-head">
+            <div style="font-size:12.5px;font-weight:800;">${esc(ch.label)}（${esc(ch.page)}）</div>
+            <a style="font-size:11.5px;font-weight:700;color:#93e2f5;" href="${esc(ch.viewUrl)}" target="_blank" rel="noopener">全画面で開く ↗</a>
+          </div>
+          <div class="rurubu-iframe-wrap">
+            <iframe class="rurubu-iframe" src="${esc(ch.previewUrl)}" title="るるぶ山口2027 ${esc(ch.label)}" loading="lazy" allow="autoplay"></iframe>
+          </div>
+        </div>
+      </section>
 
-    <section class="section">
-      <div class="section-head">
-        <h3 class="section-title">数字で知る山口</h3>
-        <span class="section-count">TAP TO OPEN</span>
-      </div>
-      <div class="discovery-grid">
-        ${DISCOVERY_CARDS.map((d) => {
-          const isOpen = state.openDiscoveryId === d.id;
-          return `
-            <button class="disc-card ${isOpen ? 'is-open' : ''}" data-disc-id="${d.id}">
-              <div class="disc-media">
-                <img src="${esc(d.photo)}" alt="${esc(d.label)}" loading="lazy">
-                <div class="disc-media-scrim">
-                  <div class="disc-stat">${esc(d.stat)}</div>
-                  <div class="disc-label">${esc(d.label)}</div>
-                </div>
-              </div>
-              ${isOpen ? `<div class="disc-body">${esc(d.detail)}</div>` : ''}
-            </button>
-          `;
-        }).join('')}
-      </div>
-    </section>
+      <section class="section">
+        <div class="section-head">
+          <h3 class="section-title">年末年始（12/31・1/1）営業早見表</h3>
+          <span class="section-count">行タップで詳細</span>
+        </div>
+        <table class="hours-table">
+          <thead>
+            <tr><th>スポット・店舗</th><th>12/31 Thu</th><th>01/01 Fri</th></tr>
+          </thead>
+          <tbody>
+            ${HOLIDAY_HOURS_MATRIX.map(
+              (r) => `
+                <tr class="${r.spotId ? 'hours-row-clickable' : ''}" ${r.spotId ? `data-spot-id="${r.spotId}"` : ''}>
+                  <td style="font-weight:700;">${esc(r.name)}${r.spotId ? ' <span style="color:var(--ymg-sea);">›</span>' : ''}</td>
+                  <td><span class="status-badge status-${r.s1231}">${esc(r.d1231)}</span></td>
+                  <td><span class="status-badge status-${r.s0101}">${esc(r.d0101)}</span></td>
+                </tr>
+              `
+            ).join('')}
+          </tbody>
+        </table>
+      </section>
 
-    ${renderFooterCredits()}
+      <section class="section">
+        <div class="section-head">
+          <h3 class="section-title">数字で知る山口</h3>
+          <span class="section-count">TAP TO OPEN</span>
+        </div>
+        <div class="discovery-rows">${rowsHtml.join('')}</div>
+      </section>
+
+      ${renderFooterCredits()}
+    </div>
   `;
+}
+
+function toggleDiscoveryCardInPlace(cardId, rowIdx) {
+  const nextId = state.openDiscoveryId === cardId ? null : cardId;
+  state.openDiscoveryId = nextId;
+
+  document.querySelectorAll('.disc-card').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.discId === nextId);
+  });
+
+  document.querySelectorAll('.disc-drawer').forEach((drawer) => {
+    const rIdx = Number(drawer.dataset.drawerRow);
+    const inner = drawer.querySelector('.disc-drawer-inner');
+    if (nextId && rIdx === rowIdx) {
+      const card = DISCOVERY_CARDS.find((c) => c.id === nextId);
+      if (inner) {
+        inner.innerHTML = buildDiscoveryDrawerContent(card);
+        inner.querySelectorAll('[data-spot-id]').forEach((el) => {
+          el.addEventListener('click', () => openSpotSheet(el.dataset.spotId));
+        });
+      }
+      requestAnimationFrame(() => drawer.classList.add('is-open'));
+    } else {
+      drawer.classList.remove('is-open');
+    }
+  });
 }
 
 function renderFooterCredits() {
@@ -777,6 +988,10 @@ function renderFooterCredits() {
 
 /* ---- Master Render & Events ---- */
 function switchTab(tab) {
+  if (state.tab === tab && tab !== 'map') {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
   state.tab = tab;
   render();
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -886,22 +1101,14 @@ function bindViewEvents() {
   document.querySelectorAll('[data-map-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.mapFilter = btn.dataset.mapFilter;
-      state.selectedSpotId = null; // Auto fitBounds for the chosen filter!
+      state.selectedSpotId = null;
       render();
     });
   });
 
   document.querySelectorAll('[data-focus-spot]').forEach((card) => {
     card.addEventListener('click', () => {
-      const id = card.dataset.focusSpot;
-      state.selectedSpotId = id;
-      const spot = SPOTS.find((s) => s.id === id);
-      if (spot && leafletMap) {
-        leafletMap.flyTo([spot.lat, spot.lng], 13, { duration: 0.55 });
-      }
-      document.querySelectorAll('.map-spot-chip').forEach((c) => {
-        c.classList.toggle('is-selected', c.dataset.focusSpot === id);
-      });
+      focusMapSpot(card.dataset.focusSpot, { openDetail: false });
     });
   });
 
@@ -924,9 +1131,7 @@ function bindViewEvents() {
   });
   document.querySelectorAll('[data-disc-id]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const id = btn.dataset.discId;
-      state.openDiscoveryId = state.openDiscoveryId === id ? null : id;
-      render();
+      toggleDiscoveryCardInPlace(btn.dataset.discId, Number(btn.dataset.rowIdx));
     });
   });
 }

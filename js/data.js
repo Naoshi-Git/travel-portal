@@ -294,7 +294,7 @@ export const ITINERARY_DAY1 = {
       title: '出発',
       desc: 'ゆとりペースで山口・日本海側へ。',
       badge: { text: 'START', type: 'rurubu' },
-      nextTransit: '🚗 山陽道・中国道 約4h15m（宮島SA・美東SAで2回休憩）'
+      nextTransit: '山陽道・中国道 約4h15m（宮島SA・美東SAで2回休憩）'
     },
     {
       time: '11:45',
@@ -302,7 +302,7 @@ export const ITINERARY_DAY1 = {
       title: 'ランチ：元祖 瓦そば たかせ',
       desc: '12/31営業の川棚店で熱々の瓦そば。角島直行なら道の駅豊北（15時閉店）。',
       badge: { text: '12/31 営業○', type: 'open' },
-      nextTransit: '🚗 国道191号 約30分'
+      nextTransit: '国道191号 約30分'
     },
     {
       time: '13:15',
@@ -310,7 +310,7 @@ export const ITINERARY_DAY1 = {
       title: '角島大橋 ＆ 角島灯台',
       desc: '海士ヶ瀬公園で記念撮影 → 全長1,780mの橋を渡って島内ドライブ。',
       badge: { text: 'MUST', type: 'warn' },
-      nextTransit: '🚗 日本海沿い 約35分'
+      nextTransit: '日本海沿い 約35分'
     },
     {
       time: '15:00',
@@ -318,7 +318,7 @@ export const ITINERARY_DAY1 = {
       title: '元乃隅神社 ＆ 龍宮の潮吹',
       desc: '123基の鳥居と高さ6mの賽銭箱。冬の「龍宮の潮吹」もチェック。',
       badge: { text: '16:30まで', type: 'warn' },
-      nextTransit: '🚗 一般道 約30分'
+      nextTransit: '一般道 約30分'
     },
     {
       time: '16:45',
@@ -344,7 +344,7 @@ export const ITINERARY_DAY2_COURSES = {
         title: '朝風呂・音信川散歩 ＆ 大寧寺',
         desc: '元旦の温泉街を散策。10:00チェックアウト前に大寧寺で静かに初詣。',
         badge: { text: '元旦○', type: 'open' },
-        nextTransit: '🚗 国道316号・県道 約35分'
+        nextTransit: '国道316号・県道 約35分'
       },
       {
         time: '10:45',
@@ -352,7 +352,7 @@ export const ITINERARY_DAY2_COURSES = {
         title: '秋芳洞 ＆ 秋吉台カルスト',
         desc: '洞内17℃で暖かく元旦も通常営業。限定ライトアップ「光響ファンタジー」開催。',
         badge: { text: '1/1 営業○', type: 'open' },
-        nextTransit: '🚗 秋吉台IC → 山陽道 約3h30m（SA休憩・お土産）'
+        nextTransit: '秋吉台IC → 山陽道 約3h30m（SA休憩・お土産）'
       },
       {
         time: '17:30',
@@ -376,7 +376,7 @@ export const ITINERARY_DAY2_COURSES = {
         title: '山村別館 チェックアウト',
         desc: '日本海沿いを東へドライブして城下町・萩へ。',
         badge: { text: 'OUT 10:00', type: 'open' },
-        nextTransit: '🚗 国道191号 約35分'
+        nextTransit: '国道191号 約35分'
       },
       {
         time: '10:15',
@@ -384,7 +384,7 @@ export const ITINERARY_DAY2_COURSES = {
         title: '松陰神社 初詣 ＆ 松下村塾',
         desc: '世界遺産・松下村塾を見学。萩・明倫学舎も元旦10–16時開館。',
         badge: { text: '1/1 初詣○', type: 'open' },
-        nextTransit: '🚗 小郡萩道路 → 山陽道 約4h（途中SA休憩）'
+        nextTransit: '小郡萩道路 → 山陽道 約4h（途中SA休憩）'
       },
       {
         time: '18:00',
@@ -408,7 +408,7 @@ export const ITINERARY_DAY2_COURSES = {
         title: '大寧寺 初詣 → 岩国へ',
         desc: '宿近くの古刹で参拝後、美祢ICから高速で東へ。',
         badge: { text: '初詣', type: 'open' },
-        nextTransit: '🚗 中国道・山陽道 約2h15m'
+        nextTransit: '中国道・山陽道 約2h15m'
       },
       {
         time: '12:15',
@@ -416,7 +416,7 @@ export const ITINERARY_DAY2_COURSES = {
         title: '錦帯橋 ＆ 岩国ランチ',
         desc: '五連の木造アーチ橋を散策。元旦は岩国城ロープウエーも特別運転。',
         badge: { text: '1/1 営業○', type: 'open' },
-        nextTransit: '🚗 岩国IC → 山陽道 約2h'
+        nextTransit: '岩国IC → 山陽道 約2h'
       },
       {
         time: '17:00',
