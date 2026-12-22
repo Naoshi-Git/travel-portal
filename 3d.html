@@ -421,10 +421,10 @@
         label: '元乃隅神社',
         name: '元乃隅神社・龍宮の潮吹',
         desc: '日本海側から断崖絶壁と123基の鳥居の斜面向きを見上げる視点',
-        center: [131.0627, 34.4192],
-        zoom: 15.6,
-        pitch: 72,
-        bearing: 162, // Looking south-southeast FROM the Sea of Japan into the cliff!
+        center: [131.0626, 34.4188],
+        zoom: 15.3,
+        pitch: 64,
+        bearing: 156, // Looking south-southeast FROM the Sea of Japan into the cliff!
         orbitDelta: 38,
         must: true,
         pin: [131.062739, 34.419752]
@@ -434,10 +434,10 @@
         label: '長門湯本温泉',
         name: '山村別館・長門湯本温泉',
         desc: '深い山あいの渓谷と音信川沿いの温泉街を立体俯瞰',
-        center: [131.1725, 34.3292],
-        zoom: 15.1,
-        pitch: 70,
-        bearing: -18,
+        center: [131.1728, 34.3294],
+        zoom: 14.6,
+        pitch: 61,
+        bearing: 18,
         orbitDelta: 34,
         must: true,
         pin: [131.17349, 34.330829]
@@ -448,9 +448,9 @@
         name: '秋吉台カルストロード',
         desc: '日本最大級のカルスト台地の起伏を低空飛行でたどる視点',
         center: [131.3085, 34.2445],
-        zoom: 14.7,
-        pitch: 71,
-        bearing: 28,
+        zoom: 14.4,
+        pitch: 62,
+        bearing: 24,
         orbitDelta: 36,
         must: false,
         pin: [131.304532, 34.227]
@@ -509,6 +509,7 @@
           }
         },
         layers: [
+          { id: 'bg-sea', type: 'background', paint: { 'background-color': '#27435c' } },
           { id: 'layer-pale', type: 'raster', source: 'gsi-pale', layout: { visibility: 'none' } },
           { id: 'layer-photo', type: 'raster', source: 'gsi-photo', layout: { visibility: 'visible' } }
         ],
