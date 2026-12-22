@@ -21,6 +21,8 @@ import {
   detectInstallEnv,
   buildPwaGuideHtml,
   registerServiceWorker,
+  cleanCacheBustParam,
+  reloadFresh,
   clearPwaCache
 } from './pwa.js';
 
@@ -134,26 +136,10 @@ function googleMapsUrl(spot) {
 }
 
 function openGoogleMapsApp(spot, event) {
-  const webUrl = googleMapsUrl(spot);
   if (isIOSDevice()) {
     if (event) event.preventDefault();
-    const appUrl = `comgooglemaps://?daddr=${spot.lat},${spot.lng}&directionsmode=driving`;
-    let fellBack = false;
-    const fallbackTimer = setTimeout(() => {
-      if (!fellBack && document.visibilityState === 'visible') {
-        fellBack = true;
-        window.open(webUrl, '_blank', 'noopener,noreferrer');
-      }
-    }, 900);
-    const onHide = () => {
-      if (document.visibilityState === 'hidden') {
-        fellBack = true;
-        clearTimeout(fallbackTimer);
-        document.removeEventListener('visibilitychange', onHide);
-      }
-    };
-    document.addEventListener('visibilitychange', onHide);
-    window.location.href = appUrl;
+    // Direct iOS URL scheme to native Google Maps app — no forced timer fallback so tapping Cancel stays in-app
+    window.location.href = `comgooglemaps://?daddr=${spot.lat},${spot.lng}&directionsmode=driving`;
   }
 }
 
@@ -492,9 +478,9 @@ function openPwaSheet() {
     renderSplash(true);
   });
   document.getElementById('btn-clear-cache')?.addEventListener('click', async () => {
-    await clearPwaCache();
-    showToast('キャッシュをリセットしました');
     closeSheet();
+    showToast('最新版を取得しています…');
+    await clearPwaCache();
   });
 }
 
@@ -1163,7 +1149,7 @@ function renderGuide() {
           <h3 class="section-title">年末年始（12/31・1/1）営業早見表</h3>
           <span class="section-count">行タップで詳細</span>
         </div>
-        <table class="hours-table">
+        <div class="table-scroll-wrap"><table class="hours-table">
           <thead>
             <tr><th>スポット・店舗</th><th>12/31 Thu</th><th>01/01 Fri</th></tr>
           </thead>
@@ -1178,7 +1164,7 @@ function renderGuide() {
               `
             ).join('')}
           </tbody>
-        </table>
+        </table></div>
       </section>
 
       <section class="section">
@@ -1546,14 +1532,100 @@ function bindViewEvents() {
   });
 }
 
+/* ---- iOS-Style Pull-to-Refresh for PWA Standalone ---- */
+function initPullToRefresh() {
+  if (!isStandalone()) return;
+  let el = document.getElementById('ptr-indicator');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'ptr-indicator';
+    el.className = 'ptr-indicator';
+    el.innerHTML = `
+      <svg class="ptr-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+      </svg>
+      <span id="ptr-label">引いて更新</span>
+    `;
+    document.body.appendChild(el);
+  }
+  const label = document.getElementById('ptr-label');
+  const spinner = el.querySelector('.ptr-spinner');
+  const THRESHOLD = 66;
+  let pulling = false;
+  let startY = 0;
+  let startX = 0;
+  let pullDist = 0;
+  let refreshing = false;
+
+  document.addEventListener('touchstart', (e) => {
+    if (refreshing || state.tab === 'map') return;
+    if (document.getElementById('sheet-backdrop')?.classList.contains('is-open')) return;
+    if (state.rurubuZoom.scale > 1.02) return;
+    if (window.scrollY > 2 || e.touches.length !== 1) return;
+    pulling = true;
+    startY = e.touches[0].clientY;
+    startX = e.touches[0].clientX;
+    pullDist = 0;
+  }, { passive: true });
+
+  document.addEventListener('touchmove', (e) => {
+    if (!pulling || refreshing) return;
+    const dy = e.touches[0].clientY - startY;
+    const dx = Math.abs(e.touches[0].clientX - startX);
+    if (dy <= 0 || dx > dy * 0.85 || window.scrollY > 2) {
+      if (pullDist > 0) {
+        pullDist = 0;
+        el.classList.remove('is-pulling');
+        el.style.opacity = '';
+        el.style.transform = '';
+      }
+      pulling = false;
+      return;
+    }
+    // Damped resistance matching iOS Safari feel
+    pullDist = Math.min(92, dy * 0.48);
+    const ratio = Math.min(1, pullDist / THRESHOLD);
+    el.classList.add('is-pulling');
+    el.style.opacity = String(Math.min(1, ratio * 1.15));
+    el.style.transform = `translate3d(-50%, ${-24 + pullDist * 0.45}px, 0) scale(${0.92 + 0.08 * ratio})`;
+    if (spinner) spinner.style.transform = `rotate(${Math.round(ratio * 240)}deg)`;
+    if (label) label.textContent = pullDist >= THRESHOLD ? '離して更新' : '引いて更新';
+  }, { passive: true });
+
+  const finishPull = () => {
+    if (!pulling || refreshing) return;
+    pulling = false;
+    el.classList.remove('is-pulling');
+    if (pullDist >= THRESHOLD) {
+      refreshing = true;
+      el.style.opacity = '';
+      el.style.transform = '';
+      if (spinner) spinner.style.transform = '';
+      if (label) label.textContent = '更新中…';
+      el.classList.add('is-refreshing');
+      setTimeout(() => reloadFresh({ clearAll: false }), 220);
+    } else {
+      el.style.opacity = '';
+      el.style.transform = '';
+      if (spinner) spinner.style.transform = '';
+    }
+    pullDist = 0;
+  };
+
+  document.addEventListener('touchend', finishPull, { passive: true });
+  document.addEventListener('touchcancel', finishPull, { passive: true });
+}
+
 /* ---- Boot ---- */
 function boot() {
+  cleanCacheBustParam();
   if (isStandalone() && isIOSDevice()) {
     document.documentElement.classList.add('is-ios-pwa');
   }
   initTheme();
   registerServiceWorker();
   initSheetTouchDrag();
+  initPullToRefresh();
   renderSplash(false);
   startHeroAuto();
 

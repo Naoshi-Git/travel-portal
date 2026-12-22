@@ -106,6 +106,7 @@
   .main-view {
     flex: 1;
     width: 100%;
+    overflow-x: clip;
     padding-bottom: calc(var(--bottomnav-h) + var(--safe-bottom) + 20px);
   }
 
@@ -116,7 +117,7 @@
   }
 
   .view-enter {
-    animation: viewFadeSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: viewFadeSlide 0.28s var(--t3-ease-out) both;
   }
 
   @keyframes viewFadeSlide {
@@ -197,20 +198,20 @@
   }
 
 
-  /* Directional slide animations for Itinerary horizontal swipe */
+  /* Directional slide animations for Itinerary horizontal swipe (unified tokens, clipped to viewport) */
   .plan-slide-from-right {
-    animation: planSlideFromRight 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: planSlideFromRight var(--t3-dur-base) var(--t3-ease-out) both;
   }
   .plan-slide-from-left {
-    animation: planSlideFromLeft 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: planSlideFromLeft var(--t3-dur-base) var(--t3-ease-out) both;
   }
   @keyframes planSlideFromRight {
-    from { opacity: 0.2; transform: translateX(26px); }
-    to { opacity: 1; transform: translateX(0); }
+    from { opacity: 0.25; transform: translate3d(16px, 0, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
   }
   @keyframes planSlideFromLeft {
-    from { opacity: 0.2; transform: translateX(-26px); }
-    to { opacity: 1; transform: translateX(0); }
+    from { opacity: 0.25; transform: translate3d(-16px, 0, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
   }
 }
 
@@ -231,8 +232,8 @@
     transform: scale(1);
     will-change: opacity, transform;
     transition:
-      opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.56s var(--t3-ease-out),
+      transform 0.56s var(--t3-ease-out),
       visibility 0.56s ease;
     cursor: pointer;
     overflow: hidden;
@@ -285,7 +286,7 @@
     text-align: center;
     opacity: 0;
     transform: translateY(8px);
-    transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1), transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.62s var(--t3-ease-out), transform 0.62s var(--t3-ease-out);
   }
   .splash-copy.is-visible {
     opacity: 1;
@@ -324,7 +325,7 @@
     color: transparent;
   }
   .splash-copy.is-visible .splash-title {
-    animation: titleSheen 1.45s cubic-bezier(0.25, 0.1, 0.25, 1) 0.15s forwards;
+    animation: titleSheen 1.45s var(--t3-ease-std) 0.15s forwards;
   }
 
   .splash-bottom {
@@ -371,7 +372,7 @@
     display: flex;
     width: 100%;
     height: 100%;
-    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.48s var(--t3-ease-out);
   }
 
   .hero-slide {
@@ -1252,7 +1253,7 @@
     text-align: left;
     align-items: center;
     cursor: pointer;
-    transition: border-color 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    transition: border-color 0.2s ease, transform 0.22s var(--t3-ease-out), box-shadow 0.2s ease;
   }
   .map-spot-chip.is-selected {
     border-color: var(--ymg-cobalt);
@@ -1325,7 +1326,7 @@
     font-family: var(--t3-font-mono);
     font-size: 11px;
     font-weight: 800;
-    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.2s var(--t3-ease-out);
   }
   .ymg-pin.is-must { background: #d64531; }
   .ymg-pin.is-stay { background: #b45309; }
@@ -1394,23 +1395,43 @@
     display: block;
     transform-origin: center center;
     will-change: transform;
-    transition: opacity 0.22s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.22s ease, transform 0.16s var(--t3-ease-out);
   }
   .rurubu-preview-img.is-panning { transition: none !important; }
 
-  /* ---- Clickable Holiday Hours Table ---- */
-  .hours-table {
+  /* ---- Shared Horizontal-Scroll Table Wrapper (zero awkward line wraps) ---- */
+  .table-scroll-wrap {
     width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     border: 1px solid var(--t3-border);
     border-radius: var(--t3-radius-md);
-    overflow: hidden;
+    background: var(--t3-surface);
   }
-  .hours-table th, .hours-table td {
-    padding: 8px 9px;
+  .table-scroll-wrap table {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .table-scroll-wrap th,
+  .table-scroll-wrap td {
+    padding: 8px 10px;
     border-bottom: 1px solid var(--t3-border-subtle);
     text-align: left;
+    white-space: nowrap;
+  }
+  .hours-table {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .hours-table th, .hours-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--t3-border-subtle);
+    text-align: left;
+    white-space: nowrap;
   }
   .hours-table th {
     background: var(--t3-bg-subtle);
@@ -1442,7 +1463,7 @@
     background: var(--t3-surface);
     overflow: hidden;
     text-align: left;
-    transition: border-color 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+    transition: border-color 0.24s ease, transform 0.24s var(--t3-ease-out), box-shadow 0.24s ease;
   }
   .disc-card:active { transform: scale(0.98); }
   .disc-card.is-active {
@@ -1459,7 +1480,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.35s var(--t3-ease-out);
   }
   .disc-card.is-active .disc-media img { transform: scale(1.06); }
 
@@ -1493,9 +1514,9 @@
     grid-template-rows: 0fr;
     opacity: 0;
     transition:
-      grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      grid-template-rows 0.34s var(--t3-ease-out),
       opacity 0.26s ease,
-      margin-top 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      margin-top 0.34s var(--t3-ease-out);
     margin-top: 0;
   }
   .disc-drawer.is-open {
@@ -1553,7 +1574,7 @@
     justify-content: center;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease;
+    transition: opacity 0.28s var(--t3-ease-out), visibility 0.28s ease;
   }
   .sheet-backdrop.is-map-sheet {
     background: rgba(7, 18, 30, 0.12);
@@ -1571,7 +1592,7 @@
     padding: 10px 16px calc(20px + var(--safe-bottom));
     transform: translateY(100%);
     will-change: transform;
-    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.38s var(--t3-ease-out);
     box-shadow: 0 -6px 28px rgba(7, 18, 30, 0.18);
   }
   .sheet-backdrop.is-map-sheet .sheet-panel {
@@ -1858,6 +1879,48 @@
     bottom: calc(74px + var(--safe-bottom));
   }
 
+  /* ---- iOS-Style Pull-to-Refresh Indicator (for PWA standalone) ---- */
+  .ptr-indicator {
+    position: fixed;
+    top: calc(var(--topbar-h) + var(--safe-top) + 6px);
+    left: 50%;
+    z-index: 420;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--t3-surface);
+    border: 1px solid var(--t3-border);
+    box-shadow: var(--t3-shadow-md);
+    color: var(--t3-text-secondary);
+    font-size: 11.5px;
+    font-weight: 700;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-50%, -24px, 0) scale(0.92);
+    transition: opacity var(--t3-dur-fast) var(--t3-ease-out), transform var(--t3-dur-base) var(--t3-ease-out);
+  }
+  .ptr-indicator.is-pulling {
+    transition: none;
+  }
+  .ptr-indicator.is-refreshing {
+    opacity: 1;
+    transform: translate3d(-50%, 6px, 0) scale(1);
+  }
+  .ptr-spinner {
+    width: 16px;
+    height: 16px;
+    color: var(--ymg-cobalt);
+    flex-shrink: 0;
+  }
+  .ptr-indicator.is-refreshing .ptr-spinner {
+    animation: ptrSpin 0.8s linear infinite;
+  }
+  @keyframes ptrSpin {
+    to { transform: rotate(360deg); }
+  }
+
   /* ---- Toast ---- */
   .toast {
     position: fixed;
@@ -1873,7 +1936,7 @@
     font-weight: 700;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.22s ease, transform 0.22s var(--t3-ease-out);
     white-space: nowrap;
     box-shadow: var(--t3-shadow-md);
   }

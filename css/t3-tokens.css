@@ -71,6 +71,13 @@
     --bottomnav-h: 58px;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+    /* Unified Motion System Tokens */
+    --t3-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --t3-ease-std: cubic-bezier(0.25, 0.1, 0.25, 1);
+    --t3-dur-fast: 160ms;
+    --t3-dur-base: 260ms;
+    --t3-dur-slow: 380ms;
     color-scheme: light;
   }
 

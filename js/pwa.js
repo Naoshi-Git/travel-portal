@@ -150,18 +150,44 @@ export function buildPwaGuideHtml(env = detectInstallEnv()) {
 export function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+        reg.update().catch(() => {});
+      }).catch(() => {});
     });
   }
 }
 
+export function cleanCacheBustParam() {
+  try {
+    const u = new URL(window.location.href);
+    if (u.searchParams.has('_cb')) {
+      u.searchParams.delete('_cb');
+      history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + u.hash);
+    }
+  } catch {}
+}
+
+export async function reloadFresh({ clearAll = false } = {}) {
+  try {
+    if (clearAll) {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
+    } else if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) await reg.update().catch(() => {});
+    }
+  } catch {}
+  const u = new URL(window.location.href);
+  u.searchParams.set('_cb', String(Date.now()));
+  window.location.replace(u.toString());
+}
+
 export async function clearPwaCache() {
-  if ('caches' in window) {
-    const keys = await caches.keys();
-    await Promise.all(keys.map((k) => caches.delete(k)));
-  }
-  if ('serviceWorker' in navigator) {
-    const regs = await navigator.serviceWorker.getRegistrations();
-    await Promise.all(regs.map((r) => r.unregister()));
-  }
+  await reloadFresh({ clearAll: true });
 }
