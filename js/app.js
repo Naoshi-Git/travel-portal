@@ -443,6 +443,10 @@ function openPwaSheet() {
       <button class="t3-btn t3-btn-secondary" id="btn-replay-splash">オープニング再生</button>
       <button class="t3-btn t3-btn-secondary" id="btn-clear-cache">キャッシュ更新</button>
     </div>
+    <a class="t3-btn t3-btn-secondary" href="./3d.html" style="margin-top:8px;width:100%;justify-content:space-between;">
+      <span>お試し機能：国土地理院 3D地形プレビュー</span>
+      <span class="status-badge status-rurubu">LAB ↗</span>
+    </a>
   `,
     { mapMode: false }
   );
