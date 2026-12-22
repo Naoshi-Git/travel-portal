@@ -195,9 +195,7 @@
   html.is-ios-pwa .main-view.is-map-mode {
     padding-bottom: 0;
   }
-  html.is-ios-pwa .map-carousel-overlay {
-    bottom: calc(74px + var(--safe-bottom));
-  }
+
 
   /* Directional slide animations for Itinerary horizontal swipe */
   .plan-slide-from-right {
@@ -1854,6 +1852,10 @@
     font-weight: 600;
     color: var(--t3-text-muted);
     margin-top: 1px;
+  }
+
+  html.is-ios-pwa .map-carousel-overlay {
+    bottom: calc(74px + var(--safe-bottom));
   }
 
   /* ---- Toast ---- */

@@ -391,9 +391,9 @@ function openSpotSheet(spotId, { fromMap = false } = {}) {
           ? `<button class="gm-pill gm-pill-soft" id="sheet-go-map">${SVG_ICONS.pin}マップ</button>`
           : ''
       }
-      <a class="gm-pill gm-pill-soft" href="${esc(spot.rurubuUrl)}" target="_blank" rel="noopener noreferrer">
+      <button type="button" class="gm-pill gm-pill-soft" id="sheet-rurubu-btn" data-open-rurubu="${esc(spot.rurubuChapterId || 'p50')}">
         ${SVG_ICONS.book}るるぶ ${esc(spot.rurubuPage)}
-      </a>
+      </button>
       <a class="gm-pill gm-pill-soft" href="${esc(spot.officialUrl)}" target="_blank" rel="noopener noreferrer">
         ${SVG_ICONS.external}公式
       </a>
@@ -450,6 +450,11 @@ function openSpotSheet(spotId, { fromMap = false } = {}) {
     closeSheet();
     state.selectedSpotId = spot.id;
     switchTab('map');
+  });
+  document.getElementById('sheet-rurubu-btn')?.addEventListener('click', (e) => {
+    const chId = e.currentTarget.dataset.openRurubu;
+    closeSheet();
+    openRurubuInApp(chId);
   });
 }
 
@@ -553,7 +558,7 @@ function renderHome() {
           <div class="mosaic-overlay">
             <div class="mosaic-top">
               <span class="mosaic-badge ${s.must ? 'is-must' : ''}">${s.must ? 'MUST' : 'DAY ' + s.day}</span>
-              <a class="mosaic-badge is-rurubu-link" href="${esc(s.rurubuUrl)}" target="_blank" rel="noopener noreferrer" data-stop-prop>るるぶ ${esc(s.rurubuPage)} ↗</a>
+              <button type="button" class="mosaic-badge is-rurubu-link" data-open-rurubu="${esc(s.rurubuChapterId || 'p50')}" data-stop-prop>るるぶ ${esc(s.rurubuPage)}</button>
             </div>
             <div>
               <div class="mosaic-name">${esc(s.shortName)}</div>
@@ -653,7 +658,7 @@ function renderHome() {
       <section class="section">
         <div class="section-head">
           <h3 class="section-title">12/31 宿泊のお宿</h3>
-          <a class="status-badge status-rurubu" href="${esc(SPOTS.find((s) => s.id === 'yamamura-bekkan').rurubuUrl)}" target="_blank" rel="noopener noreferrer">るるぶ P.106 ↗</a>
+          <button type="button" class="status-badge status-rurubu" data-open-rurubu="p106">るるぶ P.106</button>
         </div>
         <div class="stay-card">
           <div class="stay-media" data-spot-id="yamamura-bekkan">
@@ -739,7 +744,7 @@ function renderPlan() {
               <div class="tl-card-body">
                 <div class="tl-badges">
                   <span class="status-badge status-${st.badge.type}">${esc(st.badge.text)}</span>
-                  ${spot ? `<a class="status-badge status-rurubu" href="${esc(spot.rurubuUrl)}" target="_blank" rel="noopener noreferrer" data-stop-prop>るるぶ ${esc(spot.rurubuPage)} ↗</a>` : ''}
+                  ${spot ? `<button type="button" class="status-badge status-rurubu" data-open-rurubu="${esc(spot.rurubuChapterId || 'p50')}" data-stop-prop>るるぶ ${esc(spot.rurubuPage)}</button>` : ''}
                 </div>
                 <div class="tl-title-row">
                   <h4 class="tl-title">${esc(st.title)}</h4>
@@ -1348,6 +1353,13 @@ function renderFooterCredits() {
 }
 
 /* ---- Master Render & Events ---- */
+function openRurubuInApp(chId) {
+  state.rurubuChapterId = chId || 'p50';
+  state.tab = 'guide';
+  render();
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
 function switchTab(tab) {
   if (state.tab === tab && tab !== 'map') {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1384,6 +1396,12 @@ function bindViewEvents() {
 
   document.querySelectorAll('[data-go-tab]').forEach((el) => {
     el.addEventListener('click', () => switchTab(el.dataset.goTab));
+  });
+  document.querySelectorAll('[data-open-rurubu]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openRurubuInApp(el.dataset.openRurubu);
+    });
   });
 
   document.querySelectorAll('[data-spot-id]').forEach((el) => {
