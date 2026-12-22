@@ -1,0 +1,35 @@
+/* Akita Winter Indigo, Cedar & Namahage Vermilion Palette Override */
+@layer tokens {
+  :root {
+    --tp-splash-bg: radial-gradient(circle at 50% 42%, #2c4964 0%, #152638 60%, #0b141e 100%);
+    --tp-splash-glow: #cbd5e1;
+    --tp-splash-kicker: #c7d9e6;
+    --tp-hero-date: #d4e3ee;
+    --tp-pin-default: #1f3a52;
+    --tp-pin-must: #b03a2e;
+    --tp-pin-stay: #8a5a36;
+    --tp-pin-food: #4c6f5f;
+    --tp-pin-work: #52527a;
+  }
+
+  [data-theme="light"] {
+    --tp-primary: #1f3a52;
+    --tp-primary-hover: #2c4f6e;
+    --tp-primary-deep: #132536;
+    --tp-secondary: #3d5e4f;
+    --tp-secondary-soft: rgba(61, 94, 79, 0.12);
+    --tp-highlight: #b03a2e;
+    --tp-meter-grad: linear-gradient(90deg, #d8dee4 0%, #99b4c4 50%, #4c6f5f 100%);
+  }
+
+  [data-theme="dark"] {
+    --tp-primary: #93b8d9;
+    --tp-primary-hover: #b8d2e8;
+    --tp-secondary: #7ab097;
+    --tp-secondary-soft: rgba(122, 176, 151, 0.18);
+    --tp-highlight: #e07264;
+    --tp-meter-grad: linear-gradient(90deg, #334155 0%, #6b8ca8 50%, #7ab097 100%);
+    --t3-accent-solid: #3d6352;
+    --t3-accent-solid-hover: #2f4d40;
+  }
+}

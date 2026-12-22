@@ -1,30 +1,23 @@
-const CACHE_NAME = 'yamaguchi-trip-v10';
-const STATIC_MEDIA_PREFIX = '/assets/';
+const CACHE_NAME = 'travel-portal-core-v2';
+const IMAGE_EXT_RE = /\.(?:png|jpe?g|webp|svg|ico)$/i;
 const CORE_ASSETS = [
   './',
   './index.html',
+  './3d.html',
   './manifest.webmanifest',
-  './css/t3-tokens.css',
-  './css/app.css',
-  './js/data.js',
-  './js/yamaguchi-svg.js',
-  './js/pwa.js',
-  './js/app.js',
+  './core/tokens.css',
+  './core/app.css',
+  './core/3d.css',
+  './core/app.js',
+  './core/map.js',
+  './core/guide.js',
+  './core/pwa.js',
+  './core/3d.js',
+  './trips/manifest.json',
   './assets/icons/favicon.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
-  './assets/icons/apple-touch-icon.png',
-  './assets/photos/tsunoshima-bridge.jpg',
-  './assets/photos/tsunoshima-lighthouse.jpg',
-  './assets/photos/motonosumi.jpg',
-  './assets/photos/nagato-yumoto.jpg',
-  './assets/photos/nagato-onsen-town.jpg',
-  './assets/photos/kawarasoba.jpg',
-  './assets/photos/akiyoshido.jpg',
-  './assets/photos/akiyoshidai.jpg',
-  './assets/photos/taineiji.jpg',
-  './assets/photos/shoin-shrine.jpg',
-  './assets/photos/kintaikyo.jpg'
+  './assets/icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -44,35 +37,43 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
+  if (!url.href.startsWith(self.registration.scope)) return;
 
-  // Static photos & icons: Cache-First for instant rendering & offline speed
-  if (url.pathname.includes(STATIC_MEDIA_PREFIX)) {
+  // Images & icons: Stale-While-Revalidate so offline stays fast while replaced assets refresh
+  if (IMAGE_EXT_RE.test(url.pathname)) {
     event.respondWith(
-      caches.match(event.request).then((cached) => {
-        if (cached) return cached;
-        return fetch(event.request).then((resp) => {
-          if (resp && resp.status === 200) {
-            const clone = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return resp;
-        });
-      })
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(event.request).then((cached) => {
+          const networkFetch = fetch(event.request)
+            .then((resp) => {
+              if (resp && resp.status === 200) cache.put(event.request, resp.clone());
+              return resp;
+            })
+            .catch(() => cached || new Response('', { status: 504, statusText: 'Gateway Timeout' }));
+          return cached || networkFetch;
+        })
+      )
     );
     return;
   }
 
-  // App shell (HTML / CSS / JS / manifest): Network-First (no-store) so latest patches always apply immediately
+  // Normalize navigation cache key without query strings (?trip=, ?_cb=) to prevent cache bloat & stale ./
+  const isNav = event.request.mode === 'navigate';
+  const cacheKey = isNav ? new URL(url.pathname, url.origin).href : event.request;
+
+  // App shell & JSON data: Network-First so updates apply immediately
   event.respondWith(
     fetch(event.request, { cache: 'no-store' })
       .then((resp) => {
         if (resp && resp.status === 200) {
           const clone = resp.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, clone));
         }
         return resp;
       })
-      .catch(() => caches.match(event.request, { ignoreSearch: true }))
+      .catch(async () => {
+        const cached = await caches.match(cacheKey, { ignoreSearch: isNav });
+        return cached || new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
+      })
   );
 });

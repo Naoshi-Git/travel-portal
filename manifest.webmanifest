@@ -1,7 +1,7 @@
 {
-  "name": "新発見山口",
-  "short_name": "新発見山口",
-  "description": "12/31–1/1 岡山・東新田発、角島大橋・元乃隅神社・長門湯本温泉 山村別館をめぐる家族旅行ポータル",
+  "name": "Travel Portal",
+  "short_name": "Travel Portal",
+  "description": "旅行プラン・地図・3D地形・現地ガイドをまとめたマルチトリップ旅行ポータル",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

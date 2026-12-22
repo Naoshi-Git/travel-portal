@@ -1,0 +1,814 @@
+{
+  "id": "akita-2026",
+  "meta": {
+    "brand": "AKITA",
+    "shortLabel": "秋田",
+    "pageTitle": "AKITA 2026｜男鹿・乳頭温泉 鶴の湯・田沢湖",
+    "pwaTitle": "秋田旅2026",
+    "description": "2026年11月25日〜30日 秋田市を拠点に、男鹿半島・乳頭温泉郷 鶴の湯・田沢湖・国際教養大学をめぐる5泊6日ポータル",
+    "dateRange": "2026.11.25 Wed – 11.30 Mon",
+    "departureIso": null,
+    "heroBadge": "5泊6日｜晩秋・初冬",
+    "themeColor": "#1F3A52",
+    "guideTabLabel": "ガイド",
+    "offlineHint": "男鹿半島や乳頭温泉の電波が弱いエリアでもオフラインですぐ開けます。"
+  },
+  "splash": {
+    "kicker": "WINTER IN AKITA",
+    "title": "秋田、五泊六日",
+    "datePill": "2026.11.25 – 11.30",
+    "ariaLabel": "秋田ポータルを開始"
+  },
+  "categoryLabels": {
+    "scenic": "絶景・観光",
+    "stay": "宿・温泉",
+    "food": "郷土食・市場",
+    "work": "滞在・作業"
+  },
+  "home": {
+    "heroTitle": "男鹿・乳頭温泉・田沢湖",
+    "heroMeta": "秋田市拠点 · 5泊6日モデル",
+    "heroSlides": [
+      {
+        "spotId": "tsurunoyu",
+        "photo": "./trips/akita-2026/assets/photos/tsurunoyu.jpg",
+        "tag": "乳頭温泉郷 鶴の湯"
+      },
+      {
+        "spotId": "namahage-museum",
+        "photo": "./trips/akita-2026/assets/photos/namahage-museum.jpg",
+        "tag": "なまはげ館"
+      },
+      {
+        "spotId": "gozaishi-tazawako",
+        "photo": "./trips/akita-2026/assets/photos/tatsuko.jpg",
+        "tag": "田沢湖・たつこ像"
+      },
+      {
+        "spotId": "aiu-library",
+        "photo": "./trips/akita-2026/assets/photos/aiu-library.jpg",
+        "tag": "国際教養大学 図書館"
+      }
+    ],
+    "quickActions": [
+      { "label": "予定表", "icon": "plan", "type": "tab", "target": "plan" },
+      { "label": "マップ", "icon": "map", "type": "tab", "target": "map" },
+      { "label": "冬ガイド", "icon": "guide", "type": "tab", "target": "guide" },
+      { "label": "3D地形", "icon": "3d", "type": "3d", "target": "3d" }
+    ],
+    "callout": {
+      "tag": "11月末注意",
+      "segments": [
+        { "text": "日没は " },
+        { "text": "16:15 頃", "bold": true },
+        { "text": "。抱返り渓谷・小安峡・黒湯温泉など" },
+        { "text": "冬季閉鎖", "bold": true },
+        { "text": "に入る施設が多く、鶴の湯の日帰り受付（通常 15:00 まで）を最優先に組むのがポイントです。" }
+      ]
+    },
+    "mosaicTitle": "秋田ハイライト",
+    "mosaic": [
+      { "spotId": "tsurunoyu", "wide": true },
+      { "spotId": "namahage-museum", "wide": false },
+      { "spotId": "kanpuzan", "wide": false },
+      { "spotId": "eiraku-shokudo", "wide": false },
+      { "spotId": "sato-yoske-akita", "wide": false }
+    ],
+    "stay": {
+      "sectionTitle": "秋田市内の拠点ステイ",
+      "spotId": "delta-hostel",
+      "photo": "./trips/akita-2026/assets/photos/akita-station.jpg",
+      "badge": "保戸野エリア・長期滞在向け",
+      "name": "DELTA HOSTEL",
+      "features": "共用キッチン（IH・深型フライパン）とワークスペースを備えたホステル。歯ブラシ・部屋着は持参。",
+      "checkin": "16:00",
+      "checkout": "11:00",
+      "highlights": ["共用キッチン", "ワークスペース", "5泊拠点", "バス停徒歩1分"],
+      "url": "https://atledelta.com/stay/",
+      "ctaLabel": "公式サイト ↗"
+    }
+  },
+  "spots": [
+    {
+      "id": "tsurunoyu",
+      "name": "乳頭温泉郷 鶴の湯温泉",
+      "shortName": "鶴の湯温泉",
+      "area": "乳頭・田沢湖",
+      "category": "stay",
+      "must": true,
+      "day": 5,
+      "lat": 39.805111,
+      "lng": 140.780111,
+      "photo": "./trips/akita-2026/assets/photos/tsurunoyu.jpg",
+      "tagline": "乳白色の源泉と茅葺き長屋が並ぶ秘湯",
+      "desc": "乳頭温泉郷で最も古い歴史を持つ温泉宿。日帰り入浴は通常 15:00 最終受付・15:30 終了ですが、混雑日は 14:00 頃に受付終了となることもあるため早着優先で組むと安心です。",
+      "schedule": [
+        { "label": "日帰り", "text": "通常 15:00 受付迄（混雑注意）", "status": "warn" },
+        { "label": "入浴目安", "text": "大人 700 円", "status": "open" }
+      ],
+      "address": "秋田県仙北市田沢湖田沢先達沢国有林50",
+      "officialUrl": "https://www.tsurunoyu.com/"
+    },
+    {
+      "id": "namahage-museum",
+      "name": "なまはげ館・男鹿真山伝承館",
+      "shortName": "なまはげ館",
+      "area": "男鹿",
+      "category": "scenic",
+      "must": true,
+      "day": 5,
+      "lat": 39.929167,
+      "lng": 139.766583,
+      "photo": "./trips/akita-2026/assets/photos/namahage-museum.jpg",
+      "tagline": "男鹿各地のなまはげ面展示と実演体験",
+      "desc": "150枚超のなまはげ面や伝承文化を学べる施設。隣接する男鹿真山伝承館の実演（9:30 回など）は臨場感が高く、4〜11月は毎日開催されています。",
+      "schedule": [
+        { "label": "通常", "text": "8:30–17:00（年中無休）", "status": "open" },
+        { "label": "共通券", "text": "1,100 円", "status": "open" }
+      ],
+      "address": "秋田県男鹿市北浦真山字水喰沢97",
+      "officialUrl": "https://namahage.co.jp/namahagekan/information/"
+    },
+    {
+      "id": "gozira-rock",
+      "name": "ゴジラ岩（潮瀬崎）",
+      "shortName": "ゴジラ岩",
+      "area": "男鹿",
+      "category": "scenic",
+      "must": false,
+      "day": 5,
+      "lat": 39.865669,
+      "lng": 139.753204,
+      "photo": "./trips/akita-2026/assets/photos/kanpuzan.jpg",
+      "tagline": "日本海に突き出す男鹿西岸の奇岩",
+      "desc": "夕日が口に重なる見頃は 4 月中旬と 10 月中旬。11 月末は朝のうちに手短に立ち寄り、強風や高波の日は無理に岩場へ降りないのが安全です。",
+      "schedule": [
+        { "label": "散策", "text": "終日見学可（強風注意）", "status": "warn" }
+      ],
+      "address": "秋田県男鹿市船川港本山門前垂水",
+      "officialUrl": "https://akita-oga.com/gojiraiwa/"
+    },
+    {
+      "id": "kanpuzan",
+      "name": "寒風山 展望スペース",
+      "shortName": "寒風山",
+      "area": "男鹿",
+      "category": "scenic",
+      "must": false,
+      "day": 5,
+      "lat": 39.933611,
+      "lng": 139.875278,
+      "photo": "./trips/akita-2026/assets/photos/kanpuzan.jpg",
+      "tagline": "男鹿半島と八郎潟を一望する芝生の丘",
+      "desc": "時間がタイトな日は有料の回転展望台に上がらず、無料の展望スペースからの眺めだけ楽しんで東へ抜けると鶴の湯に余裕を持って着けます。12月上旬以降は展望台の冬季休業に注意。",
+      "schedule": [
+        { "label": "展望台", "text": "8:30–17:00（12月上旬迄）", "status": "warn" }
+      ],
+      "address": "秋田県男鹿市脇本富永字寒風山62-1",
+      "officialUrl": "https://www2.akita-chuoukotsu.co.jp/kanpuzan/category02_002.html"
+    },
+    {
+      "id": "gozaishi-tazawako",
+      "name": "田沢湖・御座石神社 ＆ たつこ像",
+      "shortName": "田沢湖・御座石神社",
+      "area": "乳頭・田沢湖",
+      "category": "scenic",
+      "must": true,
+      "day": 5,
+      "lat": 39.751583,
+      "lng": 140.650528,
+      "photo": "./trips/akita-2026/assets/photos/gozaishi.jpg",
+      "tagline": "瑠璃色の湖面と朱い鳥居・たつこ像",
+      "desc": "日本一深い湖。11 月末は 16:15 頃に日没となるため、湖一周は省略して御座石神社の鳥居とたつこ像の 2 点を明るいうちに巡る構成が無理ありません。",
+      "schedule": [
+        { "label": "目安", "text": "日没 16:15 頃まで", "status": "warn" }
+      ],
+      "address": "秋田県仙北市西木町桧木内字相内潟1",
+      "officialUrl": "https://www.city.semboku.akita.jp/sightseeing/spot/04_goza-jinja.html"
+    },
+    {
+      "id": "aiu-library",
+      "name": "国際教養大学 中嶋記念図書館",
+      "shortName": "AIU 中嶋記念図書館",
+      "area": "国際教養大学",
+      "category": "work",
+      "must": true,
+      "day": 4,
+      "lat": 39.627417,
+      "lng": 140.198028,
+      "photo": "./trips/akita-2026/assets/photos/aiu-library.jpg",
+      "tagline": "秋田杉を用いた半円形の静かな図書館",
+      "desc": "一般利用は 10:00–17:00。学生が学習する空間のため館内の写真撮影は控え、静かに利用します。金土日祝は平日とバスダイヤが異なるため乗継時刻を事前確認してください。",
+      "schedule": [
+        { "label": "一般利用", "text": "10:00–17:00", "status": "open" }
+      ],
+      "address": "秋田県秋田市雄和椿川字奥椿岱",
+      "officialUrl": "https://library.aiu.ac.jp/service/for-public"
+    },
+    {
+      "id": "delta-hostel",
+      "name": "DELTA HOSTEL",
+      "shortName": "DELTA HOSTEL",
+      "area": "秋田市内",
+      "category": "stay",
+      "must": true,
+      "day": 1,
+      "lat": 39.726261,
+      "lng": 140.115662,
+      "photo": "./trips/akita-2026/assets/photos/akita-station.jpg",
+      "tagline": "保戸野エリアのホステル・長期滞在拠点",
+      "desc": "共用キッチンに IH や深型フライパンが揃い、朝・昼を自炊しながら夜に地元の店を回るスタイルに向いています。歯ブラシと部屋着は持参が必要です。",
+      "schedule": [
+        { "label": "IN / OUT", "text": "16:00 / 11:00", "status": "open" }
+      ],
+      "address": "秋田県秋田市保戸野原の町",
+      "officialUrl": "https://atledelta.com/stay/"
+    },
+    {
+      "id": "senshu-park",
+      "name": "千秋公園（久保田城跡）",
+      "shortName": "千秋公園",
+      "area": "秋田市内",
+      "category": "scenic",
+      "must": false,
+      "day": 2,
+      "lat": 39.720779,
+      "lng": 140.123352,
+      "photo": "./trips/akita-2026/assets/photos/senshu-park.jpg",
+      "tagline": "秋田駅から徒歩圏の城跡公園・散策拠点",
+      "desc": "佐竹氏居城跡を整備した市民公園。市内滞在日の気分転換の散歩コースとして立ち寄りやすい立地です。冬季は足元の凍結に注意。",
+      "schedule": [
+        { "label": "開園", "text": "終日散策可", "status": "open" }
+      ],
+      "address": "秋田県秋田市千秋公園1",
+      "officialUrl": "https://www.city.akita.lg.jp/kurashi/doro-koen/1003685/1007200/index.html"
+    },
+    {
+      "id": "eiraku-shokudo",
+      "name": "永楽食堂",
+      "shortName": "永楽食堂",
+      "area": "秋田市内",
+      "category": "food",
+      "must": true,
+      "day": 1,
+      "lat": 39.71537,
+      "lng": 140.126297,
+      "photo": "./trips/akita-2026/assets/photos/kiritanpo.jpg",
+      "tagline": "秋田の地酒と旬の魚介が評判の居酒屋",
+      "desc": "だだみ刺しやしょっつる煮、地酒の飲み比べが楽しめる人気店。混雑しやすいので、早めの時間帯に空き枠を確認しておくと入りやすいです。",
+      "schedule": [
+        { "label": "ディナー", "text": "人気店・事前確認推奨", "status": "warn" }
+      ],
+      "address": "秋田県秋田市中通4丁目",
+      "officialUrl": "https://www.google.com/maps/search/?api=1&query=%E6%B0%B8%E6%A5%BD%E9%A3%9F%E5%A0%82+%E7%A7%8B%E7%94%B0%E5%B8%82"
+    },
+    {
+      "id": "mugendo-omachi",
+      "name": "無限堂 大町本店",
+      "shortName": "無限堂 大町本店",
+      "area": "秋田市内",
+      "category": "food",
+      "must": false,
+      "day": 2,
+      "lat": 39.720024,
+      "lng": 140.116653,
+      "photo": "./trips/akita-2026/assets/photos/kiritanpo.jpg",
+      "tagline": "一人前から頼めるきりたんぽ鍋と稲庭うどん",
+      "desc": "郷土料理を気軽に味わえる定番店。きりたんぽ小鍋やぎばさポン酢など、お酒なしでも入りやすい構成が魅力です。",
+      "schedule": [
+        { "label": "営業", "text": "要公式確認", "status": "open" }
+      ],
+      "address": "秋田県秋田市大町1丁目",
+      "officialUrl": "https://tabelog.com/akita/A0501/A050101/5000011/"
+    },
+    {
+      "id": "oga-kaisenya",
+      "name": "男鹿海鮮市場 海鮮屋",
+      "shortName": "海鮮屋（男鹿）",
+      "area": "男鹿",
+      "category": "food",
+      "must": false,
+      "day": 5,
+      "lat": 39.882511,
+      "lng": 139.849869,
+      "photo": "./trips/akita-2026/assets/photos/kanpuzan.jpg",
+      "tagline": "男鹿しょっつる焼きそば＆ザッパ汁",
+      "desc": "提供が早く、男鹿から乳頭温泉へ横断する日の早めランチに向いています。名物のしょっつる焼きそばと魚のあら汁（ザッパ汁）が定番。",
+      "schedule": [
+        { "label": "ランチ", "text": "早め入店推奨（売切注意）", "status": "open" }
+      ],
+      "address": "秋田県男鹿市船川港船川海岸通り",
+      "officialUrl": "https://www.google.com/maps/search/?api=1&query=%E7%94%B7%E9%B9%BF%E6%B5%B7%E9%AE%AE%E5%B8%82%E5%A0%B4+%E6%B5%B7%E9%AE%AE%E5%B1%8B"
+    },
+    {
+      "id": "sato-yoske-akita",
+      "name": "佐藤養助 秋田店",
+      "shortName": "佐藤養助 秋田店",
+      "area": "秋田市内",
+      "category": "food",
+      "must": false,
+      "day": 6,
+      "lat": 39.716755,
+      "lng": 140.12645,
+      "photo": "./trips/akita-2026/assets/photos/inaniwa-udon.jpg",
+      "tagline": "西武秋田店 B1 の稲庭うどん直営店",
+      "desc": "湯沢の総本店レストランが冬季メンテナンス休業の時期でも、秋田駅近くで稲庭うどんを味わえます。昼は 11:00–15:00。",
+      "schedule": [
+        { "label": "昼", "text": "11:00–15:00", "status": "open" },
+        { "label": "夜", "text": "17:00–20:00", "status": "open" }
+      ],
+      "address": "秋田県秋田市中通2丁目（西武秋田店 B1）",
+      "officialUrl": "https://www.sato-yoske.co.jp/shop/akita/"
+    }
+  ],
+  "plan": {
+    "checklistTitle": "晩秋・初冬 秋田チェックリスト",
+    "checklist": [
+      { "id": "a1", "text": "防風・防寒アウター、手袋、滑りにくい靴（雪・強風対策）" },
+      { "id": "a2", "text": "運転免許証・冬タイヤ装着確認（山間部凍結リスク）" },
+      { "id": "a3", "text": "歯ブラシ・部屋着（ホステル持参推奨品）" },
+      { "id": "a4", "text": "タオル・濡れ物袋（乳頭温泉 日帰り入浴用）" },
+      { "id": "a5", "text": "小銭・交通系 IC（ローカルバス乗車対策）" }
+    ],
+    "days": [
+      {
+        "id": "day1",
+        "label": "11/25 水",
+        "routeLabel": "秋田到着・市内拠点へ",
+        "metrics": "空港バス約40分",
+        "stops": [
+          {
+            "time": "午後",
+            "spotId": "delta-hostel",
+            "title": "秋田空港 → 保戸野エリア拠点",
+            "desc": "リムジンバスで市街地へ入り、共用キッチンと周辺スーパーを確認して滞在準備。",
+            "badge": { "text": "DAY 1", "type": "guide" },
+            "transitMode": "car",
+            "nextTransit": "徒歩・バスで駅前エリアへ"
+          },
+          {
+            "time": "夕方",
+            "spotId": "eiraku-shokudo",
+            "title": "夕食：永楽食堂",
+            "desc": "だだみ刺しや地酒など、初日から秋田の旬の魚介を堪能。",
+            "badge": { "text": "MUST", "type": "warn" },
+            "transitMode": "train",
+            "nextTransit": null
+          }
+        ]
+      },
+      {
+        "id": "day2",
+        "label": "11/26 木",
+        "routeLabel": "秋田市内散策ときりたんぽ",
+        "metrics": "徒歩・市内バス",
+        "stops": [
+          {
+            "time": "日中",
+            "spotId": "senshu-park",
+            "title": "千秋公園 ＆ 中心市街地",
+            "desc": "城跡公園を歩いて秋田市中心部の雰囲気を把握。冬季の暗い水路沿いは避け明るい通りを利用。",
+            "badge": { "text": "散策", "type": "open" },
+            "transitMode": "train",
+            "nextTransit": "徒歩で大町エリアへ"
+          },
+          {
+            "time": "夜",
+            "spotId": "mugendo-omachi",
+            "title": "夕食：無限堂 大町本店",
+            "desc": "一人前から頼めるきりたんぽ鍋とぎばさポン酢で郷土料理を回収。",
+            "badge": { "text": "郷土食", "type": "open" },
+            "transitMode": "train",
+            "nextTransit": null
+          }
+        ]
+      },
+      {
+        "id": "day3",
+        "label": "11/27 金",
+        "routeLabel": "市内滞在・ローカル食と翌日調整",
+        "metrics": "天候チェック日",
+        "stops": [
+          {
+            "time": "日中",
+            "spotId": "delta-hostel",
+            "title": "拠点滞在・週末天候の確認",
+            "desc": "雨雪予報や路面情報を確認し、男鹿・乳頭温泉ドライブの最適日を決定。",
+            "badge": { "text": "調整日", "type": "guide" },
+            "transitMode": "car",
+            "nextTransit": "スーパー買い出し・自炊切替も柔軟に"
+          },
+          {
+            "time": "夜",
+            "spotId": "mugendo-omachi",
+            "title": "鹿角ホルモン等の持ち帰り・地元食",
+            "desc": "人気店が満席でも、精肉店や飲食店のテイクアウトを共用キッチンで調理すれば快適。",
+            "badge": { "text": "自炊可", "type": "open" },
+            "transitMode": "train",
+            "nextTransit": null
+          }
+        ]
+      },
+      {
+        "id": "day4",
+        "label": "11/28 土",
+        "routeLabel": "国際教養大学 休日バス乗継",
+        "metrics": "JR＋バス片道約50分",
+        "stops": [
+          {
+            "time": "12:39",
+            "spotId": null,
+            "title": "秋田駅 → 四ツ小屋 → イオンモール",
+            "desc": "JR 奥羽本線とマイタウンバスでイオンモール秋田へ出て、休日ダイヤの大学線（13:15発等）に乗継。",
+            "badge": { "text": "休日ダイヤ", "type": "warn" },
+            "transitMode": "train",
+            "nextTransit": "路線バス 約15分"
+          },
+          {
+            "time": "13:30",
+            "spotId": "aiu-library",
+            "title": "中嶋記念図書館（〜17:00）",
+            "desc": "秋田杉の半円形空間で静かに読書・作業。帰路の無料シャトルは土曜夕方に混雑するため時刻に余裕を持つ。",
+            "badge": { "text": "一般17時迄", "type": "open" },
+            "transitMode": "train",
+            "nextTransit": null
+          }
+        ]
+      },
+      {
+        "id": "day5",
+        "label": "11/29 日",
+        "routeLabel": "男鹿半島 → 乳頭温泉 → 田沢湖",
+        "metrics": "約318km · 車約6.5h",
+        "stops": [
+          {
+            "time": "07:00",
+            "spotId": null,
+            "title": "秋田市発（スタッドレス確認）",
+            "desc": "日没 16:15 頃と鶴の湯の早期受付終了に備え、朝 7 時台に出発。",
+            "badge": { "text": "START", "type": "guide" },
+            "transitMode": "car",
+            "nextTransit": "車 約60分"
+          },
+          {
+            "time": "08:30",
+            "spotId": "gozira-rock",
+            "title": "ゴジラ岩（潮瀬崎）",
+            "desc": "11月末は夕日の火吹き時期ではないため朝に手短に見学。強風時は無理せず次へ。",
+            "badge": { "text": "天候次第", "type": "warn" },
+            "transitMode": "car",
+            "nextTransit": "車 約30分"
+          },
+          {
+            "time": "09:30",
+            "spotId": "namahage-museum",
+            "title": "なまはげ館・真山伝承館",
+            "desc": "9:30 の実演回に参加。10:15 頃の退出を目安に後半の温泉時間を確保。",
+            "badge": { "text": "MUST", "type": "warn" },
+            "transitMode": "car",
+            "nextTransit": "車 約20分"
+          },
+          {
+            "time": "10:40",
+            "spotId": "kanpuzan",
+            "title": "寒風山（無料展望）",
+            "desc": "時間優先で無料スペースのみ立ち寄り、景色を眺めて男鹿港側へ下る。",
+            "badge": { "text": "短時間", "type": "open" },
+            "transitMode": "car",
+            "nextTransit": "車 約20分"
+          },
+          {
+            "time": "11:15",
+            "spotId": "oga-kaisenya",
+            "title": "ランチ：男鹿海鮮市場 海鮮屋",
+            "desc": "しょっつる焼きそばとザッパ汁を早めに取り、11:30〜12:00 頃に男鹿を出発。",
+            "badge": { "text": "早昼推奨", "type": "open" },
+            "transitMode": "car",
+            "nextTransit": "高速・国道 約2h15m（127km目安）"
+          },
+          {
+            "time": "13:50",
+            "spotId": "tsurunoyu",
+            "title": "乳頭温泉郷 鶴の湯温泉",
+            "desc": "白濁の露天風呂を一軒集中で堪能。通常 15:00 最終受付だが混雑時は早期締切に注意。",
+            "badge": { "text": "最優先", "type": "warn" },
+            "transitMode": "car",
+            "nextTransit": "車 約30分"
+          },
+          {
+            "time": "15:40",
+            "spotId": "gozaishi-tazawako",
+            "title": "田沢湖（御座石神社・たつこ像）",
+            "desc": "湖一周は省略し、日没前に 2 点だけ立ち寄って秋田市内へ帰着。",
+            "badge": { "text": "日没16:15", "type": "warn" },
+            "transitMode": "car",
+            "nextTransit": "秋田市内へ約1h30m"
+          }
+        ]
+      },
+      {
+        "id": "day6",
+        "label": "11/30 月",
+        "routeLabel": "稲庭うどんと土産購入・帰路",
+        "metrics": "駅周辺コンパクト動線",
+        "stops": [
+          {
+            "time": "11:00",
+            "spotId": "delta-hostel",
+            "title": "チェックアウト",
+            "desc": "冷蔵庫の私物を確認。県立美術館など月曜休館施設は事前確認しておく。",
+            "badge": { "text": "OUT 11:00", "type": "open" },
+            "transitMode": "train",
+            "nextTransit": "バス/徒歩で秋田駅西口へ"
+          },
+          {
+            "time": "昼",
+            "spotId": "sato-yoske-akita",
+            "title": "佐藤養助 秋田店（西武 B1）",
+            "desc": "稲庭うどんで食べ納め。駅ビル（トピコ）等でいぶりがっこや銘菓をまとめて調達。",
+            "badge": { "text": "11–15時", "type": "open" },
+            "transitMode": "car",
+            "nextTransit": "夕方・空港リムジンバスで秋田空港へ"
+          }
+        ]
+      }
+    ]
+  },
+  "map": {
+    "tilePreset": "gsi",
+    "center": [39.77, 140.25],
+    "zoom": 9,
+    "focusZoom": 12,
+    "maxFitUserKm": 150,
+    "filters": [
+      { "id": "all", "label": "すべて" },
+      { "id": "must", "label": "MUST" },
+      { "id": "scenic", "label": "絶景" },
+      { "id": "stay", "label": "宿・温泉" },
+      { "id": "food", "label": "食" },
+      { "id": "work", "label": "作業" }
+    ],
+    "routeCoords": [
+      [39.716755, 140.12645],
+      [39.865669, 139.753204],
+      [39.929167, 139.766583],
+      [39.933611, 139.875278],
+      [39.882511, 139.849869],
+      [39.805111, 140.780111],
+      [39.751583, 140.650528],
+      [39.716755, 140.12645]
+    ]
+  },
+  "guide": {
+    "viewer": null,
+    "matrix": {
+      "title": "11月末 営業・冬季閉鎖 早見表",
+      "hint": "出発前に公式確認",
+      "columns": ["スポット・エリア", "11月末の目安", "注意点"],
+      "rows": [
+        {
+          "spotId": "tsurunoyu",
+          "name": "乳頭温泉郷 鶴の湯温泉",
+          "cells": [
+            { "text": "日帰り15時迄", "status": "warn" },
+            { "text": "混雑時14時締切", "status": "warn" }
+          ]
+        },
+        {
+          "spotId": "namahage-museum",
+          "name": "なまはげ館・真山伝承館",
+          "cells": [
+            { "text": "8:30–17:00", "status": "open" },
+            { "text": "11月迄毎日実演", "status": "open" }
+          ]
+        },
+        {
+          "spotId": "kanpuzan",
+          "name": "寒風山 回転展望台",
+          "cells": [
+            { "text": "8:30–17:00", "status": "warn" },
+            { "text": "12月上旬冬季休業", "status": "warn" }
+          ]
+        },
+        {
+          "spotId": "aiu-library",
+          "name": "AIU 中嶋記念図書館",
+          "cells": [
+            { "text": "10:00–17:00", "status": "open" },
+            { "text": "休日ダイヤ注意", "status": "warn" }
+          ]
+        },
+        {
+          "spotId": "sato-yoske-akita",
+          "name": "佐藤養助 秋田店（西武 B1）",
+          "cells": [
+            { "text": "11:00–15:00", "status": "open" },
+            { "text": "総本店は冬季休業", "status": "guide" }
+          ]
+        },
+        {
+          "spotId": null,
+          "name": "抱返り渓谷 遊歩道",
+          "cells": [
+            { "text": "冬季閉鎖", "status": "closed" },
+            { "text": "11/18〜閉鎖", "status": "closed" }
+          ]
+        },
+        {
+          "spotId": null,
+          "name": "小安峡 大噴湯遊歩道",
+          "cells": [
+            { "text": "冬季閉鎖", "status": "closed" },
+            { "text": "11/25〜閉鎖", "status": "closed" }
+          ]
+        },
+        {
+          "spotId": null,
+          "name": "乳頭温泉 黒湯温泉",
+          "cells": [
+            { "text": "冬季休業", "status": "closed" },
+            { "text": "11/8 営業終了", "status": "closed" }
+          ]
+        }
+      ]
+    },
+    "discoveriesTitle": "数字で知る秋田",
+    "discoveries": [
+      {
+        "id": "ak-km",
+        "stat": "318km",
+        "label": "男鹿〜乳頭〜田沢湖の1日周遊",
+        "photo": "./trips/akita-2026/assets/photos/kanpuzan.jpg",
+        "spotId": "kanpuzan",
+        "detail": "男鹿半島から乳頭温泉郷・田沢湖を結ぶ横断ドライブの目安距離。冬道や日没に備え、朝 7 時台に出発して入道崎や湖一周を省くと無理がありません。"
+      },
+      {
+        "id": "ak-sunset",
+        "stat": "16:15",
+        "label": "11月末の日没目安",
+        "photo": "./trips/akita-2026/assets/photos/gozaishi.jpg",
+        "spotId": "gozaishi-tazawako",
+        "detail": "晩秋の秋田は日が落ちるのが非常に早く、16 時を過ぎると山間部や湖畔は急激に暗くなります。鶴の湯や田沢湖は明るいうちの訪問を優先します。"
+      },
+      {
+        "id": "ak-depth",
+        "stat": "423m",
+        "label": "日本最深の田沢湖",
+        "photo": "./trips/akita-2026/assets/photos/tazawako.jpg",
+        "spotId": "gozaishi-tazawako",
+        "detail": "最大水深 423.4m を誇る国内最深のカルデラ湖。冬でも結氷しにくく、澄んだ瑠璃色の湖面と御座石神社の朱い鳥居のコントラストが印象的です。"
+      },
+      {
+        "id": "ak-onsen",
+        "stat": "15:00",
+        "label": "鶴の湯の日帰り最終受付",
+        "photo": "./trips/akita-2026/assets/photos/tsurunoyu.jpg",
+        "spotId": "tsurunoyu",
+        "detail": "通常 15:00 最終受付・15:30 終了ですが、週末や混雑時は 14:00 頃に締切る場合もあります。2 湯目を欲張らず 1 軒集中で早着を狙うのが鉄則。"
+      },
+      {
+        "id": "ak-mask",
+        "stat": "150枚+",
+        "label": "なまはげ館の面コレクション",
+        "photo": "./trips/akita-2026/assets/photos/namahage-museum.jpg",
+        "spotId": "namahage-museum",
+        "detail": "男鹿市内各地で受け継がれてきた多彩ななまはげ面が勢揃い。隣接する真山伝承館の実演とセットで見ると歴史背景まで立体的に楽しめます。"
+      },
+      {
+        "id": "ak-udon",
+        "stat": "350年+",
+        "label": "秋田名物・稲庭うどん",
+        "photo": "./trips/akita-2026/assets/photos/inaniwa-udon.jpg",
+        "spotId": "sato-yoske-akita",
+        "detail": "江戸時代初期に始まった手綯い製法の干しうどん。総本店レストランが冬季メンテ休業でも、秋田駅前の佐藤養助秋田店で味わえます。"
+      }
+    ],
+    "tipsTitle": "晩秋・初冬 秋田の実用メモ",
+    "tips": [
+      {
+        "title": "11月末は冬季閉鎖の事前確認が必須",
+        "body": "抱返り渓谷（11/18〜）、小安峡遊歩道（11/25〜）、黒湯温泉（11/8終了）、佐藤養助総本店レストランなどは晩秋から冬季休業に入ります。出発前日に公式サイトを一度確認しておくと無駄足を防げます。"
+      },
+      {
+        "title": "1日で男鹿と鶴の湯を回るコツ",
+        "body": "朝 7 時台に秋田市を出て、11 時半頃に男鹿を離れ、13 時半〜14 時に鶴の湯へ着く流れが現実的です。入道崎や田沢湖一周は外し、雪・凍結時は速度を落として安全優先に切り替えます。"
+      },
+      {
+        "title": "国際教養大学のバスダイヤに注意",
+        "body": "平日と金土日祝でダイヤが異なります。土曜夕方のイオンモール秋田発シャトルは列が長くなりやすいため、確実に座りたい場合は JR 和田駅経由便の時間も控えておくと安心です。"
+      },
+      {
+        "title": "夜の市街地移動と熊情報",
+        "body": "秋田市内でも水路沿いなど暗い道では熊の出没情報が出ることがあります。夜間は明るい大通りを選び、秋田県のクマ出没情報システム「クマダス」を確認してください。"
+      }
+    ]
+  },
+  "terrain3d": {
+    "terrainSource": "gsi",
+    "pageTitle": "AKITA 3D Terrain Lab｜国土地理院 標高タイル × 航空写真",
+    "kicker": "GSI 3D TERRAIN LAB",
+    "loadingTitle": "秋田3D地形データを生成中",
+    "loadingSub": "男鹿半島・乳頭温泉・田沢湖 標高タイル × 航空写真",
+    "hudTitle": "AKITA 3D",
+    "hudSub": "地理院 標高 × 航空写真",
+    "credit": "標高・航空写真: 国土地理院（地理院タイル DEM5A/DEM10B / seamlessphoto） · MapLibre GL",
+    "accent": "#7ab097",
+    "exaggeration": 1.7,
+    "routeCoords": [
+      [140.12645, 39.716755],
+      [139.753204, 39.865669],
+      [139.766583, 39.929167],
+      [139.875278, 39.933611],
+      [139.849869, 39.882511],
+      [140.780111, 39.805111],
+      [140.650528, 39.751583],
+      [140.12645, 39.716755]
+    ],
+    "scenes": [
+      {
+        "id": "oga-godzilla",
+        "label": "ゴジラ岩・男鹿",
+        "name": "ゴジラ岩・潮瀬崎海岸",
+        "desc": "日本海に突き出す男鹿半島西岸の岩礁地帯を望む視点",
+        "center": [139.7532, 39.8657],
+        "zoom": 14.7,
+        "pitch": 56,
+        "bearing": 132,
+        "orbitDelta": 34,
+        "must": false,
+        "pin": [139.753204, 39.865669]
+      },
+      {
+        "id": "kanpuzan",
+        "label": "寒風山",
+        "name": "寒風山・八郎潟展望",
+        "desc": "男鹿半島の付け根にそびえる独立峰と周囲の平地を立体俯瞰",
+        "center": [139.8753, 39.9336],
+        "zoom": 13.0,
+        "pitch": 64,
+        "bearing": -35,
+        "orbitDelta": 36,
+        "must": false,
+        "pin": [139.875278, 39.933611]
+      },
+      {
+        "id": "tsurunoyu",
+        "label": "鶴の湯温泉",
+        "name": "乳頭温泉郷 鶴の湯温泉",
+        "desc": "秋田駒ヶ岳山麓の深い谷に佇む秘湯エリアを俯瞰",
+        "center": [140.7801, 39.8051],
+        "zoom": 13.8,
+        "pitch": 62,
+        "bearing": 28,
+        "orbitDelta": 34,
+        "must": true,
+        "pin": [140.780111, 39.805111]
+      },
+      {
+        "id": "tazawako",
+        "label": "田沢湖",
+        "name": "田沢湖・御座石神社",
+        "desc": "日本最深のカルデラ湖と周囲の連峰を望む視点",
+        "center": [140.6614, 39.725],
+        "zoom": 12.1,
+        "pitch": 60,
+        "bearing": 18,
+        "orbitDelta": 30,
+        "must": true,
+        "pin": [140.650528, 39.751583]
+      },
+      {
+        "id": "overview",
+        "label": "秋田318km",
+        "name": "フィナーレ：男鹿〜乳頭〜田沢湖 横断ルート",
+        "desc": "秋田市を起点に日本海側と奥羽山脈側を1日で結ぶ 318km のスケール感",
+        "center": [140.26, 39.81],
+        "zoom": 9.1,
+        "pitch": 55,
+        "bearing": 12,
+        "orbitDelta": 16,
+        "must": false,
+        "pin": null
+      }
+    ]
+  },
+  "credits": {
+    "summary": "写真クレジット・出典情報（Wikimedia Commons / 国土地理院）",
+    "photos": [
+      { "label": "鶴の湯温泉", "author": "掬茶", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Tsurunoyu_Onsen_photographed_in_autumn_2022_(6).jpg" },
+      { "label": "なまはげ館", "author": "Kumpei Shiraishi", "license": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Entrance_of_Namahage_Museum,_Oga,_Akita.JPG" },
+      { "label": "寒風山", "author": "らんで", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Kanp%C3%BBzan.jpg" },
+      { "label": "田沢湖", "author": "(Tea-making tea) 掬茶", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Lake_Tazawa_and_Kansa-g%C5%AB_20210213.jpg" },
+      { "label": "御座石神社", "author": "掬茶", "license": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Gozanoishi-jinja_004.jpg" },
+      { "label": "たつこ像", "author": "くろふね", "license": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:%E6%BD%9F%E5%B0%BB%E3%81%9F%E3%81%A4%E3%81%93%E5%83%8F20220702-P1000462.jpg" },
+      { "label": "国際教養大学", "author": "掬茶", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Akita_International_University_20190602.jpg" },
+      { "label": "秋田駅", "author": "掬茶", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Akita_Station_west_exit_20200823c.jpg" },
+      { "label": "千秋公園", "author": "掬茶", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Kogetsu-pond_in_Senshu_Park_20180520.jpg" },
+      { "label": "きりたんぽ", "author": "桜田守宏 at Japanese Wikipedia", "license": "Public domain", "url": "https://commons.wikimedia.org/wiki/File:Kiritanpo.jpg" },
+      { "label": "稲庭うどん", "author": "Cal3135", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:%E7%A8%B2%E5%BA%AD%E3%81%86%E3%81%A9%E3%82%93.jpg" }
+    ],
+    "extra": [
+      "地図・航空写真: 国土地理院（地理院タイル） / Leaflet"
+    ]
+  }
+}

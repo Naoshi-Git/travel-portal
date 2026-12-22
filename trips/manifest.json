@@ -1,0 +1,23 @@
+{
+  "defaultTripId": "yamaguchi-2026",
+  "trips": [
+    {
+      "id": "yamaguchi-2026",
+      "title": "YAMAGUCHI 2026–27",
+      "subtitle": "角島・元乃隅・長門湯本",
+      "dateRange": "2026.12.31 – 2027.01.01",
+      "region": "山口・日本海",
+      "cover": "./trips/yamaguchi-2026/assets/photos/tsunoshima-bridge.jpg",
+      "has3d": true
+    },
+    {
+      "id": "akita-2026",
+      "title": "AKITA 2026",
+      "subtitle": "男鹿半島・乳頭温泉 鶴の湯・田沢湖",
+      "dateRange": "2026.11.25 – 11.30（5泊6日）",
+      "region": "秋田・男鹿・乳頭",
+      "cover": "./trips/akita-2026/assets/photos/tsurunoyu.jpg",
+      "has3d": true
+    }
+  ]
+}
