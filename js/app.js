@@ -495,7 +495,7 @@ function updateHeroSlide(idx) {
 function startHeroAuto() {
   clearInterval(heroAutoTimer);
   heroAutoTimer = setInterval(() => {
-    if (state.tab === 'home') updateHeroSlide(state.heroIndex + 1);
+    if (state.tab === 'home' && document.visibilityState === 'visible') updateHeroSlide(state.heroIndex + 1);
   }, 4600);
 }
 
@@ -515,7 +515,7 @@ function renderHome() {
       if (!s) return '';
       return `
         <article class="mosaic-card ${wide ? 'is-wide' : ''}" data-spot-id="${s.id}" role="button" tabindex="0">
-          <img src="${esc(s.photo)}" alt="${esc(s.name)}" loading="lazy">
+          <img src="${esc(s.photo)}" alt="${esc(s.name)}" loading="lazy" decoding="async">
           <div class="mosaic-overlay">
             <div class="mosaic-top">
               <span class="mosaic-badge ${s.must ? 'is-must' : ''}">${s.must ? 'MUST' : 'DAY ' + s.day}</span>
@@ -701,7 +701,7 @@ function renderPlan() {
           </div>
           <div>
             <div class="tl-card" ${spot ? `data-spot-id="${spot.id}"` : ''}>
-              ${spot ? `<img class="tl-hero-img" src="${esc(spot.photo)}" alt="${esc(spot.shortName)}" loading="lazy">` : ''}
+              ${spot ? `<img class="tl-hero-img" src="${esc(spot.photo)}" alt="${esc(spot.shortName)}" loading="lazy" decoding="async">` : ''}
               <div class="tl-card-body">
                 <div class="tl-badges">
                   <span class="status-badge status-${st.badge.type}">${esc(st.badge.text)}</span>
@@ -1049,7 +1049,7 @@ function renderGuide() {
               (d) => `
                 <button class="disc-card ${state.openDiscoveryId === d.id ? 'is-active' : ''}" data-disc-id="${d.id}" data-row-idx="${rowIdx}">
                   <div class="disc-media">
-                    <img src="${esc(d.photo)}" alt="${esc(d.label)}" loading="lazy">
+                    <img src="${esc(d.photo)}" alt="${esc(d.label)}" loading="lazy" decoding="async">
                     <div class="disc-media-scrim">
                       <div class="disc-stat">${esc(d.stat)}</div>
                       <div class="disc-label">${esc(d.label)}</div>

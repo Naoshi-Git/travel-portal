@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yamaguchi-trip-v4';
+const CACHE_NAME = 'yamaguchi-trip-v5';
 const CORE_ASSETS = [
   './',
   './index.html',

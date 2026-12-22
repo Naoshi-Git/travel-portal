@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+  <title>YAMAGUCHI 3D Terrain Lab｜国土地理院 標高タイル × 航空写真</title>
+  <meta name="theme-color" content="#072840">
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <style>
+    :root {
+      --bg: #071928;
+      --panel: rgba(9, 25, 40, 0.82);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --cobalt: #0b3c5d;
+      --vermilion: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Zen Kaku Gothic New", "Hiragino Sans", sans-serif;
+    }
+    #map3d {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .hud-top {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 12px);
+      left: 12px;
+      right: 12px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .hud-badge {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text);
+      text-decoration: none;
+    }
+    .hud-title {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      line-height: 1.1;
+    }
+    .hud-sub {
+      font-size: 10px;
+      color: var(--accent);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .hud-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.16s ease, transform 0.14s ease;
+    }
+    .hud-btn:active { transform: scale(0.95); }
+    .hud-btn.is-active {
+      background: #0ea5e9;
+      border-color: #38bdf8;
+      color: #04192a;
+    }
+    .hud-bottom {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .spot-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .spot-pills::-webkit-scrollbar { display: none; }
+    .spot-pill {
+      flex-shrink: 0;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .spot-pill.is-active {
+      background: #ffffff;
+      color: #072840;
+      border-color: #ffffff;
+    }
+    .control-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .caption-wrap { min-width: 0; flex: 1; }
+    .caption-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .caption-desc {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .exag-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .exag-wrap input[type="range"] {
+      width: 68px;
+      accent-color: #38bdf8;
+    }
+    .pin-3d {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(7, 25, 40, 0.88);
+      border: 1.5px solid #38bdf8;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+    .pin-3d.is-must { border-color: #ef4444; }
+    .credit-3d {
+      text-align: center;
+      font-size: 10px;
+      color: rgba(226, 232, 240, 0.65);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+    }
+  </style>
+</head>
+<body>
+  <div id="map3d"></div>
+
+  <div class="hud-top">
+    <a class="hud-badge" href="./" title="メインポータルへ戻る">
+      <img src="./assets/icons/favicon.svg" alt="" width="24" height="24" style="border-radius:5px;">
+      <div>
+        <div class="hud-title">YAMAGUCHI 3D</div>
+        <div class="hud-sub">国土地理院 標高タイル × 航空写真</div>
+      </div>
+    </a>
+    <div style="display:flex;gap:6px;">
+      <button class="hud-btn" id="btn-tour">▶ 自動周遊</button>
+      <button class="hud-btn" id="btn-style">航空写真</button>
+    </div>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="spot-pills" id="spot-pills"></div>
+    <div class="control-bar">
+      <div class="caption-wrap">
+        <div class="caption-name" id="cap-name">角島大橋・海士ヶ瀬公園</div>
+        <div class="caption-desc" id="cap-desc">二本指ドラッグで角度・回転を自由に操作できます</div>
+      </div>
+      <label class="exag-wrap" title="標高の立体誇張倍率">
+        <span id="exag-val">1.6x</span>
+        <input type="range" id="exag-range" min="1.0" max="2.8" step="0.2" value="1.6">
+      </label>
+    </div>
+    <div class="credit-3d">標高データ・航空写真: 国土地理院（地理院タイル DEM PNG / seamlessphoto） · MapLibre GL</div>
+  </div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script>
+    // Official GSI 24-bit DEM PNG -> Terrarium RGB real-time decoder protocol
+    maplibregl.addProtocol('gsi-dem', async (params) => {
+      const url = params.url.replace('gsi-dem://', 'https://');
+      try {
+        const res = await fetch(url);
+        if (!res.ok) return { data: null };
+        const blob = await res.blob();
+        const bmp = await createImageBitmap(blob);
+        const w = bmp.width, h = bmp.height;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(bmp, 0, 0);
+        const img = ctx.getImageData(0, 0, w, h);
+        const d = img.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i + 1], b = d[i + 2];
+          let elev = 0;
+          const x = r * 65536 + g * 256 + b;
+          if (x !== 8388608) {
+            elev = (x < 8388608 ? x : x - 16777216) * 0.01;
+          }
+          const val = Math.max(0, elev + 32768);
+          d[i] = Math.floor(val / 256);
+          d[i + 1] = Math.floor(val) % 256;
+          d[i + 2] = Math.floor((val - Math.floor(val)) * 256);
+          d[i + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+        const outBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+        const buf = await outBlob.arrayBuffer();
+        return { data: buf };
+      } catch {
+        return { data: null };
+      }
+    });
+
+    const SCENES = [
+      {
+        id: 'tsunoshima',
+        label: '角島大橋',
+        name: '角島大橋・海士ヶ瀬公園',
+        desc: '全長1,780mの橋と角島の起伏を海士ヶ瀬の高台視点から俯瞰',
+        center: [130.883, 34.349],
+        zoom: 13.7,
+        pitch: 68,
+        bearing: -62,
+        must: true,
+        pin: [130.895461, 34.347773]
+      },
+      {
+        id: 'motonosumi',
+        label: '元乃隅神社',
+        name: '元乃隅神社・龍宮の潮吹',
+        desc: '日本海に切り立つ断崖地形と123基の鳥居のロケーション',
+        center: [131.063, 34.419],
+        zoom: 14.3,
+        pitch: 70,
+        bearing: 28,
+        must: true,
+        pin: [131.062739, 34.419752]
+      },
+      {
+        id: 'nagato',
+        label: '長門湯本温泉',
+        name: '山村別館・長門湯本温泉',
+        desc: '緑の山々に抱かれた音信川沿いの温泉渓谷を立体表示',
+        center: [131.172, 34.329],
+        zoom: 13.8,
+        pitch: 65,
+        bearing: -25,
+        must: true,
+        pin: [131.17349, 34.330829]
+      },
+      {
+        id: 'akiyoshidai',
+        label: '秋吉台カルスト',
+        name: '秋吉台・秋芳洞エリア',
+        desc: '日本最大級のカルスト台地のダイナミックな凹凸を3Dで体感',
+        center: [131.307, 34.236],
+        zoom: 13.2,
+        pitch: 66,
+        bearing: 18,
+        must: false,
+        pin: [131.304532, 34.227]
+      },
+      {
+        id: 'overview',
+        label: '山口広域',
+        name: '角島 → 元乃隅 → 長門湯本 → 秋吉台',
+        desc: '1泊2日のドライブコース全体を日本海側から3D鳥瞰',
+        center: [131.09, 34.32],
+        zoom: 10.2,
+        pitch: 56,
+        bearing: 14,
+        must: false,
+        pin: null
+      }
+    ];
+
+    let isAerial = true;
+    let activeId = 'tsunoshima';
+    let tourTimer = null;
+    let orbitFrame = null;
+
+    const map = new maplibregl.Map({
+      container: 'map3d',
+      center: SCENES[0].center,
+      zoom: SCENES[0].zoom,
+      pitch: SCENES[0].pitch,
+      bearing: SCENES[0].bearing,
+      maxPitch: 80,
+      antialias: true,
+      style: {
+        version: 8,
+        sources: {
+          'gsi-photo': {
+            type: 'raster',
+            tiles: ['https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg'],
+            tileSize: 256,
+            maxzoom: 18
+          },
+          'gsi-pale': {
+            type: 'raster',
+            tiles: ['https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png'],
+            tileSize: 256,
+            maxzoom: 18
+          },
+          'gsi-dem': {
+            type: 'raster-dem',
+            tiles: ['gsi-dem://cyberjapandata.gsi.go.jp/xyz/dem_png/{z}/{x}/{y}.png'],
+            tileSize: 256,
+            maxzoom: 14,
+            encoding: 'terrarium'
+          }
+        },
+        layers: [
+          { id: 'layer-pale', type: 'raster', source: 'gsi-pale', layout: { visibility: 'none' } },
+          { id: 'layer-photo', type: 'raster', source: 'gsi-photo', layout: { visibility: 'visible' } }
+        ],
+        terrain: { source: 'gsi-dem', exaggeration: 1.6 },
+        sky: {
+          'sky-color': '#1e4e79',
+          'horizon-color': '#7dd3fc',
+          'fog-color': '#cbd5e1',
+          'sky-horizon-blend': 0.5
+        }
+      }
+    });
+
+    map.on('load', () => {
+      // Add 3D drive route line draped onto terrain
+      map.addSource('trip-route', {
+        type: 'geojson',
+        data: {
+          type: 'Feature',
+          geometry: {
+            type: 'LineString',
+            coordinates: [
+              [130.922306, 34.1465],
+              [130.895461, 34.347773],
+              [130.841049, 34.352493],
+              [131.062739, 34.419752],
+              [131.17349, 34.330829],
+              [131.304532, 34.227]
+            ]
+          }
+        }
+      });
+      map.addLayer({
+        id: 'trip-route-line',
+        type: 'line',
+        source: 'trip-route',
+        paint: {
+          'line-color': '#38bdf8',
+          'line-width': 4,
+          'line-opacity': 0.9,
+          'line-dasharray': [2, 1.5]
+        }
+      });
+
+      // Add floating labels
+      SCENES.filter((s) => s.pin).forEach((s) => {
+        const el = document.createElement('div');
+        el.className = `pin-3d ${s.must ? 'is-must' : ''}`;
+        el.textContent = s.label;
+        el.addEventListener('click', () => goScene(s.id));
+        new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(s.pin).addTo(map);
+      });
+
+      // Gentle initial orbit around Tsunoshima Bridge
+      startGentleOrbit();
+    });
+
+    function startGentleOrbit() {
+      stopOrbit();
+      const startBearing = map.getBearing();
+      const t0 = performance.now();
+      const step = (now) => {
+        const elapsed = now - t0;
+        if (elapsed > 6500) return;
+        map.setBearing(startBearing + (elapsed / 6500) * 26);
+        orbitFrame = requestAnimationFrame(step);
+      };
+      orbitFrame = requestAnimationFrame(step);
+    }
+
+    function stopOrbit() {
+      if (orbitFrame) cancelAnimationFrame(orbitFrame);
+      orbitFrame = null;
+    }
+
+    ['mousedown', 'touchstart', 'wheel'].forEach((ev) => {
+      map.getCanvas().addEventListener(ev, () => {
+        stopOrbit();
+        stopTour();
+      }, { passive: true });
+    });
+
+    function goScene(id) {
+      stopOrbit();
+      activeId = id;
+      const sc = SCENES.find((s) => s.id === id) || SCENES[0];
+      document.querySelectorAll('.spot-pill').forEach((p) => {
+        p.classList.toggle('is-active', p.dataset.scene === id);
+      });
+      document.getElementById('cap-name').textContent = sc.name;
+      document.getElementById('cap-desc').textContent = sc.desc;
+      map.flyTo({
+        center: sc.center,
+        zoom: sc.zoom,
+        pitch: sc.pitch,
+        bearing: sc.bearing,
+        duration: 2100,
+        essential: true
+      });
+    }
+
+    function stopTour() {
+      if (tourTimer) clearInterval(tourTimer);
+      tourTimer = null;
+      const btn = document.getElementById('btn-tour');
+      if (btn) {
+        btn.classList.remove('is-active');
+        btn.textContent = '▶ 自動周遊';
+      }
+    }
+
+    // Render scene selector pills
+    const pillsRoot = document.getElementById('spot-pills');
+    pillsRoot.innerHTML = SCENES.map(
+      (s) => `<button class="spot-pill ${s.id === activeId ? 'is-active' : ''}" data-scene="${s.id}">${s.label}</button>`
+    ).join('');
+    pillsRoot.querySelectorAll('.spot-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        stopTour();
+        goScene(btn.dataset.scene);
+      });
+    });
+
+    // Tour button
+    document.getElementById('btn-tour').addEventListener('click', () => {
+      if (tourTimer) {
+        stopTour();
+        return;
+      }
+      const btn = document.getElementById('btn-tour');
+      btn.classList.add('is-active');
+      btn.textContent = '■ 停止';
+      let idx = SCENES.findIndex((s) => s.id === activeId);
+      const next = () => {
+        idx = (idx + 1) % SCENES.length;
+        goScene(SCENES[idx].id);
+      };
+      next();
+      tourTimer = setInterval(next, 4200);
+    });
+
+    // Aerial / Pale map toggle
+    document.getElementById('btn-style').addEventListener('click', (e) => {
+      isAerial = !isAerial;
+      map.setLayoutProperty('layer-photo', 'visibility', isAerial ? 'visible' : 'none');
+      map.setLayoutProperty('layer-pale', 'visibility', isAerial ? 'none' : 'visible');
+      e.currentTarget.textContent = isAerial ? '航空写真' : '標準地図';
+    });
+
+    // Elevation exaggeration slider
+    document.getElementById('exag-range').addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      document.getElementById('exag-val').textContent = `${v.toFixed(1)}x`;
+      map.setTerrain({ source: 'gsi-dem', exaggeration: v });
+    });
+  </script>
+</body>
+</html>

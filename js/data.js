@@ -3,18 +3,17 @@
    ========================================================================== */
 
 const driveView = (id) => `https://drive.google.com/file/d/${id}/view`;
-const drivePreview = (id) => `https://drive.google.com/file/d/${id}/preview`;
 const driveThumb = (id) => `https://drive.google.com/thumbnail?id=${id}&sz=w1200`;
 
 export const RURUBU_CHAPTERS = [
-  { id: 'all', label: '全ページPDF', page: '全136P', fileId: '1XL-vuw-MvsKT03ewvhs73ZOIleOekW_q', previewUrl: drivePreview('1XL-vuw-MvsKT03ewvhs73ZOIleOekW_q'), thumbUrl: driveThumb('1XL-vuw-MvsKT03ewvhs73ZOIleOekW_q'), viewUrl: driveView('1XL-vuw-MvsKT03ewvhs73ZOIleOekW_q') },
-  { id: 'p50', label: '角島大橋', page: 'P.50', fileId: '1K9kWWsqBczG4xHHif9DY4sUcP7hQgVGV', previewUrl: drivePreview('1K9kWWsqBczG4xHHif9DY4sUcP7hQgVGV'), thumbUrl: driveThumb('1K9kWWsqBczG4xHHif9DY4sUcP7hQgVGV'), viewUrl: driveView('1K9kWWsqBczG4xHHif9DY4sUcP7hQgVGV') },
-  { id: 'p38', label: '瓦そば', page: 'P.38', fileId: '1nfWNJaB1wiCA87YbE3umSPfpx9AoEm6P', previewUrl: drivePreview('1nfWNJaB1wiCA87YbE3umSPfpx9AoEm6P'), thumbUrl: driveThumb('1nfWNJaB1wiCA87YbE3umSPfpx9AoEm6P'), viewUrl: driveView('1nfWNJaB1wiCA87YbE3umSPfpx9AoEm6P') },
-  { id: 'p101', label: '元乃隅神社', page: 'P.101', fileId: '1CqLJld7Yh4zB7a54qkBkuMegLHTV34rK', previewUrl: drivePreview('1CqLJld7Yh4zB7a54qkBkuMegLHTV34rK'), thumbUrl: driveThumb('1CqLJld7Yh4zB7a54qkBkuMegLHTV34rK'), viewUrl: driveView('1CqLJld7Yh4zB7a54qkBkuMegLHTV34rK') },
-  { id: 'p105', label: '長門湯本街', page: 'P.105', fileId: '1rxxznIiiFlNfAJWUbnFCXlp069ijpQkj', previewUrl: drivePreview('1rxxznIiiFlNfAJWUbnFCXlp069ijpQkj'), thumbUrl: driveThumb('1rxxznIiiFlNfAJWUbnFCXlp069ijpQkj'), viewUrl: driveView('1rxxznIiiFlNfAJWUbnFCXlp069ijpQkj') },
-  { id: 'p106', label: '山村別館', page: 'P.106', fileId: '1GAw0kJejmWFwoc7tjDubjV3CpLMjS20n', previewUrl: drivePreview('1GAw0kJejmWFwoc7tjDubjV3CpLMjS20n'), thumbUrl: driveThumb('1GAw0kJejmWFwoc7tjDubjV3CpLMjS20n'), viewUrl: driveView('1GAw0kJejmWFwoc7tjDubjV3CpLMjS20n') },
-  { id: 'p56', label: '秋芳洞', page: 'P.56', fileId: '1qpGj1c_EhdkqpqYlNkI_RwPwmM7ASK1G', previewUrl: drivePreview('1qpGj1c_EhdkqpqYlNkI_RwPwmM7ASK1G'), thumbUrl: driveThumb('1qpGj1c_EhdkqpqYlNkI_RwPwmM7ASK1G'), viewUrl: driveView('1qpGj1c_EhdkqpqYlNkI_RwPwmM7ASK1G') },
-  { id: 'p72', label: '錦帯橋', page: 'P.72', fileId: '1Kjr0g55JRyTiaeGy_Au_yaKWXONw0zAY', previewUrl: drivePreview('1Kjr0g55JRyTiaeGy_Au_yaKWXONw0zAY'), thumbUrl: driveThumb('1Kjr0g55JRyTiaeGy_Au_yaKWXONw0zAY'), viewUrl: driveView('1Kjr0g55JRyTiaeGy_Au_yaKWXONw0zAY') }
+  { id: 'all', label: '全ページPDF', page: '全136P', fileId: '1XL-vuw-MvsKT03ewvhs73ZOIleOekW_q', thumbUrl: driveThumb('1XL-vuw-MvsKT03ewvhs73ZOIleOekW_q'), viewUrl: driveView('1XL-vuw-MvsKT03ewvhs73ZOIleOekW_q') },
+  { id: 'p50', label: '角島大橋', page: 'P.50', fileId: '1K9kWWsqBczG4xHHif9DY4sUcP7hQgVGV', thumbUrl: driveThumb('1K9kWWsqBczG4xHHif9DY4sUcP7hQgVGV'), viewUrl: driveView('1K9kWWsqBczG4xHHif9DY4sUcP7hQgVGV') },
+  { id: 'p38', label: '瓦そば', page: 'P.38', fileId: '1nfWNJaB1wiCA87YbE3umSPfpx9AoEm6P', thumbUrl: driveThumb('1nfWNJaB1wiCA87YbE3umSPfpx9AoEm6P'), viewUrl: driveView('1nfWNJaB1wiCA87YbE3umSPfpx9AoEm6P') },
+  { id: 'p101', label: '元乃隅神社', page: 'P.101', fileId: '1CqLJld7Yh4zB7a54qkBkuMegLHTV34rK', thumbUrl: driveThumb('1CqLJld7Yh4zB7a54qkBkuMegLHTV34rK'), viewUrl: driveView('1CqLJld7Yh4zB7a54qkBkuMegLHTV34rK') },
+  { id: 'p105', label: '長門湯本街', page: 'P.105', fileId: '1rxxznIiiFlNfAJWUbnFCXlp069ijpQkj', thumbUrl: driveThumb('1rxxznIiiFlNfAJWUbnFCXlp069ijpQkj'), viewUrl: driveView('1rxxznIiiFlNfAJWUbnFCXlp069ijpQkj') },
+  { id: 'p106', label: '山村別館', page: 'P.106', fileId: '1GAw0kJejmWFwoc7tjDubjV3CpLMjS20n', thumbUrl: driveThumb('1GAw0kJejmWFwoc7tjDubjV3CpLMjS20n'), viewUrl: driveView('1GAw0kJejmWFwoc7tjDubjV3CpLMjS20n') },
+  { id: 'p56', label: '秋芳洞', page: 'P.56', fileId: '1qpGj1c_EhdkqpqYlNkI_RwPwmM7ASK1G', thumbUrl: driveThumb('1qpGj1c_EhdkqpqYlNkI_RwPwmM7ASK1G'), viewUrl: driveView('1qpGj1c_EhdkqpqYlNkI_RwPwmM7ASK1G') },
+  { id: 'p72', label: '錦帯橋', page: 'P.72', fileId: '1Kjr0g55JRyTiaeGy_Au_yaKWXONw0zAY', thumbUrl: driveThumb('1Kjr0g55JRyTiaeGy_Au_yaKWXONw0zAY'), viewUrl: driveView('1Kjr0g55JRyTiaeGy_Au_yaKWXONw0zAY') }
 ];
 
 export const TRIP_META = {
