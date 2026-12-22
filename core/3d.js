@@ -120,6 +120,12 @@ function showFallback(tripId, message) {
   document.body.appendChild(el);
 }
 
+function getHudSubText(cfg, isAerial) {
+  const isAws = cfg.terrainSource === 'aws-terrarium';
+  if (isAerial) return cfg.hudSub || (isAws ? 'Terrarium × 衛星画像' : '標高 × 航空写真');
+  return isAws ? 'Terrarium × 標準地図' : '地理院 標高 × 標準地図';
+}
+
 function getCreditText(cfg, isAerial) {
   const isAws = cfg.terrainSource === 'aws-terrarium';
   if (isAws) {
@@ -246,7 +252,8 @@ async function boot3d() {
   document.getElementById('preload-title').textContent = cfg.loadingTitle || `${trip.meta?.brand || ''} 3D地形データを生成中`;
   document.getElementById('preload-sub').textContent = cfg.loadingSub || '標高タイル × 航空写真';
   document.getElementById('hud-title').textContent = cfg.hudTitle || `${trip.meta?.brand || tripId} 3D`;
-  document.getElementById('hud-sub').textContent = cfg.hudSub || '標高 × 航空写真';
+  const hudSubEl = document.getElementById('hud-sub');
+  if (hudSubEl) hudSubEl.textContent = getHudSubText(cfg, true);
   const creditEl = document.getElementById('credit-3d');
   if (creditEl) creditEl.textContent = getCreditText(cfg, true);
 
@@ -279,7 +286,11 @@ async function boot3d() {
     pillsRoot.appendChild(btn);
   });
 
-  if (!window.maplibregl || !hasWebGL()) {
+  if (!window.maplibregl) {
+    showFallback(tripId, 'オフラインまたは外部地図ライブラリの読み込みに失敗したため、3D地形を表示できません。通信環境を確認するか通常の2Dマップをご利用ください。');
+    return;
+  }
+  if (!hasWebGL()) {
     showFallback(tripId, 'この環境では WebGL が利用できないため、3D地形レンダリングを停止しました。通常の2Dマップをご利用ください。');
     return;
   }
@@ -527,6 +538,7 @@ async function boot3d() {
     map.setLayoutProperty('layer-photo', 'visibility', isAerial ? 'visible' : 'none');
     map.setLayoutProperty('layer-pale', 'visibility', isAerial ? 'none' : 'visible');
     e.currentTarget.textContent = isAerial ? '航空写真' : '標準地図';
+    if (hudSubEl) hudSubEl.textContent = getHudSubText(cfg, isAerial);
     if (creditEl) creditEl.textContent = getCreditText(cfg, isAerial);
   });
   exagRange?.addEventListener('input', (e) => {

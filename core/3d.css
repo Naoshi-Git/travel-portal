@@ -139,7 +139,7 @@ html, body {
   white-space: nowrap;
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
-.spot-pill.is-active { background: #ffffff; color: #061523; border-color: #ffffff; }
+.spot-pill.is-active { background: #ffffff; color: #061523; border-color: rgba(6, 21, 35, 0.24); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28); }
 
 .control-bar {
   display: flex;

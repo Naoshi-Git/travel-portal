@@ -1,5 +1,5 @@
-const CORE_CACHE = 'travel-portal-core-v3';
-const MEDIA_CACHE = 'travel-portal-media-v3';
+const CORE_CACHE = 'travel-portal-core-v4';
+const MEDIA_CACHE = 'travel-portal-media-v4';
 const VALID_CACHES = new Set([CORE_CACHE, MEDIA_CACHE]);
 const IMAGE_EXT_RE = /\.(?:png|jpe?g|webp|svg|ico)$/i;
 const NETWORK_TIMEOUT_MS = 3000;
@@ -19,6 +19,12 @@ const CORE_ASSETS = [
   './core/pwa.js',
   './core/3d.js',
   './trips/manifest.json',
+  './trips/yamaguchi-2026/data.json',
+  './trips/yamaguchi-2026/theme.css',
+  './trips/akita-2026/data.json',
+  './trips/akita-2026/theme.css',
+  './trips/europe-2026/data.json',
+  './trips/europe-2026/theme.css',
   './assets/vendor/leaflet/leaflet.min.css',
   './assets/vendor/leaflet/leaflet.min.js',
   './assets/icons/favicon.svg',
