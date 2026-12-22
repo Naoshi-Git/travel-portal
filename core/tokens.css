@@ -1,5 +1,6 @@
 /* ==========================================================================
-   YAMAGUCHI 2026–27 — T3 Design System Tokens (Yamaguchi Coastal Palette)
+   Travel Portal Core — Design System Tokens
+   Per-trip palettes override --tp-* variables inside trips/<id>/theme.css
    Architecture: @layer tokens, base, layout, components, app;
    ========================================================================== */
 
@@ -8,7 +9,7 @@
 @layer tokens {
   :root,
   [data-theme="light"] {
-    /* T3 Neutral Foundations + Warm Onsen Sand */
+    /* Neutral Foundations */
     --t3-bg: #ffffff;
     --t3-bg-subtle: #f8f7f4;
     --t3-sidebar-bg: #f3f2ef;
@@ -23,27 +24,35 @@
     --t3-text-secondary: #4b5563;
     --t3-text-muted: #6b7280;
 
-    /* Yamaguchi Semantic Palette */
-    --ymg-cobalt: #0b3c5d;
-    --ymg-cobalt-deep: #07263d;
-    --ymg-sea: #0e86a8;
-    --ymg-sea-soft: rgba(14, 134, 168, 0.11);
-    --ymg-vermilion: #d64531;
-    --ymg-vermilion-soft: rgba(214, 69, 49, 0.11);
-    --ymg-gold: #b45309;
+    /* Themeable Trip Palette Defaults */
+    --tp-primary: #0b3c5d;
+    --tp-primary-hover: #0e4e78;
+    --tp-primary-deep: #07263d;
+    --tp-secondary: #0b6f8c;
+    --tp-secondary-soft: rgba(11, 111, 140, 0.11);
+    --tp-highlight: #d64531;
+    --tp-on-primary: #ffffff;
+    --tp-on-primary-accent: #93e2f5;
+    --tp-splash-bg: radial-gradient(circle at 50% 42%, #0e4368 0%, #072840 58%, #04192a 100%);
+    --tp-splash-glow: #bae6fd;
+    --tp-splash-kicker: #93e2f5;
+    --tp-hero-date: #93e2f5;
+    --tp-pin-default: #0b3c5d;
+    --tp-pin-must: #d64531;
+    --tp-pin-stay: #b45309;
+    --tp-pin-food: #15803d;
+    --tp-pin-work: #6d28d9;
+    --tp-meter-grad: linear-gradient(90deg, #d7e1ec 0%, #8fd3e8 42%, #1a88b5 76%, #0b3c5d 100%);
 
-    --t3-accent: #0b3c5d;
-    --t3-accent-hover: #0e4e78;
-    --t3-accent-text: #0b3c5d;
-    --t3-accent-solid: #0b3c5d;
-    --t3-accent-solid-hover: #0e4e78;
-    --t3-accent-soft: rgba(11, 60, 93, 0.08);
-    --t3-accent-ring: rgba(14, 134, 168, 0.28);
+    /* Derived Accent Tokens */
+    --t3-accent: var(--tp-primary);
+    --t3-accent-solid: var(--tp-primary);
+    --t3-accent-solid-hover: var(--tp-primary-hover);
+    --t3-accent-soft: rgba(11, 60, 93, 0.09);
+    --t3-accent-soft: color-mix(in srgb, var(--tp-primary) 9%, transparent);
 
-    --t3-success: #15803d;
     --t3-success-text: #166534;
     --t3-success-soft: rgba(21, 128, 61, 0.1);
-    --t3-warn: #b45309;
     --t3-warn-text: #92400e;
     --t3-warn-soft: rgba(180, 83, 9, 0.11);
     --t3-danger: #c83324;
@@ -52,15 +61,12 @@
     --t3-shadow-xs: 0 1px 2px rgba(11, 24, 42, 0.05);
     --t3-shadow-sm: 0 2px 6px rgba(11, 24, 42, 0.07);
     --t3-shadow-md: 0 6px 18px rgba(11, 24, 42, 0.11);
-    --t3-shadow-lg: 0 14px 36px rgba(11, 24, 42, 0.16);
 
     --t3-backdrop: rgba(255, 255, 255, 0.9);
-    --t3-overlay-bg: rgba(7, 22, 38, 0.56);
 
     --t3-radius-xs: 4px;
     --t3-radius-sm: 6px;
     --t3-radius-md: 10px;
-    --t3-radius-lg: 14px;
 
     --t3-font-display: "Plus Jakarta Sans", "Zen Kaku Gothic New", -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
     --t3-font-sans: "Zen Kaku Gothic New", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
@@ -72,7 +78,7 @@
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
 
-    /* Unified Motion System Tokens */
+    /* Unified Motion Tokens */
     --t3-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     --t3-ease-std: cubic-bezier(0.25, 0.1, 0.25, 1);
     --t3-dur-fast: 160ms;
@@ -96,26 +102,22 @@
     --t3-text-secondary: #b4becb;
     --t3-text-muted: #8a96a8;
 
-    --ymg-cobalt: #38bdf8;
-    --ymg-cobalt-deep: #07263d;
-    --ymg-sea: #22b8cf;
-    --ymg-sea-soft: rgba(34, 184, 207, 0.16);
-    --ymg-vermilion: #f26c57;
-    --ymg-vermilion-soft: rgba(242, 108, 87, 0.16);
-    --ymg-gold: #fbbf24;
+    --tp-primary: #38bdf8;
+    --tp-primary-hover: #7dd3fc;
+    --tp-primary-deep: #07263d;
+    --tp-secondary: #22b8cf;
+    --tp-secondary-soft: rgba(34, 184, 207, 0.16);
+    --tp-highlight: #f26c57;
+    --tp-meter-grad: linear-gradient(90deg, #334155 0%, #38bdf8 48%, #0ea5e9 78%, #0284c7 100%);
 
-    --t3-accent: #22b8cf;
-    --t3-accent-hover: #38bdf8;
-    --t3-accent-text: #38bdf8;
-    --t3-accent-solid: #0e86a8;
-    --t3-accent-solid-hover: #0b6f8c;
+    --t3-accent: var(--tp-secondary);
+    --t3-accent-solid: #0b6f8c;
+    --t3-accent-solid-hover: #095970;
     --t3-accent-soft: rgba(34, 184, 207, 0.15);
-    --t3-accent-ring: rgba(34, 184, 207, 0.35);
+    --t3-accent-soft: color-mix(in srgb, var(--tp-secondary) 15%, transparent);
 
-    --t3-success: #22c55e;
     --t3-success-text: #4ade80;
     --t3-success-soft: rgba(34, 197, 94, 0.16);
-    --t3-warn: #f59e0b;
     --t3-warn-text: #fbbf24;
     --t3-warn-soft: rgba(245, 158, 11, 0.16);
     --t3-danger: #f87171;
@@ -124,10 +126,8 @@
     --t3-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
     --t3-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.45);
     --t3-shadow-md: 0 8px 20px rgba(0, 0, 0, 0.55);
-    --t3-shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.65);
 
     --t3-backdrop: rgba(12, 15, 20, 0.9);
-    --t3-overlay-bg: rgba(0, 0, 0, 0.72);
     color-scheme: dark;
   }
 }
@@ -177,7 +177,7 @@
   }
 
   button:focus-visible, a:focus-visible {
-    outline: 2px solid var(--ymg-sea);
+    outline: 2px solid var(--tp-secondary);
     outline-offset: 2px;
   }
 

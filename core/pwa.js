@@ -1,6 +1,5 @@
 /* ==========================================================================
-   Yamaguchi Trip 2026–27 — iOS & Cross-Browser PWA Install Onboarding
-   Modeled on handai-shuttle & madani-reconnect browser detection & SVG guides
+   Travel Portal Core — PWA Install Guide & Service Worker Helpers
    ========================================================================== */
 
 export function isStandalone() {
@@ -18,9 +17,7 @@ export function detectInstallEnv() {
   const ua = String(navigator.userAgent || '');
   const isIos = /iP(?:hone|ad|od)/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (isIos) {
-    if (/(GSA\/|Instagram|FBAN|FBAV|\bLine\/|Twitter|MicroMessenger)/i.test(ua)) {
-      return 'ios-inapp';
-    }
+    if (/(GSA\/|Instagram|FBAN|FBAV|\bLine\/|Twitter|MicroMessenger)/i.test(ua)) return 'ios-inapp';
     if (/CriOS/i.test(ua)) return 'ios-chrome';
     if (!/Safari/i.test(ua)) return 'ios-inapp';
     return 'ios-safari';
@@ -57,7 +54,15 @@ const SVG_INAPP_OPEN = `
   <polygon points="295,23 288,26 285,33 292,30" fill="var(--t3-accent)"/>
 </svg>`;
 
-export function buildPwaGuideHtml(env = detectInstallEnv()) {
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+export function buildPwaGuideHtml(env = detectInstallEnv(), { appTitle = 'Travel Portal', offlineHint = '電波が弱い移動先でもアプリのように素早く開けます。' } = {}) {
   if (env === 'ios-inapp') {
     return `
       <p style="font-size:13px;color:var(--t3-text-secondary);margin:0 0 12px;">
@@ -83,7 +88,7 @@ export function buildPwaGuideHtml(env = detectInstallEnv()) {
   if (env === 'ios-chrome') {
     return `
       <p style="font-size:13px;color:var(--t3-text-secondary);margin:0 0 12px;">
-        iPhoneのChromeからホーム画面に追加すると、電波が弱い角島・元乃隅エリアでもアプリのように素早く開けます。
+        iPhoneのChromeからホーム画面に追加すると、${esc(offlineHint)}
       </p>
       <div class="pwa-step">
         <div class="pwa-step-num">1</div>
@@ -105,7 +110,7 @@ export function buildPwaGuideHtml(env = detectInstallEnv()) {
   if (env === 'android') {
     return `
       <p style="font-size:13px;color:var(--t3-text-secondary);margin:0 0 12px;">
-        AndroidのChromeから「アプリをインストール」すると、ホーム画面にアイコンが追加されます。
+        AndroidのChromeから「アプリをインストール」すると、ホーム画面に ${esc(appTitle)} のアイコンが追加されます。
       </p>
       <div class="pwa-step">
         <div class="pwa-step-num">1</div>
@@ -118,10 +123,9 @@ export function buildPwaGuideHtml(env = detectInstallEnv()) {
     `;
   }
 
-  // Default: ios-safari & desktop preview
   return `
     <p style="font-size:13px;color:var(--t3-text-secondary);margin:0 0 12px;">
-      ホーム画面に追加しておくと、角島や元乃隅の海岸沿いでも全画面の旅アプリとしてサクッと開けます。
+      ホーム画面に追加しておくと、${esc(offlineHint)}
     </p>
     <div class="pwa-step">
       <div class="pwa-step-num">1</div>
@@ -140,8 +144,8 @@ export function buildPwaGuideHtml(env = detectInstallEnv()) {
     <div class="pwa-step">
       <div class="pwa-step-num">3</div>
       <div style="flex:1;">
-        <div style="font-size:13px;font-weight:700;">右上の「追加」をタップして完了！</div>
-        <div style="font-size:11.5px;color:var(--t3-text-muted);margin-top:2px;">山口シルエットのアプリアイコンがホーム画面に並びます。</div>
+        <div style="font-size:13px;font-weight:700;">右上の「追加」をタップして完了</div>
+        <div style="font-size:11.5px;color:var(--t3-text-muted);margin-top:2px;">アプリアイコンがホーム画面に並びます。</div>
       </div>
     </div>
   `;

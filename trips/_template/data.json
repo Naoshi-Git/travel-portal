@@ -1,0 +1,293 @@
+{
+  "id": "europe-template",
+  "meta": {
+    "brand": "EUROPE",
+    "shortLabel": "欧州",
+    "pageTitle": "EUROPE 2026｜周遊旅行テンプレート",
+    "pwaTitle": "Europe Trip",
+    "description": "欧州複数都市・鉄道移動・ストライキ監視に対応した Travel Portal テンプレート",
+    "dateRange": "2026.09.01 – 09.14（テンプレート）",
+    "departureIso": null,
+    "heroBadge": "TEMPLATE",
+    "themeColor": "#2C3E50",
+    "guideTabLabel": "ガイド",
+    "offlineHint": "移動中のオフライン環境でも旅程や都市別メモをすぐ確認できます。"
+  },
+  "splash": {
+    "kicker": "EUROPE TEMPLATE",
+    "title": "欧州周遊",
+    "datePill": "MULTI-CITY · RAIL & FLIGHT",
+    "ariaLabel": "欧州テンプレートを開始"
+  },
+  "categoryLabels": {
+    "scenic": "見どころ",
+    "stay": "宿泊拠点",
+    "food": "グルメ",
+    "transit": "駅・空港・乗継"
+  },
+  "home": {
+    "heroTitle": "パリ・ローマ・バルセロナ（雛形）",
+    "heroMeta": "多都市・鉄道移動対応",
+    "heroSlides": [
+      {
+        "spotId": "paris-center",
+        "photo": "./assets/icons/icon-512.png",
+        "tag": "Paris（差し替え）"
+      }
+    ],
+    "quickActions": [
+      { "label": "予定表", "icon": "plan", "type": "tab", "target": "plan" },
+      { "label": "マップ", "icon": "map", "type": "tab", "target": "map" },
+      { "label": "ガイド", "icon": "guide", "type": "tab", "target": "guide" },
+      { "label": "3D地形", "icon": "3d", "type": "3d", "target": "3d" }
+    ],
+    "callout": {
+      "tag": "TEMPLATE",
+      "segments": [
+        { "text": "これは新規旅行用の雛形です。" },
+        { "text": "trips/europe-2026/", "bold": true },
+        { "text": " のようにコピーして写真・座標・交通障害ウォッチを差し替えて使います。" }
+      ]
+    },
+    "mosaicTitle": "都市ハイライト（差し替え）",
+    "mosaic": [
+      { "spotId": "paris-center", "wide": true },
+      { "spotId": "rome-center", "wide": false },
+      { "spotId": "barcelona-center", "wide": false }
+    ],
+    "stay": {
+      "sectionTitle": "宿泊拠点サンプル",
+      "spotId": "paris-center",
+      "photo": "./assets/icons/icon-512.png",
+      "badge": "駅徒歩圏ベース",
+      "name": "ホテル名（現地公式サイトリンクのみ記載）",
+      "features": "チェックイン時刻・荷物預かり可否・最寄りメトロ路線を記載（予約確認コードは書かない）",
+      "checkin": "15:00",
+      "checkout": "11:00",
+      "highlights": ["荷物預かり", "駅近", "朝食オプション"],
+      "url": "https://example.com/",
+      "ctaLabel": "公式サイト ↗"
+    }
+  },
+  "spots": [
+    {
+      "id": "paris-center",
+      "name": "パリ中心部（サンプル）",
+      "shortName": "パリ",
+      "area": "France",
+      "category": "scenic",
+      "must": true,
+      "day": 1,
+      "lat": 48.8566,
+      "lng": 2.3522,
+      "photo": "./assets/icons/icon-512.png",
+      "tagline": "セーヌ川沿い・美術館エリア",
+      "desc": "公開リポジトリのため、予約確認コード・チケットQR URL・個人情報・同行者名は記載しません。",
+      "schedule": [
+        { "label": "目安", "text": "Day 1–3", "status": "open" }
+      ],
+      "officialUrl": "https://parisjetaime.com/eng/"
+    },
+    {
+      "id": "rome-center",
+      "name": "ローマ中心部（サンプル）",
+      "shortName": "ローマ",
+      "area": "Italy",
+      "category": "scenic",
+      "must": true,
+      "day": 2,
+      "lat": 41.9028,
+      "lng": 12.4964,
+      "photo": "./assets/icons/icon-512.png",
+      "tagline": "テルミニ駅・歴史地区",
+      "desc": "鉄道移動時は事前打刻・乗車ホーム直前確認などの注意点を記載します。",
+      "schedule": [
+        { "label": "目安", "text": "Day 4–6", "status": "open" }
+      ],
+      "officialUrl": "https://www.turismoroma.it/en"
+    },
+    {
+      "id": "barcelona-center",
+      "name": "バルセロナ中心部（サンプル）",
+      "shortName": "バルセロナ",
+      "area": "Spain",
+      "category": "scenic",
+      "must": true,
+      "day": 3,
+      "lat": 41.3874,
+      "lng": 2.1686,
+      "photo": "./assets/icons/icon-512.png",
+      "tagline": "建築巡り・カタルーニャ広場周辺",
+      "desc": "時間指定チケットの枠は予約確認コードを含めず、開場条件や移動余裕のみ記載します。",
+      "schedule": [
+        { "label": "目安", "text": "Day 7–9", "status": "open" }
+      ],
+      "officialUrl": "https://www.barcelonaturisme.com/"
+    }
+  ],
+  "plan": {
+    "checklistTitle": "渡航前チェックリスト（雛形）",
+    "checklist": [
+      { "id": "e1", "text": "パスポート残存有効期間・海外旅行保険の確認" },
+      { "id": "e2", "text": "eSIM / ローミングとオフライン地図のダウンロード" },
+      { "id": "e3", "text": "タッチ決済対応カード複数枚・少額ユーロ現金" }
+    ],
+    "days": [
+      {
+        "id": "day1",
+        "label": "Day 1 パリ",
+        "routeLabel": "パリ到着・街歩き",
+        "metrics": "メトロ中心",
+        "stops": [
+          {
+            "time": "午後",
+            "spotId": "paris-center",
+            "title": "パリ中心部 散策",
+            "desc": "到着日は予約必須の施設を詰め込まず、時差調整を優先。",
+            "badge": { "text": "確定/予定", "type": "open" },
+            "transitMode": "train",
+            "nextTransit": "RER B / 空港バスで市内へ"
+          }
+        ]
+      },
+      {
+        "id": "day2",
+        "label": "Day 2 ローマ",
+        "routeLabel": "イタリア移動・旧市街",
+        "metrics": "航空/高速鉄道",
+        "stops": [
+          {
+            "time": "終日",
+            "spotId": "rome-center",
+            "title": "ローマ歴史地区",
+            "desc": "スリ対策と水道水・日差し対策を意識。",
+            "badge": { "text": "要最終確認", "type": "warn" },
+            "transitMode": "train",
+            "nextTransit": null
+          }
+        ]
+      },
+      {
+        "id": "day3",
+        "label": "Day 3 バルセロナ",
+        "routeLabel": "スペイン滞在",
+        "metrics": "時間指定枠注意",
+        "stops": [
+          {
+            "time": "終日",
+            "spotId": "barcelona-center",
+            "title": "バルセロナ建築巡り",
+            "desc": "人気建築は公式サイトでの事前枠確保を前提に余裕を配置。",
+            "badge": { "text": "予定", "type": "guide" },
+            "transitMode": "train",
+            "nextTransit": null
+          }
+        ]
+      }
+    ]
+  },
+  "map": {
+    "tilePreset": "international",
+    "center": [44.5, 6.5],
+    "zoom": 5,
+    "focusZoom": 12,
+    "maxFitUserKm": 1500,
+    "filters": [
+      { "id": "all", "label": "すべて" },
+      { "id": "must", "label": "MUST" },
+      { "id": "scenic", "label": "見どころ" },
+      { "id": "stay", "label": "宿" },
+      { "id": "food", "label": "食" }
+    ],
+    "routeCoords": [
+      [48.8566, 2.3522],
+      [41.9028, 12.4964],
+      [41.3874, 2.1686]
+    ]
+  },
+  "guide": {
+    "viewer": null,
+    "matrix": {
+      "title": "交通障害・営業監視ウォッチ（雛形）",
+      "hint": "直前に公式再確認",
+      "columns": ["路線・施設", "確認ステータス", "メモ"],
+      "rows": [
+        {
+          "spotId": "paris-center",
+          "name": "パリ空港アクセス（RER B）",
+          "cells": [
+            { "text": "要直前確認", "status": "warn" },
+            { "text": "工事・スト有無", "status": "guide" }
+          ]
+        },
+        {
+          "spotId": "rome-center",
+          "name": "イタリア鉄道（Trenitalia / Italo）",
+          "cells": [
+            { "text": "スト監視", "status": "warn" },
+            { "text": "遅延時振替確認", "status": "guide" }
+          ]
+        },
+        {
+          "spotId": "barcelona-center",
+          "name": "主要建築（公式チケット）",
+          "cells": [
+            { "text": "事前予約推奨", "status": "open" },
+            { "text": "枠時刻の15分前着", "status": "guide" }
+          ]
+        }
+      ]
+    },
+    "tipsTitle": "欧州周遊 実用メモ（雛形）",
+    "tips": [
+      {
+        "title": "決済と現地交通アプリ",
+        "body": "都市ごとにタッチ決済（EMV）対応範囲・ICカード・アプリを整理し、出発前に公式アプリを導入しておきます。"
+      },
+      {
+        "title": "ストライキ・運休の一次情報確認",
+        "body": "各都市へ移動する前日と当日に、鉄道事業者・空港公式の運行情報を必ずライブ確認します。"
+      }
+    ]
+  },
+  "terrain3d": {
+    "terrainSource": "aws-terrarium",
+    "pageTitle": "EUROPE 3D Terrain Lab（Template）",
+    "kicker": "TERRARIUM 3D LAB",
+    "loadingTitle": "欧州3D地形データを生成中",
+    "loadingSub": "AWS Terrarium 標高タイル × 航空写真",
+    "hudTitle": "EUROPE 3D",
+    "hudSub": "Terrarium × 衛星画像",
+    "credit": "Elevation: AWS Terrain Tiles (Mapzen Terrarium) · Imagery: Esri · MapLibre GL",
+    "accent": "#60a5fa",
+    "exaggeration": 1.8,
+    "routeCoords": [
+      [2.3522, 48.8566],
+      [12.4964, 41.9028],
+      [2.1686, 41.3874]
+    ],
+    "scenes": [
+      {
+        "id": "overview",
+        "label": "欧州広域",
+        "name": "パリ・ローマ・バルセロナ広域俯瞰",
+        "desc": "アルプス山脈を越える周遊ルートを俯瞰するテンプレート視点",
+        "center": [6.5, 44.5],
+        "zoom": 5.2,
+        "pitch": 50,
+        "bearing": 10,
+        "orbitDelta": 18,
+        "must": false,
+        "pin": null
+      }
+    ]
+  },
+  "credits": {
+    "summary": "写真クレジット・出典情報（差し替えて使用）",
+    "photos": [],
+    "extra": [
+      "地図・衛星画像: OpenStreetMap contributors / Esri / Leaflet",
+      "3D標高タイル: AWS Terrain Tiles (Terrarium) / MapLibre GL"
+    ]
+  }
+}

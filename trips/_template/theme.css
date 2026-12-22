@@ -1,0 +1,29 @@
+/* Custom Trip Palette Override Template */
+@layer tokens {
+  :root {
+    --tp-splash-bg: radial-gradient(circle at 50% 42%, #34495e 0%, #1c2833 60%, #0d141a 100%);
+    --tp-splash-glow: #bfdbfe;
+    --tp-splash-kicker: #93c5fd;
+    --tp-hero-date: #bfdbfe;
+    --tp-pin-default: #2c3e50;
+  }
+
+  [data-theme="light"] {
+    --tp-primary: #2c3e50;
+    --tp-primary-hover: #3b536b;
+    --tp-primary-deep: #1a252f;
+    --tp-secondary: #2563eb;
+    --tp-secondary-soft: rgba(37, 99, 235, 0.12);
+    --tp-highlight: #c0392b;
+  }
+
+  [data-theme="dark"] {
+    --tp-primary: #93c5fd;
+    --tp-primary-hover: #bfdbfe;
+    --tp-secondary: #60a5fa;
+    --tp-secondary-soft: rgba(96, 165, 250, 0.18);
+    --tp-highlight: #f87171;
+    --t3-accent-solid: #2563eb;
+    --t3-accent-solid-hover: #1d4ed8;
+  }
+}
