@@ -3,7 +3,7 @@
 複数の旅行プランを共通の軽量 UI 骨格で切り替えて使える、モバイルファースト・PWA 対応の旅行ポータルです。
 GitHub Pages のサブパス配信（リポジトリ改名や任意パス配備）に対応するため、すべての自サイト内リソース参照を `./` 相対パスに統一しています。
 
-- 公開 URL: https://naoshi-git.github.io/yamaguchi-trip-2026/（改名後に更新）
+- 公開 URL: https://naoshi-git.github.io/travel-portal/（旧: `yamaguchi-trip-2026` から改名）
 - 対応ビュー: ホーム / 予定表 / 2D マップ（Leaflet） / 3D 地形（MapLibre GL） / ガイド
 
 ## ディレクトリ構成
