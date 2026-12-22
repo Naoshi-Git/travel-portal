@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yamaguchi-trip-v9';
+const CACHE_NAME = 'yamaguchi-trip-v10';
 const STATIC_MEDIA_PREFIX = '/assets/';
 const CORE_ASSETS = [
   './',

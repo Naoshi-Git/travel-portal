@@ -408,13 +408,11 @@ function openSpotSheet(spotId, { fromMap = false } = {}) {
     { mapMode: fromMap }
   );
 
-  // If opened on the Map tab, smoothly center the pin in the visible upper portion above the sheet!
+  // If opened on the Map tab, center the pin precisely in the visible strip above the sheet
   if (fromMap && leafletMap) {
-    const targetZoom = Math.max(leafletMap.getZoom(), 13);
-    const pt = leafletMap.project([spot.lat, spot.lng], targetZoom);
-    const offsetY = Math.round(window.innerHeight * 0.22);
-    const shifted = leafletMap.unproject([pt.x, pt.y + offsetY], targetZoom);
-    leafletMap.flyTo(shifted, targetZoom, { duration: 0.55 });
+    requestAnimationFrame(() => {
+      centerMapSpotInVisibleArea(spot, { sheetOpen: true, animate: true });
+    });
   }
 
   document.getElementById('sheet-close-btn')?.addEventListener('click', closeSheet);
@@ -823,9 +821,9 @@ function buildMapCarouselHtml(spots) {
             <div class="map-spot-chip-meta">${esc(s.tagline)}</div>
             <div class="map-spot-chip-row">
               <span class="map-spot-chip-dist">${esc(dist)}</span>
-              <button class="map-spot-detail-pill" data-map-detail="${s.id}" data-stop-prop>詳細</button>
             </div>
           </div>
+          <span class="map-spot-chip-chevron" aria-hidden="true">${SVG_ICONS.chevronRight}</span>
         </div>
       `;
     })
@@ -917,12 +915,7 @@ function bindMapCarouselEvents() {
       focusMapSpot(id, { openDetail: alreadySelected });
     });
   });
-  document.querySelectorAll('#map-carousel [data-map-detail]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      focusMapSpot(btn.dataset.mapDetail, { openDetail: true });
-    });
-  });
+
 }
 
 function updateMapInPlace({ animate = true } = {}) {
@@ -965,8 +958,7 @@ function updateMapInPlace({ animate = true } = {}) {
 
   const sel = state.selectedSpotId ? spots.find((s) => s.id === state.selectedSpotId) : null;
   if (sel) {
-    if (animate) leafletMap.flyTo([sel.lat, sel.lng], 13, { duration: 0.55 });
-    else leafletMap.setView([sel.lat, sel.lng], 13);
+    centerMapSpotInVisibleArea(sel, { sheetOpen: false, animate });
     setTimeout(() => {
       const card = document.querySelector(`.map-spot-chip[data-focus-spot="${sel.id}"]`);
       card?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
@@ -981,11 +973,52 @@ function updateMapInPlace({ animate = true } = {}) {
   }
 }
 
+function centerMapSpotInVisibleArea(spot, { sheetOpen = false, animate = true } = {}) {
+  if (!leafletMap || !spot) return;
+  const mapEl = document.getElementById('trip-map');
+  if (!mapEl) return;
+  const mapRect = mapEl.getBoundingClientRect();
+  if (!mapRect.height) return;
+
+  const targetZoom = Math.max(leafletMap.getZoom(), 13);
+  const pt = leafletMap.project([spot.lat, spot.lng], targetZoom);
+
+  const mapCenterViewportY = mapRect.top + mapRect.height / 2;
+  const visTop = mapRect.top;
+  let visBottom = mapRect.bottom;
+
+  if (sheetOpen) {
+    const panel = document.querySelector('#sheet-backdrop .sheet-panel');
+    // offsetHeight reflects final resting sheet height immediately (unaffected by open translateY transition)
+    const panelH = panel && panel.offsetHeight > 0 ? panel.offsetHeight : Math.round(window.innerHeight * 0.58);
+    const sheetTopY = window.innerHeight - panelH;
+    visBottom = Math.min(mapRect.bottom, sheetTopY);
+  } else {
+    const carousel = document.getElementById('map-carousel');
+    if (carousel) {
+      const cRect = carousel.getBoundingClientRect();
+      if (cRect.height > 0 && cRect.top < mapRect.bottom) {
+        visBottom = Math.min(mapRect.bottom, cRect.top);
+      }
+    }
+  }
+
+  const visCenterViewportY = visBottom > visTop + 28 ? (visTop + visBottom) / 2 : visTop + 44;
+  const offsetY = Math.round(mapCenterViewportY - visCenterViewportY);
+  const shifted = leafletMap.unproject([pt.x, pt.y + offsetY], targetZoom);
+
+  if (animate) {
+    leafletMap.flyTo(shifted, targetZoom, { duration: 0.45 });
+  } else {
+    leafletMap.setView(shifted, targetZoom, { animate: false });
+  }
+}
+
 function focusMapSpot(spotId, { openDetail = false } = {}) {
   state.selectedSpotId = spotId;
   const spot = SPOTS.find((s) => s.id === spotId);
   if (spot && leafletMap && !openDetail) {
-    leafletMap.flyTo([spot.lat, spot.lng], 13, { duration: 0.55 });
+    centerMapSpotInVisibleArea(spot, { sheetOpen: false, animate: true });
   }
   document.querySelectorAll('.map-spot-chip').forEach((card) => {
     const active = card.dataset.focusSpot === spotId;
