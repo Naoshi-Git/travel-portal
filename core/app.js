@@ -1205,7 +1205,12 @@ function bindViewEvents() {
         render();
       });
     });
-    main.querySelector('.day-pill.is-active')?.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+    const activeDayPill = main.querySelector('.day-pill.is-active');
+    const dayPillsWrap = activeDayPill?.closest('.day-pills');
+    if (activeDayPill && dayPillsWrap) {
+      const left = Math.max(0, activeDayPill.offsetLeft - (dayPillsWrap.clientWidth - activeDayPill.offsetWidth) / 2);
+      dayPillsWrap.scrollTo({ left, behavior: 'auto' });
+    }
 
     const swipeArea = main.querySelector('#plan-swipe-area');
     const dayCount = (trip.plan?.days || []).length;
@@ -1432,8 +1437,16 @@ async function boot() {
 }
 
 boot().catch((err) => {
+  const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  const sub = document.getElementById('topbar-sub');
+  if (sub) sub.textContent = isOffline ? 'オフライン' : '読込エラー';
   const main = document.getElementById('main-view');
-  if (main) {
-    main.innerHTML = `<section class="section"><div class="tip-card"><h4 class="tip-card-title">読み込みエラー</h4><p class="tip-card-body">${esc(err?.message || 'データを読み込めませんでした。')}</p></div></section>`;
-  }
+  if (!main) return;
+  const hasTrips = Boolean(manifest?.trips?.length);
+  const message = isOffline
+    ? 'オフラインのためこの旅行データを取得できませんでした。キャッシュ済みの旅行に切り替えるか、通信環境を確認して再試行してください。'
+    : (err?.message || 'データを読み込めませんでした。');
+  main.innerHTML = `<section class="section"><div class="tip-card"><h4 class="tip-card-title">${isOffline ? 'オフラインのため読み込めません' : '読み込みエラー'}</h4><p class="tip-card-body">${esc(message)}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">${hasTrips ? '<button type="button" class="chip-btn is-active" id="boot-open-switcher">旅行切替を開く</button>' : ''}<button type="button" class="chip-btn" id="boot-retry">再読み込み</button></div></div></section>`;
+  main.querySelector('#boot-open-switcher')?.addEventListener('click', openTripSwitcherSheet);
+  main.querySelector('#boot-retry')?.addEventListener('click', () => window.location.reload());
 });

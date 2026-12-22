@@ -86,7 +86,8 @@
       { "spotId": "rome-colosseum", "wide": false },
       { "spotId": "venice-rialto", "wide": false },
       { "spotId": "prague-charles-bridge", "wide": false },
-      { "spotId": "paris-louvre", "wide": false }
+      { "spotId": "paris-louvre", "wide": false },
+      { "spotId": "vatican-st-peters", "wide": false }
     ],
     "staysTitle": "エリア別 滞在拠点ガイド",
     "stays": [
