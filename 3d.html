@@ -327,10 +327,28 @@
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script>
+    // Pre-baked flat 0m sea-level Terrarium PNG (R=128, G=0, B=0 -> 0.0m) for ocean tiles where GSI DEM returns 404
+    let flatSeaTilePromise = null;
+    function getFlatSeaTile() {
+      if (!flatSeaTilePromise) {
+        flatSeaTilePromise = (async () => {
+          const c = document.createElement('canvas');
+          c.width = 256;
+          c.height = 256;
+          const cx = c.getContext('2d');
+          cx.fillStyle = 'rgb(128, 0, 0)';
+          cx.fillRect(0, 0, 256, 256);
+          const b = await new Promise((resolve) => c.toBlob(resolve, 'image/png'));
+          return await b.arrayBuffer();
+        })();
+      }
+      return flatSeaTilePromise.then((buf) => buf.slice(0));
+    }
+
     // High-precision GSI DEM decoder: prefers 5m laser mesh (dem5a_png) and falls back to 10m mesh (dem_png)
     maplibregl.addProtocol('gsi-dem', async (params) => {
       const m = params.url.match(/gsi-dem:\/\/(\d+)\/(\d+)\/(\d+)\.png/);
-      if (!m) return { data: null };
+      if (!m) return { data: await getFlatSeaTile() };
       const [, zStr, x, y] = m;
       const z = Number(zStr);
       const candidates = z <= 15
@@ -350,7 +368,7 @@
           }
         } catch {}
       }
-      if (!blob) return { data: null };
+      if (!blob) return { data: await getFlatSeaTile() };
 
       try {
         const bmp = await createImageBitmap(blob);
@@ -379,7 +397,7 @@
         const outBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
         return { data: await outBlob.arrayBuffer() };
       } catch {
-        return { data: null };
+        return { data: await getFlatSeaTile() };
       }
     });
 
@@ -697,13 +715,19 @@
       });
 
       // Wait briefly for crisp initial 3D tiles before lifting preload veil
-      await waitTilesReady(2400);
-      document.getElementById('preload-veil')?.classList.add('is-hidden');
+      await waitTilesReady(1800);
+      liftPreloadVeil();
       const initRun = ++tourRunId;
       setStatus('3D ORBIT · 角島大橋');
       await smoothOrbit(SCENES[0].orbitDelta, 5200, initRun);
       if (initRun === tourRunId) setStatus('FREE EXPLORE');
     });
+
+    function liftPreloadVeil() {
+      document.getElementById('preload-veil')?.classList.add('is-hidden');
+    }
+    // Failsafe: never leave user stuck on preload veil even on slow connections
+    setTimeout(liftPreloadVeil, 4200);
 
     ['mousedown', 'touchstart', 'wheel'].forEach((ev) => {
       map.getCanvas().addEventListener(ev, () => {
