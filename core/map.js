@@ -1,31 +1,42 @@
 /* ==========================================================================
    Travel Portal Core — Interactive Leaflet Map Controller
-   Supports GSI Japan tiles & international OSM/Esri presets with zero flicker
+   Supports GSI Japan tiles & international CartoDB/OSM/Esri presets
+   with fallback, area filtering, Dark mode sync, and ResizeObserver
    ========================================================================== */
+
+import { prefersReducedMotion } from './utils.js';
 
 const TILE_PRESETS = {
   gsi: {
     base: {
       url: 'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',
-      attribution: '国土地理院',
-      maxZoom: 18
+      attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer">国土地理院</a>',
+      maxZoom: 18,
+      maxNativeZoom: 18,
+      className: 'tp-tile-base'
     },
     photo: {
       url: 'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',
-      attribution: '国土地理院',
-      maxZoom: 18
+      attribution: '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer">国土地理院</a>',
+      maxZoom: 18,
+      maxNativeZoom: 18
     }
   },
   international: {
     base: {
-      url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-      attribution: '© OpenStreetMap contributors',
-      maxZoom: 19
+      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      fallbackUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      attribution: 'Tiles © <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a> — Sources: Esri, HERE, Garmin, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OSM</a>',
+      fallbackAttribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
+      maxZoom: 19,
+      maxNativeZoom: 18,
+      className: 'tp-tile-base'
     },
     photo: {
       url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-      attribution: 'Tiles © Esri',
-      maxZoom: 18
+      attribution: 'Tiles © <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a>',
+      maxZoom: 19,
+      maxNativeZoom: 17
     }
   }
 };
@@ -42,20 +53,49 @@ export function haversineKm(lat1, lon1, lat2, lon2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function computeSpotsCenter(spots) {
+  if (!Array.isArray(spots) || !spots.length) return [35.68, 139.77];
+  const valid = spots.filter((s) => typeof s.lat === 'number' && typeof s.lng === 'number');
+  if (!valid.length) return [35.68, 139.77];
+  const lat = valid.reduce((acc, s) => acc + s.lat, 0) / valid.length;
+  const lng = valid.reduce((acc, s) => acc + s.lng, 0) / valid.length;
+  return [lat, lng];
+}
+
+function resolveTilePresetKey(trip) {
+  const explicit = trip?.map?.tilePreset;
+  if (explicit === 'gsi' || explicit === 'international') return explicit;
+  const [lat, lng] = trip?.map?.center || computeSpotsCenter(trip?.spots);
+  const inJapan = lat >= 24 && lat <= 46 && lng >= 122 && lng <= 146;
+  return inJapan ? 'gsi' : 'international';
+}
+
 export function createMapController({ esc, icons, showToast, openSpotSheet }) {
   let leafletMap = null;
   let baseTileLayer = null;
   let markerLayer = null;
   let routeLayer = null;
   let userMarker = null;
+  let resizeObserver = null;
   let currentTrip = null;
   let currentState = null;
+
+  function getActiveFilterDef() {
+    const filters = currentTrip?.map?.filters || [];
+    const f = currentState?.mapFilter || 'all';
+    return filters.find((x) => x.id === f) || null;
+  }
 
   function getFilteredSpots() {
     const spots = currentTrip?.spots || [];
     const f = currentState?.mapFilter || 'all';
     if (f === 'all') return spots;
     if (f === 'must') return spots.filter((s) => s.must);
+    const def = getActiveFilterDef();
+    if (def?.type === 'area') {
+      const areaSet = new Set(Array.isArray(def.areas) ? def.areas : [def.area || def.id]);
+      return spots.filter((s) => areaSet.has(s.area));
+    }
     return spots.filter((s) => s.category === f);
   }
 
@@ -66,8 +106,8 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
           ? `現在地から ${haversineKm(currentState.userLoc.lat, currentState.userLoc.lng, s.lat, s.lng).toFixed(1)} km`
           : s.mapSubline || (s.schedule?.[0] ? `${s.schedule[0].label} ${s.schedule[0].text}` : s.tagline);
         return `
-          <div class="map-spot-chip ${s.id === currentState.selectedSpotId ? 'is-selected' : ''}" data-focus-spot="${esc(s.id)}" role="button" tabindex="0">
-            <img src="${esc(s.photo)}" alt="${esc(s.shortName)}">
+          <div class="map-spot-chip ${s.id === currentState.selectedSpotId ? 'is-selected' : ''}" data-focus-spot="${esc(s.id)}" role="button" tabindex="0" aria-label="${esc(s.shortName)} — ${esc(s.tagline)}">
+            <img src="${esc(s.photo)}" alt="${esc(s.shortName)}" loading="lazy" decoding="async">
             <div class="map-spot-chip-body">
               <div class="map-spot-chip-name">${esc(s.shortName)}</div>
               <div class="map-spot-chip-meta">${esc(s.tagline)}</div>
@@ -91,21 +131,21 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
 
     return `
       <div class="map-view-wrap">
-        <div class="map-filter-bar">
+        <div class="map-filter-bar" role="tablist" aria-label="マップフィルタ">
           ${filters
             .map(
-              (f) => `<button class="chip-btn ${state.mapFilter === f.id ? 'is-active' : ''}" data-map-filter="${esc(f.id)}">${esc(f.label)}</button>`
+              (f) => `<button class="chip-btn ${state.mapFilter === f.id ? 'is-active' : ''}" role="tab" aria-selected="${state.mapFilter === f.id ? 'true' : 'false'}" data-map-filter="${esc(f.id)}">${esc(f.label)}</button>`
             )
             .join('')}
         </div>
         <div class="map-canvas-wrap">
           <div id="trip-map"></div>
           <div class="map-controls-float">
-            <button class="map-float-btn ${state.userLoc ? 'is-active' : ''}" id="btn-locate-me">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+            <button class="map-float-btn ${state.userLoc ? 'is-active' : ''}" id="btn-locate-me" aria-pressed="${state.userLoc ? 'true' : 'false'}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
               <span id="locate-label">${state.userLoc ? '現在地ON' : '現在地'}</span>
             </button>
-            <button class="map-float-btn ${state.mapLayer === 'photo' ? 'is-active' : ''}" id="btn-toggle-layer">
+            <button class="map-float-btn ${state.mapLayer === 'photo' ? 'is-active' : ''}" id="btn-toggle-layer" aria-pressed="${state.mapLayer === 'photo' ? 'true' : 'false'}">
               ${icons.layers}
               <span id="layer-label">${state.mapLayer === 'photo' ? '航空写真' : '地図切替'}</span>
             </button>
@@ -131,17 +171,20 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
     if (!Array.isArray(raw) || raw.length === 0) return;
 
     const segments = Array.isArray(raw[0]?.[0]) ? raw : [raw];
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     const color =
       currentState.mapLayer === 'photo'
         ? '#38bdf8'
-        : getComputedStyle(document.documentElement).getPropertyValue('--tp-pin-default').trim() || '#0b3c5d';
+        : isDark
+          ? (getComputedStyle(document.documentElement).getPropertyValue('--tp-primary').trim() || '#38bdf8')
+          : (getComputedStyle(document.documentElement).getPropertyValue('--tp-pin-default').trim() || '#0b3c5d');
 
     segments.forEach((seg) => {
-      if (seg.length < 2) return;
+      if (!Array.isArray(seg) || seg.length < 2) return;
       window.L.polyline(seg, {
         color,
         weight: 3,
-        opacity: 0.82,
+        opacity: 0.85,
         dashArray: '6 6'
       }).addTo(routeLayer);
     });
@@ -150,14 +193,41 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
   function applyTileLayer() {
     if (!leafletMap || typeof window.L === 'undefined') return;
     if (baseTileLayer) leafletMap.removeLayer(baseTileLayer);
-    const presetKey = currentTrip?.map?.tilePreset || 'gsi';
-    const preset = TILE_PRESETS[presetKey] || TILE_PRESETS.gsi;
+    const presetKey = resolveTilePresetKey(currentTrip);
+    const preset = TILE_PRESETS[presetKey];
     const cfg = currentState.mapLayer === 'photo' ? preset.photo : preset.base;
-    baseTileLayer = window.L.tileLayer(cfg.url, {
+    const opts = {
       attribution: cfg.attribution,
-      maxZoom: cfg.maxZoom
-    }).addTo(leafletMap);
+      maxZoom: cfg.maxZoom,
+      maxNativeZoom: cfg.maxNativeZoom ?? cfg.maxZoom
+    };
+    if (cfg.subdomains) opts.subdomains = cfg.subdomains;
+    if (cfg.className) opts.className = cfg.className;
+
+    const layer = window.L.tileLayer(cfg.url, opts);
+    if (cfg.fallbackUrl) {
+      let errCount = 0;
+      let switched = false;
+      layer.on('tileerror', () => {
+        errCount++;
+        if (!switched && errCount >= 3 && leafletMap && baseTileLayer === layer) {
+          switched = true;
+          leafletMap.removeLayer(layer);
+          baseTileLayer = window.L.tileLayer(cfg.fallbackUrl, {
+            attribution: cfg.fallbackAttribution || cfg.attribution,
+            maxZoom: cfg.maxZoom,
+            maxNativeZoom: cfg.maxNativeZoom ?? cfg.maxZoom,
+            className: cfg.className
+          }).addTo(leafletMap);
+        }
+      });
+    }
+    baseTileLayer = layer.addTo(leafletMap);
     renderRouteLine();
+  }
+
+  function refreshTheme() {
+    if (leafletMap) renderRouteLine();
   }
 
   function centerSpot(spot, { sheetOpen = false, animate = true } = {}) {
@@ -191,7 +261,7 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
     const offsetY = Math.round(mapCenterViewportY - visCenterViewportY);
     const shifted = leafletMap.unproject([pt.x, pt.y + offsetY], targetZoom);
 
-    if (animate) leafletMap.flyTo(shifted, targetZoom, { duration: 0.45 });
+    if (animate && !prefersReducedMotion()) leafletMap.flyTo(shifted, targetZoom, { duration: 0.45 });
     else leafletMap.setView(shifted, targetZoom, { animate: false });
   }
 
@@ -216,16 +286,23 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
     document.querySelectorAll('.map-spot-chip').forEach((card) => {
       const active = card.dataset.focusSpot === spotId;
       card.classList.toggle('is-selected', active);
-      if (active) card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      if (active) card.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
     });
     if (openDetail) openSpotSheet(spotId, { fromMap: true });
   }
 
   function bindCarouselEvents() {
     document.querySelectorAll('#map-carousel [data-focus-spot]').forEach((card) => {
-      card.addEventListener('click', () => {
+      const activate = () => {
         const id = card.dataset.focusSpot;
         focusSpot(id, { openDetail: currentState.selectedSpotId === id });
+      };
+      card.addEventListener('click', activate);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activate();
+        }
       });
     });
   }
@@ -246,19 +323,21 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
             ? 'is-food'
             : s.category === 'work'
               ? 'is-work'
-              : '';
+              : s.category === 'transit'
+                ? 'is-transit'
+                : '';
       const icon = window.L.divIcon({
         className: '',
         html: `<div class="tp-pin ${cls}">${idx + 1}</div>`,
         iconSize: [28, 28],
         iconAnchor: [14, 14]
       });
-      const m = window.L.marker([s.lat, s.lng], { icon }).addTo(markerLayer);
+      const m = window.L.marker([s.lat, s.lng], { icon, title: s.shortName }).addTo(markerLayer);
       m.on('click', () => focusSpot(s.id, { openDetail: true }));
       bounds.push([s.lat, s.lng]);
     });
 
-    const center = currentTrip?.map?.center || [34.3, 131.2];
+    const center = currentTrip?.map?.center || computeSpotsCenter(currentTrip?.spots);
     const maxFitKm = currentTrip?.map?.maxFitUserKm ?? 120;
     if (currentState.userLoc) {
       renderUserMarker();
@@ -271,23 +350,26 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
     if (carousel) {
       carousel.innerHTML = buildCarouselHtml(spots);
       bindCarouselEvents();
-      carousel.scrollTo({ left: 0, behavior: 'smooth' });
+      carousel.scrollTo({ left: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     }
 
+    const useAnim = animate && !prefersReducedMotion();
     const sel = currentState.selectedSpotId ? spots.find((s) => s.id === currentState.selectedSpotId) : null;
     if (sel) {
-      centerSpot(sel, { sheetOpen: false, animate });
+      centerSpot(sel, { sheetOpen: false, animate: useAnim });
       setTimeout(() => {
         document.querySelector(`.map-spot-chip[data-focus-spot="${CSS.escape(sel.id)}"]`)
-          ?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          ?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
       }, 100);
     } else if (bounds.length > 1) {
-      const opts = { paddingTopLeft: [36, 48], paddingBottomRight: [36, 124], duration: 0.6 };
-      if (animate && typeof leafletMap.flyToBounds === 'function') leafletMap.flyToBounds(bounds, opts);
-      else leafletMap.fitBounds(bounds, opts);
+      const isIosPwa = document.documentElement.classList.contains('is-ios-pwa');
+      const opts = { paddingTopLeft: [36, 48], paddingBottomRight: [36, isIosPwa ? 184 : 124], duration: 0.6 };
+      if (useAnim && typeof leafletMap.flyToBounds === 'function') leafletMap.flyToBounds(bounds, opts);
+      else leafletMap.fitBounds(bounds, { ...opts, animate: false });
     } else if (bounds.length === 1) {
-      if (animate) leafletMap.flyTo(bounds[0], currentTrip?.map?.focusZoom || 13, { duration: 0.55 });
-      else leafletMap.setView(bounds[0], currentTrip?.map?.focusZoom || 13);
+      const fz = currentTrip?.map?.focusZoom || 13;
+      if (useAnim) leafletMap.flyTo(bounds[0], fz, { duration: 0.55 });
+      else leafletMap.setView(bounds[0], fz, { animate: false });
     }
   }
 
@@ -300,16 +382,19 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         currentState.userLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        const center = currentTrip?.map?.center || [34.3, 131.2];
+        const center = currentTrip?.map?.center || computeSpotsCenter(currentTrip?.spots);
         const maxFitKm = currentTrip?.map?.maxFitUserKm ?? 120;
         const far = haversineKm(currentState.userLoc.lat, currentState.userLoc.lng, center[0], center[1]) > maxFitKm;
         showToast(far ? '現在地を取得（全体表示は旅先優先）' : '現在地をマップに反映しました');
-        document.getElementById('btn-locate-me')?.classList.add('is-active');
+        const locBtn = document.getElementById('btn-locate-me');
+        locBtn?.classList.add('is-active');
+        locBtn?.setAttribute('aria-pressed', 'true');
         const lbl = document.getElementById('locate-label');
         if (lbl) lbl.textContent = '現在地ON';
         renderUserMarker();
         updateInPlace({ animate: false });
-        leafletMap?.flyTo([currentState.userLoc.lat, currentState.userLoc.lng], 11, { duration: 0.7 });
+        if (prefersReducedMotion()) leafletMap?.setView([currentState.userLoc.lat, currentState.userLoc.lng], 11, { animate: false });
+        else leafletMap?.flyTo([currentState.userLoc.lat, currentState.userLoc.lng], 11, { duration: 0.7 });
       },
       () => showToast('位置情報の許可を確認してください'),
       { enableHighAccuracy: true, timeout: 8000 }
@@ -322,7 +407,9 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
         currentState.mapFilter = btn.dataset.mapFilter;
         currentState.selectedSpotId = null;
         document.querySelectorAll('[data-map-filter]').forEach((b) => {
-          b.classList.toggle('is-active', b.dataset.mapFilter === currentState.mapFilter);
+          const active = b.dataset.mapFilter === currentState.mapFilter;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
         });
         updateInPlace({ animate: true });
       });
@@ -333,9 +420,12 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
     document.getElementById('btn-locate-me')?.addEventListener('click', requestLocation);
     document.getElementById('btn-toggle-layer')?.addEventListener('click', () => {
       currentState.mapLayer = currentState.mapLayer === 'pale' ? 'photo' : 'pale';
-      document.getElementById('btn-toggle-layer')?.classList.toggle('is-active', currentState.mapLayer === 'photo');
+      const active = currentState.mapLayer === 'photo';
+      const layerBtn = document.getElementById('btn-toggle-layer');
+      layerBtn?.classList.toggle('is-active', active);
+      layerBtn?.setAttribute('aria-pressed', active ? 'true' : 'false');
       const lbl = document.getElementById('layer-label');
-      if (lbl) lbl.textContent = currentState.mapLayer === 'photo' ? '航空写真' : '地図切替';
+      if (lbl) lbl.textContent = active ? '航空写真' : '地図切替';
       applyTileLayer();
     });
     document.getElementById('btn-fit-all')?.addEventListener('click', () => {
@@ -345,6 +435,10 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
   }
 
   function destroy() {
+    if (resizeObserver) {
+      resizeObserver.disconnect();
+      resizeObserver = null;
+    }
     if (leafletMap) {
       leafletMap.remove();
       leafletMap = null;
@@ -359,18 +453,30 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
     currentTrip = trip;
     currentState = state;
     const mapEl = document.getElementById('trip-map');
-    if (!mapEl || typeof window.L === 'undefined') return;
+    if (!mapEl) return;
     destroy();
 
-    const center = trip.map?.center || [34.3, 131.2];
+    if (typeof window.L === 'undefined') {
+      mapEl.innerHTML = `<div class="map-offline-fallback">地図ライブラリを読み込めませんでした。通信状況を確認するか、「キャッシュ更新」をお試しください。</div>`;
+      return;
+    }
+
+    const center = trip.map?.center || computeSpotsCenter(trip.spots);
     const zoom = trip.map?.zoom || 9;
     leafletMap = window.L.map(mapEl, { zoomControl: true }).setView(center, zoom);
     routeLayer = window.L.layerGroup().addTo(leafletMap);
     markerLayer = window.L.layerGroup().addTo(leafletMap);
     applyTileLayer();
     updateInPlace({ animate: false });
+
+    if (typeof ResizeObserver === 'function') {
+      resizeObserver = new ResizeObserver(() => {
+        leafletMap?.invalidateSize();
+      });
+      resizeObserver.observe(mapEl);
+    }
     setTimeout(() => leafletMap?.invalidateSize(), 120);
   }
 
-  return { renderShell, bindEvents, init, destroy, centerSpot };
+  return { renderShell, bindEvents, init, destroy, centerSpot, refreshTheme };
 }

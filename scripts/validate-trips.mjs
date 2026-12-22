@@ -2,9 +2,10 @@
 /**
  * Travel Portal Validator
  * - Validates trips/manifest.json, every registered trip, and trips/_template/data.json
- * - Checks spotId / guideChapterId referential integrity & coordinate bounds
- * - Checks that no local asset references use root-relative ("/") paths
+ * - Checks spotId / guideChapterId referential integrity, enum values & coordinate bounds
+ * - Checks that no local asset references use root-relative ("/") paths (HTML/CSS/JS)
  * - Checks that every referenced local asset & SW CORE_ASSETS file exists
+ * - Checks JPEG photos for stray EXIF GPS tags
  * - Scans public repo text files using generic privacy/secret patterns
  *   (Optional custom denylist can be supplied via TP_EXTRA_DENYLIST_FILE env var)
  */
@@ -40,23 +41,73 @@ function isLocalRef(url) {
 }
 
 function checkLocalPath(val, context) {
-  if (!isLocalRef(val)) return;
+  if (!isLocalRef(val)) return null;
   if (val.startsWith('/')) {
     fail(`[ROOT-PATH] ${context}: "${val}" must use ./ relative path`);
-    return;
+    return null;
   }
   const clean = val.split('?')[0].split('#')[0];
-  if (!clean || clean === './') return;
+  if (!clean || clean === './') return null;
   if (!clean.startsWith('./')) {
     warn(`[REL-PATH] ${context}: "${val}" does not start with ./`);
   }
   const resolved = path.normalize(clean);
   if (!exists(resolved)) {
     fail(`[MISSING] ${context}: "${val}" -> ${resolved} does not exist`);
+    return null;
+  }
+  return resolved.replaceAll(path.sep, '/');
+}
+
+function checkLatLng(pair, context, { isGsi = false } = {}) {
+  if (!Array.isArray(pair) || pair.length !== 2 || typeof pair[0] !== 'number' || typeof pair[1] !== 'number') {
+    fail(`[COORDS] ${context}: expected [lat, lng] pair`);
+    return;
+  }
+  const [lat, lng] = pair;
+  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+    fail(`[COORDS] ${context}: out of range [lat, lng] (${lat}, ${lng})`);
+  } else if (isGsi && (lat < 24 || lat > 46 || lng < 122 || lng > 146)) {
+    fail(`[COORDS] ${context}: Japan GSI coordinate outside Japan bounds (${lat}, ${lng})`);
   }
 }
 
-function validateTripData(data, relPath, { isTemplate = false } = {}) {
+function checkLngLat(pair, context, { isGsi = false } = {}) {
+  if (!Array.isArray(pair) || pair.length !== 2 || typeof pair[0] !== 'number' || typeof pair[1] !== 'number') {
+    fail(`[COORDS] ${context}: expected [lng, lat] pair`);
+    return;
+  }
+  const [lng, lat] = pair;
+  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+    fail(`[COORDS] ${context}: out of range [lng, lat] (${lng}, ${lat})`);
+  } else if (isGsi && (lat < 24 || lat > 46 || lng < 122 || lng > 146)) {
+    fail(`[COORDS] ${context}: Japan GSI [lng, lat] outside Japan bounds (${lng}, ${lat})`);
+  }
+}
+
+function hasJpegExifGps(fileRel) {
+  const buf = fs.readFileSync(path.join(ROOT, fileRel));
+  if (buf.length < 4 || buf[0] !== 0xff || buf[1] !== 0xd8) return false;
+  let off = 2;
+  while (off + 4 < buf.length && buf[off] === 0xff) {
+    const marker = buf[off + 1];
+    if (marker === 0xda || marker === 0xd9) break;
+    const len = buf.readUInt16BE(off + 2);
+    if (marker === 0xe1 && off + 10 < buf.length) {
+      const seg = buf.subarray(off + 4, off + 2 + len);
+      if (seg.subarray(0, 6).toString('ascii') === 'Exif\0\0') {
+        const text = seg.toString('latin1');
+        // Check TIFF GPSInfo IFD pointer tag (0x8825) or ASCII GPS tag markers
+        const hasGpsBytes = seg.includes(Buffer.from([0x88, 0x25])) || seg.includes(Buffer.from([0x25, 0x88]));
+        if (hasGpsBytes || /GPSLatitude|GPSLongitude/.test(text)) return true;
+      }
+    }
+    off += 2 + len;
+  }
+  return false;
+}
+
+function validateTripData(data, relPath, { isTemplate = false, manifestEntry = null } = {}) {
   const ctx = relPath;
   const requiredTop = ['id', 'meta', 'home', 'spots', 'plan', 'map', 'credits'];
   for (const k of requiredTop) {
@@ -65,10 +116,24 @@ function validateTripData(data, relPath, { isTemplate = false } = {}) {
   if (!data.meta?.brand || !data.meta?.pageTitle || !data.meta?.dateRange) {
     fail(`[SCHEMA] ${ctx}: meta requires brand, pageTitle, dateRange`);
   }
+  if (data.map?.tilePreset && !['gsi', 'international'].includes(data.map.tilePreset)) {
+    fail(`[SCHEMA] ${ctx}: invalid map.tilePreset "${data.map.tilePreset}"`);
+  }
+  if (data.terrain3d?.terrainSource && !['gsi', 'aws-terrarium'].includes(data.terrain3d.terrainSource)) {
+    fail(`[SCHEMA] ${ctx}: invalid terrain3d.terrainSource "${data.terrain3d.terrainSource}"`);
+  }
   if (!Array.isArray(data.spots) || data.spots.length === 0) {
     fail(`[SCHEMA] ${ctx}: spots must be a non-empty array`);
     return;
   }
+
+  const isGsiMap = data.map?.tilePreset === 'gsi';
+  const isGsi3d = (data.terrain3d?.terrainSource || 'gsi') === 'gsi';
+  const referencedPhotos = new Set();
+  const trackPhoto = (val, fieldCtx) => {
+    const resolved = checkLocalPath(val, fieldCtx);
+    if (resolved) referencedPhotos.add(resolved);
+  };
 
   const spotIds = new Set();
   const chapterIds = new Set((data.guide?.viewer?.chapters || []).map((c) => c.id));
@@ -77,12 +142,8 @@ function validateTripData(data, relPath, { isTemplate = false } = {}) {
     if (!s.id || !s.name || !s.shortName) fail(`[SCHEMA] ${ctx}: spot missing id/name/shortName`);
     if (spotIds.has(s.id)) fail(`[DUP-ID] ${ctx}: duplicate spot id "${s.id}"`);
     spotIds.add(s.id);
-    if (typeof s.lat !== 'number' || typeof s.lng !== 'number' || s.lat < -90 || s.lat > 90 || s.lng < -180 || s.lng > 180) {
-      fail(`[COORDS] ${ctx}: spot "${s.id}" has invalid lat/lng (${s.lat}, ${s.lng})`);
-    } else if (data.map?.tilePreset === 'gsi' && (s.lat < 24 || s.lat > 46 || s.lng < 122 || s.lng > 146)) {
-      fail(`[COORDS] ${ctx}: Japan GSI spot "${s.id}" outside Japan bounds (${s.lat}, ${s.lng})`);
-    }
-    checkLocalPath(s.photo, `${ctx}#spot:${s.id}.photo`);
+    checkLatLng([s.lat, s.lng], `${ctx}#spot:${s.id}`, { isGsi: isGsiMap });
+    trackPhoto(s.photo, `${ctx}#spot:${s.id}.photo`);
     if (s.guideChapterId && chapterIds.size > 0 && !chapterIds.has(s.guideChapterId)) {
       fail(`[REF] ${ctx}: spot "${s.id}" references unknown guideChapterId "${s.guideChapterId}"`);
     }
@@ -90,15 +151,21 @@ function validateTripData(data, relPath, { isTemplate = false } = {}) {
 
   for (const sl of data.home?.heroSlides || []) {
     if (sl.spotId && !spotIds.has(sl.spotId)) fail(`[REF] ${ctx}: heroSlide references unknown spotId "${sl.spotId}"`);
-    checkLocalPath(sl.photo, `${ctx}#heroSlide.photo`);
+    trackPhoto(sl.photo, `${ctx}#heroSlide.photo`);
   }
   for (const m of data.home?.mosaic || []) {
     if (!spotIds.has(m.spotId)) fail(`[REF] ${ctx}: home.mosaic references unknown spotId "${m.spotId}"`);
   }
   if (data.home?.stay) {
-    checkLocalPath(data.home.stay.photo, `${ctx}#home.stay.photo`);
+    trackPhoto(data.home.stay.photo, `${ctx}#home.stay.photo`);
     if (data.home.stay.spotId && !spotIds.has(data.home.stay.spotId)) {
       fail(`[REF] ${ctx}: home.stay references unknown spotId "${data.home.stay.spotId}"`);
+    }
+  }
+  for (const st of data.home?.stays || []) {
+    trackPhoto(st.photo, `${ctx}#home.stays:${st.city || 'item'}.photo`);
+    if (st.spotId && !spotIds.has(st.spotId)) {
+      fail(`[REF] ${ctx}: home.stays "${st.city}" references unknown spotId "${st.spotId}"`);
     }
   }
 
@@ -117,29 +184,66 @@ function validateTripData(data, relPath, { isTemplate = false } = {}) {
     }
   }
 
+  if (data.map?.center) checkLatLng(data.map.center, `${ctx}#map.center`, { isGsi: isGsiMap });
+  if (Array.isArray(data.map?.routeCoords) && data.map.routeCoords.length > 0) {
+    const segs = Array.isArray(data.map.routeCoords[0]?.[0]) ? data.map.routeCoords : [data.map.routeCoords];
+    segs.forEach((seg, si) => seg.forEach((pt, pi) => checkLatLng(pt, `${ctx}#map.routeCoords[${si}][${pi}]`, { isGsi: isGsiMap })));
+  }
+
   for (const r of data.guide?.matrix?.rows || []) {
     if (r.spotId && !spotIds.has(r.spotId)) {
       fail(`[REF] ${ctx}: guide.matrix row "${r.name}" references unknown spotId "${r.spotId}"`);
     }
   }
   for (const card of data.guide?.discoveries || []) {
-    checkLocalPath(card.photo, `${ctx}#discovery:${card.id}.photo`);
+    trackPhoto(card.photo, `${ctx}#discovery:${card.id}.photo`);
     if (card.spotId && !spotIds.has(card.spotId)) {
       fail(`[REF] ${ctx}: discovery "${card.id}" references unknown spotId "${card.spotId}"`);
     }
   }
-
-  if (data.terrain3d?.scenes) {
-    for (const sc of data.terrain3d.scenes) {
-      if (!Array.isArray(sc.center) || sc.center.length !== 2) {
-        fail(`[SCHEMA] ${ctx}: terrain3d scene "${sc.id}" requires [lng, lat] center`);
+  for (const tip of data.guide?.tips || []) {
+    for (const lnk of tip.links || []) {
+      if (!lnk.label || !lnk.url || !/^(?:https?:|\.\/)/i.test(lnk.url)) {
+        fail(`[SCHEMA] ${ctx}: tip "${tip.title}" has invalid link entry`);
       }
     }
   }
 
+  const has3dScenes = Array.isArray(data.terrain3d?.scenes) && data.terrain3d.scenes.length > 0;
+  if (manifestEntry && Boolean(manifestEntry.has3d) !== has3dScenes) {
+    fail(`[MISMATCH] ${ctx}: manifest.has3d (${manifestEntry.has3d}) !== terrain3d.scenes presence (${has3dScenes})`);
+  }
+  if (has3dScenes) {
+    for (const sc of data.terrain3d.scenes) {
+      checkLngLat(sc.center, `${ctx}#terrain3d.scene:${sc.id}.center`, { isGsi: isGsi3d });
+      if (sc.pin !== null && sc.pin !== undefined) {
+        checkLngLat(sc.pin, `${ctx}#terrain3d.scene:${sc.id}.pin`, { isGsi: isGsi3d });
+      }
+    }
+  }
+  if (Array.isArray(data.terrain3d?.routeCoords) && data.terrain3d.routeCoords.length > 0) {
+    const segs = Array.isArray(data.terrain3d.routeCoords[0]?.[0]) ? data.terrain3d.routeCoords : [data.terrain3d.routeCoords];
+    segs.forEach((seg, si) => seg.forEach((pt, pi) => checkLngLat(pt, `${ctx}#terrain3d.routeCoords[${si}][${pi}]`, { isGsi: isGsi3d })));
+  }
+
   if (!isTemplate) {
-    const themeRel = path.posix.join(path.posix.dirname(relPath), 'theme.css');
+    const tripDir = path.posix.dirname(relPath);
+    const themeRel = path.posix.join(tripDir, 'theme.css');
     if (!exists(themeRel)) fail(`[MISSING] ${ctx}: companion theme file missing (${themeRel})`);
+
+    const photosDir = path.join(ROOT, tripDir, 'assets/photos');
+    if (fs.existsSync(photosDir)) {
+      for (const fname of fs.readdirSync(photosDir)) {
+        const photoRel = path.posix.join(tripDir, 'assets/photos', fname);
+        if (!fs.statSync(path.join(ROOT, photoRel)).isFile()) continue;
+        if (!referencedPhotos.has(photoRel)) {
+          warn(`[UNUSED-ASSET] ${photoRel}: not referenced in ${relPath}`);
+        }
+        if (/\.jpe?g$/i.test(fname) && hasJpegExifGps(photoRel)) {
+          fail(`[EXIF-GPS] ${photoRel}: JPEG contains EXIF GPS metadata`);
+        }
+      }
+    }
   }
 }
 
@@ -163,7 +267,7 @@ if (!exists(manifestPath)) {
       else {
         const tripData = JSON.parse(readText(dataRel));
         if (tripData.id !== item.id) fail(`[MISMATCH] ${dataRel}: id "${tripData.id}" !== manifest "${item.id}"`);
-        validateTripData(tripData, dataRel);
+        validateTripData(tripData, dataRel, { manifestEntry: item });
       }
     }
     if (!ids.has(manifest.defaultTripId)) {
@@ -199,15 +303,25 @@ if (exists('sw.js')) {
 }
 
 // 4. Generic privacy/secret scan (personal denylist loaded only from external env file)
-const TEXT_EXT = new Set(['.html', '.css', '.js', '.mjs', '.json', '.webmanifest', '.md']);
+const TEXT_EXT = new Set(['.html', '.css', '.js', '.mjs', '.json', '.webmanifest', '.md', '.svg', '.txt', '.yml', '.yaml']);
 const GENERIC_PATTERNS = [
-  { name: 'mobile phone', re: /\b0[789]0-\d{4}-\d{4}\b/ },
+  { name: 'mobile phone', re: /(?:\+?81[\s-]?[789]0|0[789]0)[\s-]?\d{4}[\s-]?\d{4}/ },
   { name: 'email address', re: /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/ },
-  { name: 'local home path', re: /\/(?:home|Users)\/[A-Za-z0-9._-]+/ },
-  { name: 'API/OAuth token', re: /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,})\b/ },
-  { name: 'domestic flight number', re: /\b(?:JAL|ANA|NH|JL)\s?\d{2,4}\b/ }
+  { name: 'local Unix home path', re: /\/(?:home|Users)\/[A-Za-z0-9._-]+/ },
+  { name: 'local Windows user path', re: /[A-Za-z]:\\Users\\[A-Za-z0-9._-]+/ },
+  { name: 'API/OAuth/Cloud token', re: /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,}|pk\.eyJ[A-Za-z0-9._-]+|AKIA[0-9A-Z]{16})\b/ },
+  { name: 'flight number (major/LCC)', re: /\b(?:JAL|ANA|NH|JL|MM|MU|FM|VY|W4)\s?\d{2,4}\b/ },
+  { name: 'flight number (EU carrier)', re: /\b(?:AF|LH|BA|LX|AZ|IB|KL|AY|EK|QR|TK|FR|U2)\s+\d{2,4}\b/ },
+  { name: 'private site/list URL', re: /(?:chatgpt\.site|google\.com\/maps\/placelists|!11m2!2s)/i }
 ];
-const GENERIC_SENSITIVE_TERMS = ['予約番号', '領収書', 'クレジットカード明細', 'デビット明細'];
+const GENERIC_SENSITIVE_TERMS = [
+  '予約番号', '予約確認番号', '確認番号', '領収書', 'クレジットカード明細', 'デビット明細', '座席番号',
+  'booking reference', 'confirmation code', 'e-ticket'
+];
+const GENERIC_SENSITIVE_PATTERNS = [
+  { name: 'PNR code reference', re: /\bpnr\b\s*[:：#]?/i },
+  { name: 'booking/confirmation code value', re: /(?:予約確認コード|予約コード)\s*[:：]\s*[A-Za-z0-9]{4,}/ }
+];
 
 const extraDenylistTerms = [];
 const extraFile = process.env.TP_EXTRA_DENYLIST_FILE;
@@ -216,36 +330,57 @@ if (extraFile) {
     fail(`[CONFIG] TP_EXTRA_DENYLIST_FILE not found: ${extraFile}`);
   } else {
     for (const raw of fs.readFileSync(extraFile, 'utf8').split(/\r?\n/)) {
-      const line = raw.trim();
+      const line = raw.trim().normalize('NFKC').toLowerCase();
       if (line && !line.startsWith('#')) extraDenylistTerms.push(line);
     }
   }
 }
 
-for (const rel of walkFiles(ROOT)) {
+for (const rawRel of walkFiles(ROOT)) {
+  const rel = rawRel.replaceAll(path.sep, '/');
   const ext = path.extname(rel).toLowerCase();
   if (!TEXT_EXT.has(ext)) continue;
   const content = readText(rel);
+  const norm = content.normalize('NFKC').toLowerCase();
+  const isVendor = rel.startsWith('assets/vendor/');
 
   if (rel !== 'scripts/validate-trips.mjs') {
-    for (const p of GENERIC_PATTERNS) {
-      if (p.re.test(content)) fail(`[PII/LEAK] ${rel}: matched ${p.name} pattern`);
-    }
-    for (const term of GENERIC_SENSITIVE_TERMS) {
-      if (content.includes(term)) fail(`[PII/LEAK] ${rel}: contains sensitive term "${term}"`);
+    if (!isVendor) {
+      for (const p of GENERIC_PATTERNS) {
+        if (p.re.test(content)) fail(`[PII/LEAK] ${rel}: matched ${p.name} pattern`);
+      }
+      for (const term of GENERIC_SENSITIVE_TERMS) {
+        if (norm.includes(term.normalize('NFKC').toLowerCase())) {
+          fail(`[PII/LEAK] ${rel}: contains sensitive term "${term}"`);
+        }
+      }
+      for (const sp of GENERIC_SENSITIVE_PATTERNS) {
+        if (sp.re.test(content)) fail(`[PII/LEAK] ${rel}: matched ${sp.name}`);
+      }
     }
     for (const term of extraDenylistTerms) {
-      if (content.includes(term)) fail(`[PII/DENYLIST] ${rel}: matched external denylist entry`);
+      if (norm.includes(term)) fail(`[PII/DENYLIST] ${rel}: matched external denylist entry`);
     }
   }
 
   if (ext === '.html') {
-    for (const m of content.matchAll(/\b(?:href|src)\s*=\s*["'](\/[^/"'][^"']*)["']/gi)) {
-      fail(`[ROOT-PATH] ${rel}: attribute uses root-relative path "${m[1]}"`);
+    for (const m of content.matchAll(/\b(?:href|src)\s*=\s*["']([^"']+)["']/gi)) {
+      const val = m[1];
+      if (/^\/[^/]/.test(val)) {
+        fail(`[ROOT-PATH] ${rel}: attribute uses root-relative path "${val}"`);
+      } else if (isLocalRef(val)) {
+        checkLocalPath(val, `${rel}#attr`);
+      }
     }
   }
 
-  if (ext === '.css') {
+  if ((ext === '.js' || ext === '.mjs') && !isVendor && rel !== 'scripts/validate-trips.mjs') {
+    for (const m of content.matchAll(/\b(?:fetch|import)\s*\(\s*["'](\/(?:core|trips|assets|index|3d|sw)[^"']*)["']/g)) {
+      fail(`[ROOT-PATH] ${rel}: root-relative runtime path "${m[1]}"`);
+    }
+  }
+
+  if (ext === '.css' && !isVendor) {
     if (content.includes('--ymg-')) fail(`[CSS] ${rel}: legacy --ymg- token still present`);
     if (content.includes('.hours-table')) fail(`[CSS] ${rel}: legacy duplicate .hours-table selector present`);
     for (const m of content.matchAll(/url\(\s*["']?(\/[^/"')][^"')]*)["']?\s*\)/gi)) {
@@ -266,6 +401,6 @@ if (errors.length) {
 }
 
 console.log(
-  `Validation PASSED: schema, references, relative paths, assets, CSS hygiene, and privacy checks are clean.` +
+  `Validation PASSED: schema, references, relative paths, assets, EXIF GPS, CSS hygiene, and privacy checks are clean.` +
     (extraDenylistTerms.length ? ` (extra denylist entries checked: ${extraDenylistTerms.length})` : '')
 );

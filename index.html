@@ -2,7 +2,7 @@
 <html lang="ja" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Travel Portal</title>
   <meta name="description" content="旅行プラン・地図・3D地形・現地ガイドをまとめたマルチトリップ旅行ポータル">
   <meta name="theme-color" content="#0B3C5D">
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.min.css">
   <link rel="stylesheet" href="./core/tokens.css">
   <link id="trip-theme-css" rel="stylesheet">
   <link rel="stylesheet" href="./core/app.css">
@@ -74,7 +74,7 @@
     </nav>
   </div>
 
-  <div class="sheet-backdrop" id="sheet-backdrop" role="dialog" aria-modal="true">
+  <div class="sheet-backdrop" id="sheet-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="sheet-panel">
       <div class="sheet-handle"></div>
       <div id="sheet-content"></div>
@@ -83,7 +83,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="./assets/vendor/leaflet/leaflet.min.js"></script>
   <script type="module" src="./core/app.js"></script>
 </body>
 </html>

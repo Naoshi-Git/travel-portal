@@ -1,7 +1,23 @@
 /* ==========================================================================
    Travel Portal Core — Data-Driven Multi-Trip Terrain Engine (MapLibre GL)
    Supports GSI Japan DEM5A/10B tiles & AWS Terrarium DEM for overseas trips
+   with per-scene exaggeration, MultiLineString routes, dynamic attribution,
+   long-distance transition guard, and WebGL error fallback
    ========================================================================== */
+
+import { prefersReducedMotion } from './utils.js';
+
+function haversineKmLngLat(a, b) {
+  const R = 6371;
+  const dLat = ((b[1] - a[1]) * Math.PI) / 180;
+  const dLon = ((b[0] - a[0]) * Math.PI) / 180;
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((a[1] * Math.PI) / 180) *
+      Math.cos((b[1] * Math.PI) / 180) *
+      Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
 
 let flatSeaTilePromise = null;
 function getFlatSeaTile() {
@@ -44,8 +60,9 @@ function registerGsiDemProtocol() {
     }
     if (!blob) return { data: await getFlatSeaTile() };
 
+    let bmp = null;
     try {
-      const bmp = await createImageBitmap(blob);
+      bmp = await createImageBitmap(blob);
       const canvas = document.createElement('canvas');
       canvas.width = bmp.width;
       canvas.height = bmp.height;
@@ -67,6 +84,8 @@ function registerGsiDemProtocol() {
       return { data: await outBlob.arrayBuffer() };
     } catch {
       return { data: await getFlatSeaTile() };
+    } finally {
+      if (bmp && typeof bmp.close === 'function') bmp.close();
     }
   });
 }
@@ -101,22 +120,34 @@ function showFallback(tripId, message) {
   document.body.appendChild(el);
 }
 
+function getCreditText(cfg, isAerial) {
+  const isAws = cfg.terrainSource === 'aws-terrarium';
+  if (isAws) {
+    return isAerial
+      ? (cfg.credit || 'Elevation: AWS Terrain Tiles (Terrarium) · Imagery: Esri · MapLibre GL')
+      : 'Elevation: AWS Terrain Tiles (Terrarium) · Map: © OpenStreetMap contributors · MapLibre GL';
+  }
+  return isAerial
+    ? (cfg.credit || '標高・航空写真: 国土地理院（地理院タイル） · MapLibre GL')
+    : '標高・標準地図: 国土地理院（地理院タイル DEM / pale） · MapLibre GL';
+}
+
 function buildMapStyle(cfg) {
   const isAws = cfg.terrainSource === 'aws-terrarium';
-  const exag = cfg.exaggeration ?? 1.6;
+  const exag = cfg.scenes?.[0]?.exaggeration ?? cfg.exaggeration ?? 1.6;
   const sources = isAws
     ? {
         'base-photo': {
           type: 'raster',
           tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
           tileSize: 256,
-          maxzoom: 18
+          maxzoom: 17
         },
         'base-pale': {
           type: 'raster',
           tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
           tileSize: 256,
-          maxzoom: 19
+          maxzoom: 18
         },
         'terrain-dem': {
           type: 'raster-dem',
@@ -166,6 +197,14 @@ function buildMapStyle(cfg) {
   };
 }
 
+function buildRouteGeoJson(raw) {
+  const isMulti = Array.isArray(raw[0]?.[0]);
+  if (isMulti) {
+    return { type: 'Feature', geometry: { type: 'MultiLineString', coordinates: raw } };
+  }
+  return { type: 'Feature', geometry: { type: 'LineString', coordinates: raw } };
+}
+
 async function boot3d() {
   let manifest;
   try {
@@ -208,26 +247,35 @@ async function boot3d() {
   document.getElementById('preload-sub').textContent = cfg.loadingSub || '標高タイル × 航空写真';
   document.getElementById('hud-title').textContent = cfg.hudTitle || `${trip.meta?.brand || tripId} 3D`;
   document.getElementById('hud-sub').textContent = cfg.hudSub || '標高 × 航空写真';
-  document.getElementById('credit-3d').textContent = cfg.credit || 'MapLibre GL';
+  const creditEl = document.getElementById('credit-3d');
+  if (creditEl) creditEl.textContent = getCreditText(cfg, true);
 
   const scenes = cfg.scenes;
   let activeId = scenes[0].id;
   document.getElementById('cap-name').textContent = scenes[0].name;
   document.getElementById('cap-desc').textContent = scenes[0].desc || 'ドラッグで角度・回転を操作できます';
 
-  const exag = cfg.exaggeration ?? 1.6;
+  const defaultExag = scenes[0].exaggeration ?? cfg.exaggeration ?? 1.6;
   const exagRange = document.getElementById('exag-range');
   const exagVal = document.getElementById('exag-val');
-  if (exagRange) exagRange.value = String(exag);
-  if (exagVal) exagVal.textContent = `${exag.toFixed(1)}x`;
+  let userOverrodeExag = false;
+  if (exagRange) {
+    exagRange.min = String(cfg.exaggerationMin ?? 0.8);
+    exagRange.max = String(cfg.exaggerationMax ?? 2.8);
+    exagRange.step = '0.1';
+    exagRange.value = String(defaultExag);
+  }
+  if (exagVal) exagVal.textContent = `${defaultExag.toFixed(1)}x`;
 
   const pillsRoot = document.getElementById('spot-pills');
   pillsRoot.innerHTML = '';
   scenes.forEach((s) => {
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = `spot-pill ${s.id === activeId ? 'is-active' : ''}`;
     btn.dataset.scene = s.id;
     btn.textContent = s.label;
+    btn.setAttribute('aria-pressed', s.id === activeId ? 'true' : 'false');
     pillsRoot.appendChild(btn);
   });
 
@@ -278,6 +326,7 @@ async function boot3d() {
   });
   const stopOrbit = () => { if (orbitFrame) cancelAnimationFrame(orbitFrame); orbitFrame = null; };
   const smoothOrbit = (deltaDeg, durationMs, token) => new Promise((resolve) => {
+    if (prefersReducedMotion()) { resolve(true); return; }
     stopOrbit();
     const start = map.getBearing();
     const t0 = performance.now();
@@ -299,30 +348,70 @@ async function boot3d() {
     if (btn) { btn.classList.remove('is-active'); btn.textContent = '▶ 自動周遊'; }
     setStatus('FREE EXPLORE');
   };
+  const applySceneExaggeration = (sc) => {
+    if (userOverrodeExag) return;
+    const nextExag = sc.exaggeration ?? cfg.exaggeration ?? 1.6;
+    if (exagRange) exagRange.value = String(nextExag);
+    if (exagVal) exagVal.textContent = `${nextExag.toFixed(1)}x`;
+    try { map.setTerrain({ source: 'terrain-dem', exaggeration: nextExag }); } catch {}
+  };
   const updateSceneUi = (sc) => {
     activeId = sc.id;
-    document.querySelectorAll('.spot-pill').forEach((p) => p.classList.toggle('is-active', p.dataset.scene === sc.id));
+    document.querySelectorAll('.spot-pill').forEach((p) => {
+      const active = p.dataset.scene === sc.id;
+      p.classList.toggle('is-active', active);
+      p.setAttribute('aria-pressed', active ? 'true' : 'false');
+      if (active) p.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+    });
     document.getElementById('cap-name').textContent = sc.name;
     document.getElementById('cap-desc').textContent = sc.desc || '';
+    applySceneExaggeration(sc);
   };
+
+  function navigateToScene(sc, { isFinale = false } = {}) {
+    const cur = map.getCenter();
+    const distKm = haversineKmLngLat([cur.lng, cur.lat], sc.center);
+    if (prefersReducedMotion()) {
+      map.jumpTo({ center: sc.center, zoom: sc.zoom, pitch: sc.pitch, bearing: sc.bearing });
+      return 100;
+    }
+    if (distKm >= 1200) {
+      map.jumpTo({ center: sc.center, zoom: sc.zoom, pitch: sc.pitch, bearing: sc.bearing });
+      return 150;
+    }
+    if (distKm >= 250) {
+      map.easeTo({ center: sc.center, zoom: sc.zoom, pitch: sc.pitch, bearing: sc.bearing, duration: 1350, essential: true });
+      return 1550;
+    }
+    map.flyTo({
+      center: sc.center,
+      zoom: sc.zoom,
+      pitch: sc.pitch,
+      bearing: sc.bearing,
+      curve: isFinale ? 1.45 : 1.75,
+      duration: isFinale ? 2800 : 2400,
+      essential: true
+    });
+    return isFinale ? 3100 : 2700;
+  }
 
   async function flyToScene(id, { withOrbit = true } = {}) {
     stopTour();
     const myRun = ++tourRunId;
     const sc = scenes.find((s) => s.id === id) || scenes[0];
     updateSceneUi(sc);
-    setStatus('FLYING TO SPOT...');
-    map.flyTo({ center: sc.center, zoom: sc.zoom, pitch: sc.pitch, bearing: sc.bearing, curve: 1.75, duration: 2400, essential: true });
-    await waitMoveEnd(2700);
+    setStatus('MOVING TO SPOT...');
+    const waitMs = navigateToScene(sc);
+    if (waitMs > 200) await waitMoveEnd(waitMs);
     if (myRun !== tourRunId) return;
     setStatus('RENDERING HIGH-RES...');
     await waitTiles(1100);
     if (myRun !== tourRunId) return;
-    if (withOrbit) {
+    if (withOrbit && !prefersReducedMotion()) {
       setStatus('3D ORBIT');
       await smoothOrbit(sc.orbitDelta ?? 30, 4200, myRun);
-      if (myRun === tourRunId) setStatus('FREE EXPLORE');
     }
+    if (myRun === tourRunId) setStatus('FREE EXPLORE');
   }
 
   async function runTour() {
@@ -335,39 +424,71 @@ async function boot3d() {
     for (let i = 0; i < scenes.length; i++) {
       if (myRun !== tourRunId) return;
       const sc = scenes[i];
-      const isFinale = i === scenes.length - 1;
+      const isFinale = scenes.length > 1 && i === scenes.length - 1;
       updateSceneUi(sc);
-      setStatus(isFinale ? 'FINALE PULLBACK' : `TOUR ${i + 1} / ${Math.max(1, scenes.length - 1)} · FLYING`);
-      map.flyTo({ center: sc.center, zoom: sc.zoom, pitch: sc.pitch, bearing: sc.bearing, curve: isFinale ? 1.45 : 1.85, duration: isFinale ? 3000 : 2800, essential: true });
-      await waitMoveEnd(3300);
+      setStatus(
+        isFinale
+          ? 'FINALE PULLBACK'
+          : scenes.length === 1
+            ? 'PANORAMA VIEW'
+            : `TOUR ${i + 1} / ${scenes.length} · FLYING`
+      );
+      const waitMs = navigateToScene(sc, { isFinale });
+      if (waitMs > 200) await waitMoveEnd(waitMs);
       if (myRun !== tourRunId) return;
       setStatus('HIGH-RES TILES...');
       await waitTiles(1300);
       await sleep(250);
       if (myRun !== tourRunId) return;
-      setStatus(isFinale ? 'PANORAMA ORBIT' : `TOUR ${i + 1} / ${Math.max(1, scenes.length - 1)} · ORBIT`);
-      const ok = await smoothOrbit(sc.orbitDelta ?? 30, isFinale ? 3600 : 4000, myRun);
-      if (!ok || myRun !== tourRunId) return;
+      if (!prefersReducedMotion()) {
+        setStatus(isFinale ? 'PANORAMA ORBIT' : `TOUR ${i + 1} / ${scenes.length} · ORBIT`);
+        const ok = await smoothOrbit(sc.orbitDelta ?? 30, isFinale ? 3600 : 3800, myRun);
+        if (!ok || myRun !== tourRunId) return;
+      } else {
+        await sleep(1400);
+      }
     }
     if (myRun === tourRunId) stopTour();
   }
 
+  let tileErrNotified = false;
+  map.on('error', (ev) => {
+    const msg = String(ev?.error?.message || '');
+    if (/webgl|context/i.test(msg)) {
+      showFallback(tripId, 'WebGL 描画中にエラーが発生したため、3D表示を停止しました。2Dマップをご利用ください。');
+    } else if (!tileErrNotified) {
+      tileErrNotified = true;
+      setStatus('一部タイル読込待機中');
+    }
+  });
+
+  map.getCanvas().addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    showFallback(tripId, 'WebGL コンテキストが失われました。ページを再読み込みするか、2Dマップをご利用ください。');
+  });
+
   map.on('load', async () => {
-    if (Array.isArray(cfg.routeCoords) && cfg.routeCoords.length > 1) {
-      map.addSource('trip-route', {
-        type: 'geojson',
-        data: { type: 'Feature', geometry: { type: 'LineString', coordinates: cfg.routeCoords } }
-      });
-      map.addLayer({
-        id: 'trip-route-line',
-        type: 'line',
-        source: 'trip-route',
-        paint: { 'line-color': cfg.accent || '#38bdf8', 'line-width': 4, 'line-opacity': 0.92, 'line-dasharray': [2, 1.4] }
-      });
+    if (Array.isArray(cfg.routeCoords) && cfg.routeCoords.length > 0) {
+      const hasValidSeg = Array.isArray(cfg.routeCoords[0]?.[0])
+        ? cfg.routeCoords.some((seg) => seg.length > 1)
+        : cfg.routeCoords.length > 1;
+      if (hasValidSeg) {
+        map.addSource('trip-route', {
+          type: 'geojson',
+          data: buildRouteGeoJson(cfg.routeCoords)
+        });
+        map.addLayer({
+          id: 'trip-route-line',
+          type: 'line',
+          source: 'trip-route',
+          paint: { 'line-color': cfg.accent || '#38bdf8', 'line-width': 4, 'line-opacity': 0.92, 'line-dasharray': [2, 1.4] }
+        });
+      }
     }
 
     scenes.filter((s) => Array.isArray(s.pin)).forEach((s) => {
-      const el = document.createElement('div');
+      const el = document.createElement('button');
+      el.type = 'button';
       el.className = `pin-3d ${s.must ? 'is-must' : ''}`;
       el.textContent = s.label;
       el.addEventListener('click', () => flyToScene(s.id));
@@ -376,10 +497,14 @@ async function boot3d() {
 
     await waitTiles(1800);
     document.getElementById('preload-veil')?.classList.add('is-hidden');
-    const initRun = ++tourRunId;
-    setStatus(`3D ORBIT · ${scenes[0].label}`);
-    await smoothOrbit(scenes[0].orbitDelta ?? 30, 5200, initRun);
-    if (initRun === tourRunId) setStatus('FREE EXPLORE');
+    if (!prefersReducedMotion()) {
+      const initRun = ++tourRunId;
+      setStatus(`3D ORBIT · ${scenes[0].label}`);
+      await smoothOrbit(scenes[0].orbitDelta ?? 30, 5200, initRun);
+      if (initRun === tourRunId) setStatus('FREE EXPLORE');
+    } else {
+      setStatus('FREE EXPLORE');
+    }
   });
 
   setTimeout(() => document.getElementById('preload-veil')?.classList.add('is-hidden'), 4200);
@@ -402,8 +527,10 @@ async function boot3d() {
     map.setLayoutProperty('layer-photo', 'visibility', isAerial ? 'visible' : 'none');
     map.setLayoutProperty('layer-pale', 'visibility', isAerial ? 'none' : 'visible');
     e.currentTarget.textContent = isAerial ? '航空写真' : '標準地図';
+    if (creditEl) creditEl.textContent = getCreditText(cfg, isAerial);
   });
   exagRange?.addEventListener('input', (e) => {
+    userOverrodeExag = true;
     const v = Number(e.target.value);
     if (exagVal) exagVal.textContent = `${v.toFixed(1)}x`;
     map.setTerrain({ source: 'terrain-dem', exaggeration: v });

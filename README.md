@@ -18,16 +18,20 @@ GitHub Pages のサブパス配信（リポジトリ改名や任意パス配備�
 │   ├── tokens.css              # 共通デザイントークン（--tp-* テーマ変数）
 │   ├── app.css                 # レイアウト・コンポーネント CSS
 │   ├── 3d.css                  # 3D 地形 HUD スタイル
+│   ├── utils.js                # 共通ユーティリティ（esc / safeHref / reduced-motion）
 │   ├── app.js                  # ポータル切替・ホーム・予定・ボトムシート制御
-│   ├── map.js                  # Leaflet マップ（GSI / OSM+Esri 両対応）
-│   ├── guide.js                # 画像ビューア・早見表・発見カード・実用メモ
-│   ├── pwa.js                  # PWA 導入ガイド・SW 登録・更新ヘルパー
-│   └── 3d.js                   # 3D 地形エンジン（GSI DEM / AWS Terrarium 両対応）
-├── assets/icons/               # 共通アイコン
+│   ├── map.js                  # Leaflet マップ（GSI / Esri+OSM・地域フィルタ対応）
+│   ├── guide.js                # 画像ビューア・早見表・発見カード・フィルタ付き実用メモ
+│   ├── pwa.js                  # PWA 導入ガイド・SW 登録・オンライン疎通確認付き更新
+│   └── 3d.js                   # 3D 地形エンジン（GSI DEM / AWS Terrarium・シーン別誇張）
+├── assets/
+│   ├── icons/                  # 共通中立アイコン（コンパス・航路モチーフ）
+│   └── vendor/leaflet/         # オフライン動作向け同梱 Leaflet 1.9.4
 ├── trips/
 │   ├── manifest.json           # 旅行レジストリ
 │   ├── yamaguchi-2026/         # 山口編（v10 相当・るるぶビューア・3D 地形）
 │   ├── akita-2026/             # 秋田編 PoC（5泊6日・318km ドライブ・3D 地形）
+│   ├── europe-2026/            # 欧州編 PoC（7カ国13都市＋バチカン・国際タイル・Terrarium 3D）
 │   └── _template/              # 新規旅行テンプレート（欧州編・多都市対応）
 └── scripts/
     └── validate-trips.mjs      # スキーマ・相対パス・実在・個人情報混入検証
@@ -48,6 +52,7 @@ GitHub Pages のサブパス配信（リポジトリ改名や任意パス配備�
 - `./` : デフォルト旅行（または前回表示した旅行）を表示
 - `./?trip=yamaguchi-2026` : 山口編を直接表示
 - `./?trip=akita-2026` : 秋田編を直接表示
+- `./?trip=europe-2026` : 欧州編を直接表示
 - `./?view=portal` : 起動直後に旅行切替ポータルシートを開く
 - `./3d.html?trip=<trip-id>` : 指定した旅行の 3D 地形ビューを開く
 
