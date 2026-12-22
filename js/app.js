@@ -1,5 +1,5 @@
 /* ==========================================================================
-   YAMAGUCHI 2026–27 — Interactive Mobile-First SPA Controller (v3)
+   YAMAGUCHI 2026–27 — Interactive Mobile-First SPA Controller (v4)
    ========================================================================== */
 
 import {
@@ -65,7 +65,7 @@ const state = {
   mapLayer: 'pale', // pale | photo
   selectedSpotId: null,
   userLoc: null,
-  rurubuChapterId: 'all',
+  rurubuChapterId: 'tsunoshima',
   openDiscoveryId: null,
   checklist: loadJson(STORAGE_KEYS.checklist, {}),
   pwaDismissed: loadJson(STORAGE_KEYS.pwaDismissed, false)
@@ -147,7 +147,7 @@ function toggleTheme() {
   showToast(next === 'dark' ? 'ダークテーマ' : 'ライトテーマ');
 }
 
-/* ---- Opening Splash (Single-Stroke Edge Trace -> Edge Flash -> Smooth Fade) ---- */
+/* ---- Opening Splash (100% Cross-Browser Native SVG Glow + JS-Driven Stroke Trace) ---- */
 function renderSplash(forceShow = false) {
   const root = document.getElementById('splash-root');
   if (!root) return;
@@ -156,31 +156,81 @@ function renderSplash(forceShow = false) {
     <div class="opening-splash" id="opening-splash" role="button" tabindex="0" aria-label="山口ポータルを開始">
       <div class="splash-stage">
         <svg class="splash-svg" viewBox="22 20 178 136" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path class="splash-edge-glow" id="splash-edge-glow" d="${YAMAGUCHI_MAINLAND_PATH}" />
+          <defs>
+            <filter id="ymg-edge-glow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="2.8" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <path class="splash-edge-glow" id="splash-edge-glow" d="${YAMAGUCHI_MAINLAND_PATH}" filter="url(#ymg-edge-glow)" />
           <path class="splash-edge-core" id="splash-edge-core" d="${YAMAGUCHI_MAINLAND_PATH}" />
         </svg>
-        <div class="splash-copy">
+        <div class="splash-copy" id="splash-copy">
           <div class="splash-kicker">DISCOVER YAMAGUCHI</div>
           <h1 class="splash-title">新発見、山口</h1>
         </div>
       </div>
-      <div class="splash-bottom">
+      <div class="splash-bottom" id="splash-bottom">
         <div class="splash-date-pill">2026.12.31 – 2027.01.01</div>
         <div class="splash-skip">タップでスキップ</div>
       </div>
     </div>
   `;
 
-  // Set exact SVG stroke length so the one-stroke trace completes accurately
+  const splashEl = document.getElementById('opening-splash');
   const corePath = document.getElementById('splash-edge-core');
   const glowPath = document.getElementById('splash-edge-glow');
+  const copyEl = document.getElementById('splash-copy');
+  const bottomEl = document.getElementById('splash-bottom');
+
+  // Drive stroke drawing explicitly in JS so PC Chrome/Edge/Safari & iOS Safari behave identically
   if (corePath && typeof corePath.getTotalLength === 'function') {
     const len = Math.ceil(corePath.getTotalLength()) + 4;
-    corePath.style.setProperty('--path-len', String(len));
-    if (glowPath) glowPath.style.setProperty('--path-len', String(len));
+    [corePath, glowPath].forEach((p) => {
+      if (!p) return;
+      p.style.strokeDasharray = `${len}`;
+      p.style.strokeDashoffset = `${len}`;
+    });
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        // 1. Crisp one-stroke trace (0ms -> 1080ms)
+        if (typeof corePath.animate === 'function') {
+          corePath.animate(
+            [{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
+            { duration: 1080, easing: 'cubic-bezier(0.32, 0, 0.16, 1)', fill: 'forwards' }
+          );
+          glowPath?.animate(
+            [{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
+            { duration: 1080, easing: 'cubic-bezier(0.32, 0, 0.16, 1)', fill: 'forwards' }
+          );
+          // 2. Refined luminous edge pulse right as stroke closes (960ms -> 1860ms)
+          glowPath?.animate(
+            [
+              { opacity: 0.12 },
+              { opacity: 0.85, offset: 0.35 },
+              { opacity: 0.36 }
+            ],
+            { duration: 900, delay: 960, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+          );
+        } else {
+          corePath.style.transition = 'stroke-dashoffset 1.08s cubic-bezier(0.32, 0, 0.16, 1)';
+          corePath.style.strokeDashoffset = '0';
+          if (glowPath) {
+            glowPath.style.transition = 'stroke-dashoffset 1.08s cubic-bezier(0.32, 0, 0.16, 1), opacity 0.6s ease 0.95s';
+            glowPath.style.strokeDashoffset = '0';
+            glowPath.style.opacity = '0.45';
+          }
+        }
+        setTimeout(() => copyEl?.classList.add('is-visible'), 520);
+        setTimeout(() => bottomEl?.classList.add('is-visible'), 820);
+      });
+    });
   }
 
-  const splashEl = document.getElementById('opening-splash');
   const dismiss = () => {
     clearTimeout(splashTimer);
     splashEl?.classList.add('is-hidden');
@@ -191,11 +241,83 @@ function renderSplash(forceShow = false) {
   });
 
   clearTimeout(splashTimer);
-  splashTimer = setTimeout(dismiss, forceShow ? 2600 : 2350);
+  splashTimer = setTimeout(dismiss, forceShow ? 2350 : 2150);
+}
+
+/* ---- Interactive Touch-Draggable Bottom Sheet (Google Maps Physics) ---- */
+function initSheetTouchDrag() {
+  const backdrop = document.getElementById('sheet-backdrop');
+  const panel = backdrop?.querySelector('.sheet-panel');
+  if (!backdrop || !panel || panel.dataset.dragBound) return;
+  panel.dataset.dragBound = '1';
+
+  let startY = 0;
+  let currentY = 0;
+  let startTime = 0;
+  let dragging = false;
+
+  panel.addEventListener(
+    'touchstart',
+    (e) => {
+      if (panel.scrollTop > 2) return;
+      startY = e.touches[0].clientY;
+      currentY = 0;
+      startTime = Date.now();
+      dragging = true;
+    },
+    { passive: true }
+  );
+
+  panel.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!dragging) return;
+      const dy = e.touches[0].clientY - startY;
+      if (dy <= 0) {
+        if (currentY > 0) {
+          currentY = 0;
+          panel.style.transform = '';
+          backdrop.style.opacity = '';
+        }
+        return;
+      }
+      currentY = dy;
+      panel.classList.add('is-dragging');
+      panel.style.transform = `translateY(${dy}px)`;
+      const ratio = Math.max(0.15, 1 - dy / 340);
+      backdrop.style.opacity = String(ratio);
+    },
+    { passive: true }
+  );
+
+  const finishDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    panel.classList.remove('is-dragging');
+    const dt = Math.max(1, Date.now() - startTime);
+    const velocity = currentY / dt; // px/ms
+
+    if (currentY > 92 || (currentY > 36 && velocity > 0.45)) {
+      panel.style.transform = 'translateY(100%)';
+      backdrop.style.opacity = '0';
+      setTimeout(() => {
+        closeSheet();
+        panel.style.transform = '';
+        backdrop.style.opacity = '';
+      }, 240);
+    } else {
+      panel.style.transform = '';
+      backdrop.style.opacity = '';
+    }
+    currentY = 0;
+  };
+
+  panel.addEventListener('touchend', finishDrag, { passive: true });
+  panel.addEventListener('touchcancel', finishDrag, { passive: true });
 }
 
 /* ---- Unified Google Maps–Style Spot Detail Sheet ---- */
-function openSpotSheet(spotId) {
+function openSpotSheet(spotId, { fromMap = false } = {}) {
   const spot = SPOTS.find((s) => s.id === spotId);
   if (!spot) return;
 
@@ -204,7 +326,8 @@ function openSpotSheet(spotId) {
     : null;
   const catLabel = CATEGORY_LABELS[spot.category] || 'スポット';
 
-  openSheet(`
+  openSheet(
+    `
     <div class="gm-header">
       <h2 class="gm-title">${esc(spot.name)}</h2>
       <div class="gm-header-actions">
@@ -231,9 +354,11 @@ function openSpotSheet(spotId) {
       <a class="gm-pill gm-pill-primary" href="${googleMapsUrl(spot)}" target="_blank" rel="noopener">
         ${SVG_ICONS.directions}経路
       </a>
-      <button class="gm-pill gm-pill-soft" id="sheet-go-map">
-        ${SVG_ICONS.pin}マップ
-      </button>
+      ${
+        !fromMap
+          ? `<button class="gm-pill gm-pill-soft" id="sheet-go-map">${SVG_ICONS.pin}マップ</button>`
+          : ''
+      }
       <a class="gm-pill gm-pill-soft" href="${esc(spot.rurubuUrl)}" target="_blank" rel="noopener">
         ${SVG_ICONS.book}るるぶ ${esc(spot.rurubuPage)}
       </a>
@@ -261,7 +386,18 @@ function openSpotSheet(spotId) {
           : ''
       }
     </div>
-  `);
+  `,
+    { mapMode: fromMap }
+  );
+
+  // If opened on the Map tab, smoothly center the pin in the visible upper portion above the sheet!
+  if (fromMap && leafletMap) {
+    const targetZoom = Math.max(leafletMap.getZoom(), 13);
+    const pt = leafletMap.project([spot.lat, spot.lng], targetZoom);
+    const offsetY = Math.round(window.innerHeight * 0.22);
+    const shifted = leafletMap.unproject([pt.x, pt.y + offsetY], targetZoom);
+    leafletMap.flyTo(shifted, targetZoom, { duration: 0.55 });
+  }
 
   document.getElementById('sheet-close-btn')?.addEventListener('click', closeSheet);
   document.getElementById('sheet-share-btn')?.addEventListener('click', async () => {
@@ -279,11 +415,7 @@ function openSpotSheet(spotId) {
   document.getElementById('sheet-go-map')?.addEventListener('click', () => {
     closeSheet();
     state.selectedSpotId = spot.id;
-    if (state.tab === 'map') {
-      focusMapSpot(spot.id, { openDetail: false });
-    } else {
-      switchTab('map');
-    }
+    switchTab('map');
   });
 }
 
@@ -297,7 +429,8 @@ function openPwaSheet() {
     desktop: 'PC / プレビュー'
   }[env];
 
-  openSheet(`
+  openSheet(
+    `
     <div class="gm-header" style="margin-bottom:8px;">
       <h2 class="gm-title" style="font-size:17px;">ホーム画面に追加（PWA）</h2>
       <div class="gm-header-actions">
@@ -310,7 +443,9 @@ function openPwaSheet() {
       <button class="t3-btn t3-btn-secondary" id="btn-replay-splash">オープニング再生</button>
       <button class="t3-btn t3-btn-secondary" id="btn-clear-cache">キャッシュ更新</button>
     </div>
-  `);
+  `,
+    { mapMode: false }
+  );
 
   document.getElementById('sheet-close-btn')?.addEventListener('click', closeSheet);
   document.getElementById('btn-replay-splash')?.addEventListener('click', () => {
@@ -324,16 +459,25 @@ function openPwaSheet() {
   });
 }
 
-function openSheet(innerHtml) {
+function openSheet(innerHtml, { mapMode = false } = {}) {
   const backdrop = document.getElementById('sheet-backdrop');
   const content = document.getElementById('sheet-content');
+  const panel = backdrop?.querySelector('.sheet-panel');
   if (!backdrop || !content) return;
+  if (panel) {
+    panel.scrollTop = 0;
+    panel.style.transform = '';
+  }
+  backdrop.style.opacity = '';
+  backdrop.classList.toggle('is-map-sheet', mapMode);
   content.innerHTML = innerHtml;
   backdrop.classList.add('is-open');
 }
 
 function closeSheet() {
-  document.getElementById('sheet-backdrop')?.classList.remove('is-open');
+  const backdrop = document.getElementById('sheet-backdrop');
+  if (!backdrop) return;
+  backdrop.classList.remove('is-open');
 }
 
 /* ---- Hero Carousel Helpers ---- */
@@ -625,11 +769,34 @@ function renderPlan() {
   `;
 }
 
-/* ---- View 3: Full-Bleed Interactive Map ---- */
+/* ---- View 3: Zero-Flicker Full-Bleed Interactive Map ---- */
 function getFilteredSpots() {
   if (state.mapFilter === 'all') return SPOTS;
   if (state.mapFilter === 'must') return SPOTS.filter((s) => s.must);
   return SPOTS.filter((s) => s.category === state.mapFilter);
+}
+
+function buildMapCarouselHtml(spots) {
+  return spots
+    .map((s) => {
+      const dist = state.userLoc
+        ? `現在地から ${haversineKm(state.userLoc.lat, state.userLoc.lng, s.lat, s.lng).toFixed(1)} km`
+        : `12/31 ${s.hours1231}`;
+      return `
+        <div class="map-spot-chip ${s.id === state.selectedSpotId ? 'is-selected' : ''}" data-focus-spot="${s.id}" role="button" tabindex="0">
+          <img src="${esc(s.photo)}" alt="${esc(s.shortName)}">
+          <div class="map-spot-chip-body">
+            <div class="map-spot-chip-name">${esc(s.shortName)}</div>
+            <div class="map-spot-chip-meta">${esc(s.tagline)}</div>
+            <div class="map-spot-chip-row">
+              <span class="map-spot-chip-dist">${esc(dist)}</span>
+              <button class="map-spot-detail-pill" data-map-detail="${s.id}" data-stop-prop>詳細</button>
+            </div>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
 }
 
 function renderMapShell() {
@@ -643,26 +810,6 @@ function renderMapShell() {
   ];
 
   const spots = getFilteredSpots();
-  const chipsHtml = spots
-    .map((s) => {
-      const dist = state.userLoc
-        ? `現在地から ${haversineKm(state.userLoc.lat, state.userLoc.lng, s.lat, s.lng).toFixed(1)} km`
-        : `12/31 ${s.hours1231}`;
-      return `
-        <div class="map-spot-chip ${s.id === state.selectedSpotId ? 'is-selected' : ''}" data-focus-spot="${s.id}" role="button" tabindex="0">
-          <img src="${esc(s.photo)}" alt="${esc(s.shortName)}">
-          <div class="map-spot-chip-body">
-            <div class="map-spot-chip-name">${esc(s.shortName)}</div>
-            <div class="map-spot-chip-meta">${esc(s.tagline)}</div>
-            <div class="map-spot-chip-row">
-              <span class="map-spot-chip-dist">${esc(dist)}</span>
-              <button class="map-spot-detail-pill" data-spot-id="${s.id}" data-stop-prop>詳細</button>
-            </div>
-          </div>
-        </div>
-      `;
-    })
-    .join('');
 
   return `
     <div class="map-view-wrap view-enter">
@@ -678,17 +825,17 @@ function renderMapShell() {
         <div class="map-controls-float">
           <button class="map-float-btn ${state.userLoc ? 'is-active' : ''}" id="btn-locate-me">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
-            ${state.userLoc ? '現在地ON' : '現在地'}
+            <span id="locate-label">${state.userLoc ? '現在地ON' : '現在地'}</span>
           </button>
           <button class="map-float-btn ${state.mapLayer === 'photo' ? 'is-active' : ''}" id="btn-toggle-layer">
             ${SVG_ICONS.layers}
-            ${state.mapLayer === 'photo' ? '航空写真' : '地図切替'}
+            <span id="layer-label">${state.mapLayer === 'photo' ? '航空写真' : '地図切替'}</span>
           </button>
           <button class="map-float-btn" id="btn-fit-all">
             ${SVG_ICONS.maximize}全体表示
           </button>
         </div>
-        <div class="map-carousel-overlay" id="map-carousel">${chipsHtml}</div>
+        <div class="map-carousel-overlay" id="map-carousel">${buildMapCarouselHtml(spots)}</div>
       </div>
     </div>
   `;
@@ -705,38 +852,12 @@ function applyTileLayer() {
     attribution: '国土地理院',
     maxZoom: 18
   }).addTo(leafletMap);
+  renderRouteLine();
 }
 
-function focusMapSpot(spotId, { openDetail = false } = {}) {
-  state.selectedSpotId = spotId;
-  const spot = SPOTS.find((s) => s.id === spotId);
-  if (spot && leafletMap) {
-    leafletMap.flyTo([spot.lat, spot.lng], 13, { duration: 0.55 });
-  }
-  document.querySelectorAll('.map-spot-chip').forEach((card) => {
-    const active = card.dataset.focusSpot === spotId;
-    card.classList.toggle('is-selected', active);
-    if (active) {
-      card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-    }
-  });
-  if (openDetail) openSpotSheet(spotId);
-}
-
-function initLeafletMap() {
-  const mapEl = document.getElementById('trip-map');
-  if (!mapEl || typeof window.L === 'undefined') return;
-  if (leafletMap) {
-    leafletMap.remove();
-    leafletMap = null;
-  }
-
-  leafletMap = window.L.map(mapEl, { zoomControl: true }).setView([34.3, 131.25], 9);
-  applyTileLayer();
-
-  markerLayer = window.L.layerGroup().addTo(leafletMap);
-  routeLayer = window.L.layerGroup().addTo(leafletMap);
-
+function renderRouteLine() {
+  if (!leafletMap || !routeLayer) return;
+  routeLayer.clearLayers();
   const routeCoords = [
     [34.1465, 130.922306],
     [34.347773, 130.895461],
@@ -750,6 +871,28 @@ function initLeafletMap() {
     opacity: 0.8,
     dashArray: '6 6'
   }).addTo(routeLayer);
+}
+
+function bindMapCarouselEvents() {
+  document.querySelectorAll('#map-carousel [data-stop-prop]').forEach((el) => {
+    el.addEventListener('click', (e) => e.stopPropagation());
+  });
+  document.querySelectorAll('#map-carousel [data-focus-spot]').forEach((card) => {
+    card.addEventListener('click', () => {
+      focusMapSpot(card.dataset.focusSpot, { openDetail: false });
+    });
+  });
+  document.querySelectorAll('#map-carousel [data-map-detail]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      focusMapSpot(btn.dataset.mapDetail, { openDetail: true });
+    });
+  });
+}
+
+function updateMapInPlace({ animate = true } = {}) {
+  if (!leafletMap || !markerLayer) return;
+  markerLayer.clearLayers();
 
   const spots = getFilteredSpots();
   const bounds = [];
@@ -769,7 +912,6 @@ function initLeafletMap() {
     bounds.push([s.lat, s.lng]);
   });
 
-  // Include user location in fitBounds ONLY if within 120km of Yamaguchi
   if (state.userLoc) {
     renderUserMarker();
     const distFromYmg = haversineKm(state.userLoc.lat, state.userLoc.lng, YAMAGUCHI_CENTER.lat, YAMAGUCHI_CENTER.lng);
@@ -778,18 +920,61 @@ function initLeafletMap() {
     }
   }
 
+  // Update bottom carousel in-place without rebuilding map!
+  const carousel = document.getElementById('map-carousel');
+  if (carousel) {
+    carousel.innerHTML = buildMapCarouselHtml(spots);
+    bindMapCarouselEvents();
+    carousel.scrollTo({ left: 0, behavior: 'smooth' });
+  }
+
   const sel = state.selectedSpotId ? spots.find((s) => s.id === state.selectedSpotId) : null;
   if (sel) {
-    leafletMap.setView([sel.lat, sel.lng], 13);
+    if (animate) leafletMap.flyTo([sel.lat, sel.lng], 13, { duration: 0.55 });
+    else leafletMap.setView([sel.lat, sel.lng], 13);
     setTimeout(() => {
       const card = document.querySelector(`.map-spot-chip[data-focus-spot="${sel.id}"]`);
       card?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-    }, 120);
+    }, 100);
   } else if (bounds.length > 1) {
-    leafletMap.fitBounds(bounds, { paddingTopLeft: [36, 48], paddingBottomRight: [36, 118] });
+    const opts = { paddingTopLeft: [36, 48], paddingBottomRight: [36, 124], duration: 0.6 };
+    if (animate && typeof leafletMap.flyToBounds === 'function') leafletMap.flyToBounds(bounds, opts);
+    else leafletMap.fitBounds(bounds, opts);
   } else if (bounds.length === 1) {
-    leafletMap.setView(bounds[0], 13);
+    if (animate) leafletMap.flyTo(bounds[0], 13, { duration: 0.55 });
+    else leafletMap.setView(bounds[0], 13);
   }
+}
+
+function focusMapSpot(spotId, { openDetail = false } = {}) {
+  state.selectedSpotId = spotId;
+  const spot = SPOTS.find((s) => s.id === spotId);
+  if (spot && leafletMap && !openDetail) {
+    leafletMap.flyTo([spot.lat, spot.lng], 13, { duration: 0.55 });
+  }
+  document.querySelectorAll('.map-spot-chip').forEach((card) => {
+    const active = card.dataset.focusSpot === spotId;
+    card.classList.toggle('is-selected', active);
+    if (active) {
+      card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  });
+  if (openDetail) openSpotSheet(spotId, { fromMap: true });
+}
+
+function initLeafletMap() {
+  const mapEl = document.getElementById('trip-map');
+  if (!mapEl || typeof window.L === 'undefined') return;
+  if (leafletMap) {
+    leafletMap.remove();
+    leafletMap = null;
+  }
+
+  leafletMap = window.L.map(mapEl, { zoomControl: true }).setView([34.3, 131.25], 9);
+  routeLayer = window.L.layerGroup().addTo(leafletMap);
+  markerLayer = window.L.layerGroup().addTo(leafletMap);
+  applyTileLayer();
+  updateMapInPlace({ animate: false });
 
   setTimeout(() => leafletMap?.invalidateSize(), 120);
 }
@@ -817,7 +1002,11 @@ function requestCurrentLocation() {
       state.userLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       const distFromYmg = haversineKm(state.userLoc.lat, state.userLoc.lng, YAMAGUCHI_CENTER.lat, YAMAGUCHI_CENTER.lng);
       showToast(distFromYmg > MAX_FIT_USER_KM ? '現在地を取得（全体表示は山口優先）' : '現在地をマップに反映しました');
-      render();
+      document.getElementById('btn-locate-me')?.classList.add('is-active');
+      const lbl = document.getElementById('locate-label');
+      if (lbl) lbl.textContent = '現在地ON';
+      renderUserMarker();
+      updateMapInPlace({ animate: false });
       if (leafletMap) leafletMap.flyTo([state.userLoc.lat, state.userLoc.lng], 11, { duration: 0.7 });
     },
     () => showToast('位置情報の許可を確認してください'),
@@ -825,7 +1014,7 @@ function requestCurrentLocation() {
   );
 }
 
-/* ---- View 4: Rurubu Embedded Viewer & Paired-Row Animated Visual Guide ---- */
+/* ---- View 4: Rurubu High-Res Page Viewer & Paired-Row Animated Visual Guide ---- */
 function buildDiscoveryDrawerContent(card) {
   if (!card) return '';
   return `
@@ -844,9 +1033,8 @@ function buildDiscoveryDrawerContent(card) {
 }
 
 function renderGuide() {
-  const ch = RURUBU_CHAPTERS.find((c) => c.id === state.rurubuChapterId) || RURUBU_CHAPTERS[0];
+  const ch = RURUBU_CHAPTERS.find((c) => c.id === state.rurubuChapterId) || RURUBU_CHAPTERS[1] || RURUBU_CHAPTERS[0];
 
-  // Pair cards into 2-column rows so an animated drawer opens cleanly beneath each row (zero blank gaps!)
   const rowsHtml = [];
   for (let i = 0; i < DISCOVERY_CARDS.length; i += 2) {
     const pair = DISCOVERY_CARDS.slice(i, i + 2);
@@ -895,12 +1083,13 @@ function renderGuide() {
         </div>
         <div class="rurubu-viewer-card">
           <div class="rurubu-viewer-head">
-            <div style="font-size:12.5px;font-weight:800;">${esc(ch.label)}（${esc(ch.page)}）</div>
-            <a style="font-size:11.5px;font-weight:700;color:#93e2f5;" href="${esc(ch.viewUrl)}" target="_blank" rel="noopener">全画面で開く ↗</a>
+            <div id="rurubu-viewer-title" style="font-size:12.5px;font-weight:800;">${esc(ch.label)}（${esc(ch.page)}）</div>
+            <a id="rurubu-viewer-open" style="font-size:11.5px;font-weight:700;color:#93e2f5;" href="${esc(ch.viewUrl)}" target="_blank" rel="noopener">全画面で開く ↗</a>
           </div>
-          <div class="rurubu-iframe-wrap">
-            <iframe class="rurubu-iframe" src="${esc(ch.previewUrl)}" title="るるぶ山口2027 ${esc(ch.label)}" loading="lazy" allow="autoplay"></iframe>
-          </div>
+          <a id="rurubu-preview-link" class="rurubu-preview-wrap" href="${esc(ch.viewUrl)}" target="_blank" rel="noopener">
+            <img id="rurubu-preview-img" class="rurubu-preview-img" src="${esc(ch.thumbUrl)}" alt="るるぶ山口2027 ${esc(ch.label)}">
+            <span class="rurubu-preview-cta">タップで高解像度表示 ↗</span>
+          </a>
         </div>
       </section>
 
@@ -938,6 +1127,27 @@ function renderGuide() {
       ${renderFooterCredits()}
     </div>
   `;
+}
+
+function switchRurubuChapterInPlace(chId) {
+  state.rurubuChapterId = chId;
+  const ch = RURUBU_CHAPTERS.find((c) => c.id === chId) || RURUBU_CHAPTERS[0];
+  document.querySelectorAll('[data-rurubu-ch]').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.rurubuCh === ch.id);
+  });
+  const title = document.getElementById('rurubu-viewer-title');
+  const openLink = document.getElementById('rurubu-viewer-open');
+  const prevLink = document.getElementById('rurubu-preview-link');
+  const img = document.getElementById('rurubu-preview-img');
+  if (title) title.textContent = `${ch.label}（${ch.page}）`;
+  if (openLink) openLink.href = ch.viewUrl;
+  if (prevLink) prevLink.href = ch.viewUrl;
+  if (img) {
+    img.style.opacity = '0.35';
+    img.onload = () => { img.style.opacity = '1'; };
+    img.src = ch.thumbUrl;
+    img.alt = `るるぶ山口2027 ${ch.label}`;
+  }
 }
 
 function toggleDiscoveryCardInPlace(cardId, rowIdx) {
@@ -1097,36 +1307,38 @@ function bindViewEvents() {
     });
   });
 
-  // Map tab
+  // Map tab — ALL filter/layer/fit actions update in-place with ZERO flicker!
   document.querySelectorAll('[data-map-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.mapFilter = btn.dataset.mapFilter;
       state.selectedSpotId = null;
-      render();
+      document.querySelectorAll('[data-map-filter]').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.mapFilter === state.mapFilter);
+      });
+      updateMapInPlace({ animate: true });
     });
   });
 
-  document.querySelectorAll('[data-focus-spot]').forEach((card) => {
-    card.addEventListener('click', () => {
-      focusMapSpot(card.dataset.focusSpot, { openDetail: false });
-    });
-  });
+  bindMapCarouselEvents();
 
   document.getElementById('btn-locate-me')?.addEventListener('click', requestCurrentLocation);
   document.getElementById('btn-toggle-layer')?.addEventListener('click', () => {
     state.mapLayer = state.mapLayer === 'pale' ? 'photo' : 'pale';
-    render();
+    const btn = document.getElementById('btn-toggle-layer');
+    btn?.classList.toggle('is-active', state.mapLayer === 'photo');
+    const lbl = document.getElementById('layer-label');
+    if (lbl) lbl.textContent = state.mapLayer === 'photo' ? '航空写真' : '地図切替';
+    applyTileLayer();
   });
   document.getElementById('btn-fit-all')?.addEventListener('click', () => {
     state.selectedSpotId = null;
-    render();
+    updateMapInPlace({ animate: true });
   });
 
-  // Guide tab
+  // Guide tab — in-place smooth chapter & discovery updates!
   document.querySelectorAll('[data-rurubu-ch]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.rurubuChapterId = btn.dataset.rurubuCh;
-      render();
+      switchRurubuChapterInPlace(btn.dataset.rurubuCh);
     });
   });
   document.querySelectorAll('[data-disc-id]').forEach((btn) => {
@@ -1140,6 +1352,7 @@ function bindViewEvents() {
 function boot() {
   initTheme();
   registerServiceWorker();
+  initSheetTouchDrag();
   renderSplash(false);
   startHeroAuto();
 

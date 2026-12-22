@@ -162,12 +162,12 @@
 }
 
 @layer components {
-  /* ---- Opening Splash (Single-Stroke Edge Trace -> Luminous Edge Flash -> Smooth Fade) ---- */
+  /* ---- Opening Splash (Cross-Browser Native SVG Glow + Silky GPU Dissolve) ---- */
   .opening-splash {
     position: fixed;
     inset: 0;
     z-index: 9000;
-    background: radial-gradient(circle at 50% 42%, #0d4266 0%, #072840 56%, #04192a 100%);
+    background: radial-gradient(circle at 50% 42%, #0e4368 0%, #072840 58%, #04192a 100%);
     color: #ffffff;
     display: flex;
     flex-direction: column;
@@ -176,27 +176,25 @@
     padding: 28px 24px calc(28px + var(--safe-bottom));
     opacity: 1;
     transform: scale(1);
-    filter: blur(0px);
+    will-change: opacity, transform;
     transition:
-      opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.78s cubic-bezier(0.22, 1, 0.36, 1),
-      filter 0.78s cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 0.78s ease;
+      opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0.56s ease;
     cursor: pointer;
     overflow: hidden;
   }
 
   .opening-splash.is-hidden {
     opacity: 0;
-    transform: scale(1.04);
-    filter: blur(8px);
+    transform: scale(1.025);
     visibility: hidden;
     pointer-events: none;
   }
 
   .splash-stage {
     position: relative;
-    width: min(290px, 76vw);
+    width: min(286px, 75vw);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -211,34 +209,21 @@
     overflow: visible;
   }
 
-  /* Pure edge-only halo (no interior fill!) */
   .splash-edge-glow {
     fill: none;
-    stroke: #e0f2fe;
-    stroke-width: 5.5;
+    stroke: #bae6fd;
+    stroke-width: 2.6;
     stroke-linejoin: round;
     stroke-linecap: round;
-    stroke-dasharray: var(--path-len, 620);
-    stroke-dashoffset: var(--path-len, 620);
     opacity: 0;
-    filter: blur(5px);
-    animation:
-      edgeTrace 1.18s cubic-bezier(0.36, 0, 0.18, 1) 0.1s forwards,
-      edgeHaloFlash 1.1s cubic-bezier(0.22, 1, 0.36, 1) 1.05s forwards;
   }
 
-  /* Pure edge-only crisp luminous stroke (no interior fill!) */
   .splash-edge-core {
     fill: none;
     stroke: #ffffff;
-    stroke-width: 1.9;
+    stroke-width: 1.4;
     stroke-linejoin: round;
     stroke-linecap: round;
-    stroke-dasharray: var(--path-len, 620);
-    stroke-dashoffset: var(--path-len, 620);
-    animation:
-      edgeTrace 1.18s cubic-bezier(0.36, 0, 0.18, 1) 0.1s forwards,
-      edgeCoreFlash 0.95s cubic-bezier(0.22, 1, 0.36, 1) 1.08s forwards;
   }
 
   .splash-copy {
@@ -246,8 +231,12 @@
     z-index: 2;
     text-align: center;
     opacity: 0;
-    transform: translateY(10px);
-    animation: copyReveal 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.62s forwards;
+    transform: translateY(8px);
+    transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1), transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .splash-copy.is-visible {
+    opacity: 1;
+    transform: translateY(0);
   }
 
   .splash-kicker {
@@ -262,14 +251,14 @@
   .splash-title {
     margin: 0;
     font-family: var(--t3-font-sans);
-    font-size: 29px;
+    font-size: 28px;
     font-weight: 900;
     letter-spacing: 0.14em;
     line-height: 1.2;
     background: linear-gradient(
       110deg,
-      rgba(255, 255, 255, 0.76) 0%,
-      rgba(255, 255, 255, 0.88) 34%,
+      rgba(255, 255, 255, 0.8) 0%,
+      rgba(255, 255, 255, 0.9) 36%,
       #ffffff 46%,
       #7dd3fc 52%,
       #ffffff 58%,
@@ -280,7 +269,9 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    animation: titleSheen 1.65s cubic-bezier(0.25, 0.1, 0.25, 1) 0.85s forwards;
+  }
+  .splash-copy.is-visible .splash-title {
+    animation: titleSheen 1.45s cubic-bezier(0.25, 0.1, 0.25, 1) 0.15s forwards;
   }
 
   .splash-bottom {
@@ -291,8 +282,9 @@
     align-items: center;
     gap: 6px;
     opacity: 0;
-    animation: fadeInSimple 0.65s ease 0.95s forwards;
+    transition: opacity 0.55s ease;
   }
+  .splash-bottom.is-visible { opacity: 1; }
 
   .splash-date-pill {
     font-family: var(--t3-font-mono);
@@ -308,28 +300,9 @@
     letter-spacing: 0.1em;
   }
 
-  @keyframes edgeTrace {
-    to { stroke-dashoffset: 0; }
-  }
-  @keyframes edgeHaloFlash {
-    0% { opacity: 0.2; stroke-width: 4; }
-    35% { opacity: 1; stroke-width: 9.5; stroke: #ffffff; }
-    100% { opacity: 0.58; stroke-width: 5.5; stroke: #bae6fd; }
-  }
-  @keyframes edgeCoreFlash {
-    0% { stroke-width: 1.9; filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.5)); }
-    35% { stroke-width: 2.9; filter: drop-shadow(0 0 12px #ffffff) drop-shadow(0 0 24px rgba(186, 230, 253, 0.9)); }
-    100% { stroke-width: 2.0; filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.75)); }
-  }
-  @keyframes copyReveal {
-    to { opacity: 1; transform: translateY(0); }
-  }
   @keyframes titleSheen {
     0% { background-position: 115% 0; }
     100% { background-position: -15% 0; }
-  }
-  @keyframes fadeInSimple {
-    to { opacity: 1; }
   }
 
   /* ---- Swipeable Hero Carousel ---- */
@@ -1320,17 +1293,35 @@
     gap: 8px;
   }
 
-  .rurubu-iframe-wrap {
+  .rurubu-preview-wrap {
     position: relative;
+    display: block;
     width: 100%;
-    height: 360px;
-    background: var(--t3-surface-muted);
+    background: var(--t3-bg-subtle);
+    overflow: hidden;
   }
 
-  .rurubu-iframe {
+  .rurubu-preview-img {
     width: 100%;
-    height: 100%;
-    border: 0;
+    max-height: 410px;
+    object-fit: contain;
+    display: block;
+    background: #f4f6f9;
+    transition: opacity 0.24s ease;
+  }
+  [data-theme="dark"] .rurubu-preview-img { background: #141a24; }
+
+  .rurubu-preview-cta {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(7, 24, 42, 0.8);
+    backdrop-filter: blur(6px);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
   }
 
   /* ---- Clickable Holiday Hours Table ---- */
@@ -1482,15 +1473,16 @@
     position: fixed;
     inset: 0;
     z-index: 600;
-    background: rgba(7, 18, 30, 0.45);
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
+    background: rgba(7, 18, 30, 0.34);
     display: flex;
     align-items: flex-end;
     justify-content: center;
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s ease;
+  }
+  .sheet-backdrop.is-map-sheet {
+    background: rgba(7, 18, 30, 0.12);
   }
   .sheet-backdrop.is-open { opacity: 1; visibility: visible; }
 
@@ -1499,14 +1491,20 @@
     max-width: var(--app-max-w);
     max-height: 86dvh;
     overflow-y: auto;
+    overscroll-behavior: contain;
     background: var(--t3-surface);
-    border-radius: 20px 20px 0 0;
+    border-radius: 22px 22px 0 0;
     padding: 10px 16px calc(20px + var(--safe-bottom));
     transform: translateY(100%);
-    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-    box-shadow: 0 -8px 30px rgba(7, 18, 30, 0.22);
+    will-change: transform;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 -6px 28px rgba(7, 18, 30, 0.18);
+  }
+  .sheet-backdrop.is-map-sheet .sheet-panel {
+    max-height: 64dvh;
   }
   .sheet-backdrop.is-open .sheet-panel { transform: translateY(0); }
+  .sheet-panel.is-dragging { transition: none !important; }
 
   .sheet-handle {
     width: 38px;
