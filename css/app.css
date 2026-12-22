@@ -159,6 +159,61 @@
   .nav-item .icon-filled { display: none; }
   .nav-item.is-active .icon-outline { display: none; }
   .nav-item.is-active .icon-filled { display: block; }
+
+  /* Apple-style Floating Pill Bottom Nav for iOS PWA (no background strip behind menu) */
+  html.is-ios-pwa .bottom-nav {
+    bottom: calc(8px + var(--safe-bottom));
+    width: calc(100% - 28px);
+    max-width: 396px;
+    padding: 5px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    box-shadow: 0 10px 30px rgba(7, 24, 42, 0.16), 0 1px 3px rgba(7, 24, 42, 0.08);
+  }
+  html.is-ios-pwa[data-theme="dark"] .bottom-nav {
+    border-color: rgba(255, 255, 255, 0.14);
+    background: rgba(16, 24, 34, 0.82);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+  html.is-ios-pwa .nav-item {
+    min-height: 44px;
+    border-radius: 999px;
+    transition: color 0.18s ease, background 0.2s ease, transform 0.16s ease;
+  }
+  html.is-ios-pwa .nav-item.is-active {
+    background: rgba(11, 60, 93, 0.1);
+  }
+  html.is-ios-pwa[data-theme="dark"] .nav-item.is-active {
+    background: rgba(56, 189, 248, 0.16);
+  }
+  html.is-ios-pwa .main-view {
+    padding-bottom: calc(82px + var(--safe-bottom));
+  }
+  html.is-ios-pwa .main-view.is-map-mode {
+    padding-bottom: 0;
+  }
+  html.is-ios-pwa .map-carousel-overlay {
+    bottom: calc(74px + var(--safe-bottom));
+  }
+
+  /* Directional slide animations for Itinerary horizontal swipe */
+  .plan-slide-from-right {
+    animation: planSlideFromRight 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .plan-slide-from-left {
+    animation: planSlideFromLeft 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes planSlideFromRight {
+    from { opacity: 0.2; transform: translateX(26px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes planSlideFromLeft {
+    from { opacity: 0.2; transform: translateX(-26px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
 }
 
 @layer components {
@@ -757,13 +812,16 @@
     position: relative;
     height: 7px;
     border-radius: 999px;
-    background: linear-gradient(90deg, #f59e0b 0%, #eab308 26%, #22c55e 50%, #0ea5e9 72%, #1d4ed8 100%);
+    background: linear-gradient(90deg, #d7e1ec 0%, #8fd3e8 42%, #1a88b5 76%, #0b3c5d 100%);
+  }
+  [data-theme="dark"] .ph-scale-bar {
+    background: linear-gradient(90deg, #334155 0%, #38bdf8 48%, #0ea5e9 78%, #0284c7 100%);
   }
 
   .ph-scale-marker {
     position: absolute;
     top: 50%;
-    left: 69.3%;
+    left: 77.1%;
     width: 15px;
     height: 15px;
     border-radius: 50%;
@@ -1293,36 +1351,54 @@
     gap: 8px;
   }
 
+  .rurubu-head-tools {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .rurubu-zoom-btn {
+    height: 24px;
+    min-width: 24px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-family: var(--t3-font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.14s ease;
+  }
+  .rurubu-zoom-btn:active { background: rgba(255, 255, 255, 0.28); }
+
   .rurubu-preview-wrap {
     position: relative;
     display: block;
     width: 100%;
     background: var(--t3-bg-subtle);
     overflow: hidden;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
   }
+  .rurubu-preview-wrap.is-zoomed {
+    touch-action: none;
+    cursor: grab;
+  }
+  .rurubu-preview-wrap.is-zoomed:active { cursor: grabbing; }
 
   .rurubu-preview-img {
     width: 100%;
-    max-height: 410px;
-    object-fit: contain;
+    height: auto;
     display: block;
-    background: #f4f6f9;
-    transition: opacity 0.24s ease;
+    transform-origin: center center;
+    will-change: transform;
+    transition: opacity 0.22s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  [data-theme="dark"] .rurubu-preview-img { background: #141a24; }
-
-  .rurubu-preview-cta {
-    position: absolute;
-    right: 10px;
-    bottom: 10px;
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: rgba(7, 24, 42, 0.8);
-    backdrop-filter: blur(6px);
-    color: #ffffff;
-    font-size: 11px;
-    font-weight: 700;
-  }
+  .rurubu-preview-img.is-panning { transition: none !important; }
 
   /* ---- Clickable Holiday Hours Table ---- */
   .hours-table {
@@ -1711,6 +1787,74 @@
     font-size: 10.5px;
   }
   .credits-list a { text-decoration: underline; text-underline-offset: 2px; }
+
+  /* ---- Rurubu 3x3 Quick-Access Grid & Drive Full-PDF Bar ---- */
+  .rurubu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .rurubu-grid-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1px;
+    padding: 7px 9px;
+    border-radius: var(--t3-radius-sm);
+    border: 1px solid var(--t3-border);
+    background: var(--t3-surface);
+    color: var(--t3-text);
+    text-align: left;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+  }
+  .rurubu-grid-btn:active { transform: scale(0.96); }
+  .rurubu-grid-btn.is-active {
+    background: var(--ymg-cobalt);
+    border-color: var(--ymg-cobalt);
+    color: #ffffff;
+  }
+  .rurubu-grid-label {
+    font-size: 11.5px;
+    font-weight: 800;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+  }
+  .rurubu-grid-page {
+    font-family: var(--t3-font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--t3-text-muted);
+  }
+  .rurubu-grid-btn.is-active .rurubu-grid-page {
+    color: #93e2f5;
+  }
+  .rurubu-drive-bar {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--t3-radius-md);
+    border: 1px solid var(--t3-border);
+    background: var(--t3-bg-subtle);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--t3-text);
+    transition: background 0.15s ease;
+  }
+  .rurubu-drive-bar:active { background: var(--t3-surface-muted); }
+  .rurubu-drive-sub {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--t3-text-muted);
+    margin-top: 1px;
+  }
 
   /* ---- Toast ---- */
   .toast {

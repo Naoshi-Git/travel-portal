@@ -6,6 +6,7 @@ import {
   TRIP_META,
   HERO_SLIDES,
   RURUBU_CHAPTERS,
+  RURUBU_FULL_PDF_URL,
   SPOTS,
   ITINERARY_DAY1,
   ITINERARY_DAY2_COURSES,
@@ -65,7 +66,9 @@ const state = {
   mapLayer: 'pale', // pale | photo
   selectedSpotId: null,
   userLoc: null,
-  rurubuChapterId: 'tsunoshima',
+  rurubuChapterId: 'p50',
+  planSlideDir: null,
+  rurubuZoom: { scale: 1, x: 0, y: 0 },
   openDiscoveryId: null,
   checklist: loadJson(STORAGE_KEYS.checklist, {}),
   pwaDismissed: loadJson(STORAGE_KEYS.pwaDismissed, false)
@@ -121,8 +124,37 @@ function haversineKm(lat1, lon1, lat2, lon2) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function isIOSDevice() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
 function googleMapsUrl(spot) {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.name + ' ' + spot.address)}`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${spot.lat},${spot.lng}&travelmode=driving`;
+}
+
+function openGoogleMapsApp(spot, event) {
+  const webUrl = googleMapsUrl(spot);
+  if (isIOSDevice()) {
+    if (event) event.preventDefault();
+    const appUrl = `comgooglemaps://?daddr=${spot.lat},${spot.lng}&directionsmode=driving`;
+    let fellBack = false;
+    const fallbackTimer = setTimeout(() => {
+      if (!fellBack && document.visibilityState === 'visible') {
+        fellBack = true;
+        window.open(webUrl, '_blank', 'noopener,noreferrer');
+      }
+    }, 900);
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') {
+        fellBack = true;
+        clearTimeout(fallbackTimer);
+        document.removeEventListener('visibilitychange', onHide);
+      }
+    };
+    document.addEventListener('visibilitychange', onHide);
+    window.location.href = appUrl;
+  }
 }
 
 function getCountdownLabel() {
@@ -351,7 +383,7 @@ function openSpotSheet(spotId, { fromMap = false } = {}) {
     </div>
 
     <div class="gm-action-pills">
-      <a class="gm-pill gm-pill-primary" href="${googleMapsUrl(spot)}" target="_blank" rel="noopener">
+      <a class="gm-pill gm-pill-primary" id="sheet-directions-btn" href="${googleMapsUrl(spot)}" target="_blank" rel="noopener noreferrer">
         ${SVG_ICONS.directions}経路
       </a>
       ${
@@ -359,10 +391,10 @@ function openSpotSheet(spotId, { fromMap = false } = {}) {
           ? `<button class="gm-pill gm-pill-soft" id="sheet-go-map">${SVG_ICONS.pin}マップ</button>`
           : ''
       }
-      <a class="gm-pill gm-pill-soft" href="${esc(spot.rurubuUrl)}" target="_blank" rel="noopener">
+      <a class="gm-pill gm-pill-soft" href="${esc(spot.rurubuUrl)}" target="_blank" rel="noopener noreferrer">
         ${SVG_ICONS.book}るるぶ ${esc(spot.rurubuPage)}
       </a>
-      <a class="gm-pill gm-pill-soft" href="${esc(spot.officialUrl)}" target="_blank" rel="noopener">
+      <a class="gm-pill gm-pill-soft" href="${esc(spot.officialUrl)}" target="_blank" rel="noopener noreferrer">
         ${SVG_ICONS.external}公式
       </a>
       ${
@@ -378,7 +410,7 @@ function openSpotSheet(spotId, { fromMap = false } = {}) {
     <div class="sheet-meta-list">
       <div class="sheet-meta-row">
         <span class="sheet-meta-k">住所</span>
-        <span class="sheet-meta-v"><a class="sheet-link-inline" href="${googleMapsUrl(spot)}" target="_blank" rel="noopener">${esc(spot.address)} ↗</a></span>
+        <span class="sheet-meta-v"><a class="sheet-link-inline" id="sheet-address-map-btn" href="${googleMapsUrl(spot)}" target="_blank" rel="noopener noreferrer">${esc(spot.address)} ↗</a></span>
       </div>
       ${
         spot.tel
@@ -400,6 +432,8 @@ function openSpotSheet(spotId, { fromMap = false } = {}) {
   }
 
   document.getElementById('sheet-close-btn')?.addEventListener('click', closeSheet);
+  document.getElementById('sheet-directions-btn')?.addEventListener('click', (e) => openGoogleMapsApp(spot, e));
+  document.getElementById('sheet-address-map-btn')?.addEventListener('click', (e) => openGoogleMapsApp(spot, e));
   document.getElementById('sheet-share-btn')?.addEventListener('click', async () => {
     const shareText = `${spot.name}（${spot.address}）`;
     const shareUrl = googleMapsUrl(spot);
@@ -443,10 +477,6 @@ function openPwaSheet() {
       <button class="t3-btn t3-btn-secondary" id="btn-replay-splash">オープニング再生</button>
       <button class="t3-btn t3-btn-secondary" id="btn-clear-cache">キャッシュ更新</button>
     </div>
-    <a class="t3-btn t3-btn-secondary" href="./3d.html" style="margin-top:8px;width:100%;justify-content:space-between;">
-      <span>お試し機能：国土地理院 3D地形プレビュー</span>
-      <span class="status-badge status-rurubu">LAB ↗</span>
-    </a>
   `,
     { mapMode: false }
   );
@@ -523,7 +553,7 @@ function renderHome() {
           <div class="mosaic-overlay">
             <div class="mosaic-top">
               <span class="mosaic-badge ${s.must ? 'is-must' : ''}">${s.must ? 'MUST' : 'DAY ' + s.day}</span>
-              <a class="mosaic-badge is-rurubu-link" href="${esc(s.rurubuUrl)}" target="_blank" rel="noopener" data-stop-prop>るるぶ ${esc(s.rurubuPage)} ↗</a>
+              <a class="mosaic-badge is-rurubu-link" href="${esc(s.rurubuUrl)}" target="_blank" rel="noopener noreferrer" data-stop-prop>るるぶ ${esc(s.rurubuPage)} ↗</a>
             </div>
             <div>
               <div class="mosaic-name">${esc(s.shortName)}</div>
@@ -581,7 +611,7 @@ function renderHome() {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           るるぶ2027
         </button>
-        <a class="quick-btn" href="${esc(TRIP_META.ryokan.url)}" target="_blank" rel="noopener">
+        <a class="quick-btn" href="${esc(TRIP_META.ryokan.url)}" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
           山村別館
         </a>
@@ -623,7 +653,7 @@ function renderHome() {
       <section class="section">
         <div class="section-head">
           <h3 class="section-title">12/31 宿泊のお宿</h3>
-          <a class="status-badge status-rurubu" href="${esc(SPOTS.find((s) => s.id === 'yamamura-bekkan').rurubuUrl)}" target="_blank" rel="noopener">るるぶ P.106 ↗</a>
+          <a class="status-badge status-rurubu" href="${esc(SPOTS.find((s) => s.id === 'yamamura-bekkan').rurubuUrl)}" target="_blank" rel="noopener noreferrer">るるぶ P.106 ↗</a>
         </div>
         <div class="stay-card">
           <div class="stay-media" data-spot-id="yamamura-bekkan">
@@ -657,14 +687,14 @@ function renderHome() {
                 <div class="ph-scale-marker"></div>
               </div>
               <div class="ph-scale-labels">
-                <span>酸性 1</span>
                 <span>中性 7.0</span>
-                <span>強アルカリ 14</span>
+                <span>弱アルカリ 8.5</span>
+                <span>強アルカリ 10.5+</span>
               </div>
             </div>
 
             <div class="btn-row">
-              <a class="t3-btn t3-btn-primary" href="${esc(TRIP_META.ryokan.url)}" target="_blank" rel="noopener">公式サイト ↗</a>
+              <a class="t3-btn t3-btn-primary" href="${esc(TRIP_META.ryokan.url)}" target="_blank" rel="noopener noreferrer">公式サイト ↗</a>
               <a class="t3-btn t3-btn-secondary" href="tel:${esc(TRIP_META.ryokan.tel)}">電話する</a>
             </div>
           </div>
@@ -709,7 +739,7 @@ function renderPlan() {
               <div class="tl-card-body">
                 <div class="tl-badges">
                   <span class="status-badge status-${st.badge.type}">${esc(st.badge.text)}</span>
-                  ${spot ? `<a class="status-badge status-rurubu" href="${esc(spot.rurubuUrl)}" target="_blank" rel="noopener" data-stop-prop>るるぶ ${esc(spot.rurubuPage)} ↗</a>` : ''}
+                  ${spot ? `<a class="status-badge status-rurubu" href="${esc(spot.rurubuUrl)}" target="_blank" rel="noopener noreferrer" data-stop-prop>るるぶ ${esc(spot.rurubuPage)} ↗</a>` : ''}
                 </div>
                 <div class="tl-title-row">
                   <h4 class="tl-title">${esc(st.title)}</h4>
@@ -743,8 +773,16 @@ function renderPlan() {
     `
   ).join('');
 
+  const slideCls =
+    state.planSlideDir === 'left'
+      ? 'plan-slide-from-right'
+      : state.planSlideDir === 'right'
+        ? 'plan-slide-from-left'
+        : 'view-enter';
+  state.planSlideDir = null;
+
   return `
-    <div class="view-enter">
+    <div id="plan-swipe-area" class="${slideCls}">
       <section class="section">
         <div class="seg-bar">
           <button class="seg-btn ${isDay1 ? 'is-active' : ''}" data-plan-day="1">12/31 Thu</button>
@@ -883,7 +921,9 @@ function bindMapCarouselEvents() {
   });
   document.querySelectorAll('#map-carousel [data-focus-spot]').forEach((card) => {
     card.addEventListener('click', () => {
-      focusMapSpot(card.dataset.focusSpot, { openDetail: false });
+      const id = card.dataset.focusSpot;
+      const alreadySelected = state.selectedSpotId === id;
+      focusMapSpot(id, { openDetail: alreadySelected });
     });
   });
   document.querySelectorAll('#map-carousel [data-map-detail]').forEach((btn) => {
@@ -1037,7 +1077,7 @@ function buildDiscoveryDrawerContent(card) {
 }
 
 function renderGuide() {
-  const ch = RURUBU_CHAPTERS.find((c) => c.id === state.rurubuChapterId) || RURUBU_CHAPTERS[1] || RURUBU_CHAPTERS[0];
+  const ch = RURUBU_CHAPTERS.find((c) => c.id === state.rurubuChapterId) || RURUBU_CHAPTERS[0];
 
   const rowsHtml = [];
   for (let i = 0; i < DISCOVERY_CARDS.length; i += 2) {
@@ -1078,23 +1118,39 @@ function renderGuide() {
       <section class="section">
         <div class="section-head">
           <h3 class="section-title">るるぶ山口 2027 ビューア</h3>
-          <a class="section-link" href="${esc(TRIP_META.rurubuDriveUrl)}" target="_blank" rel="noopener">Driveフォルダ ↗</a>
+          <a class="section-link" href="${esc(TRIP_META.rurubuDriveUrl)}" target="_blank" rel="noopener noreferrer">Driveフォルダ ↗</a>
         </div>
-        <div class="course-pills" style="padding:0 0 8px;">
+        <div class="rurubu-grid" role="tablist" aria-label="るるぶ掲載スポット一覧">
           ${RURUBU_CHAPTERS.map(
-            (c) => `<button class="chip-btn ${c.id === ch.id ? 'is-active' : ''}" data-rurubu-ch="${c.id}">${esc(c.label)} <span style="opacity:0.75;font-size:10.5px;">${esc(c.page)}</span></button>`
+            (c) => `
+              <button class="rurubu-grid-btn ${c.id === ch.id ? 'is-active' : ''}" data-rurubu-ch="${c.id}">
+                <span class="rurubu-grid-label">${esc(c.label)}</span>
+                <span class="rurubu-grid-page">${esc(c.page)}</span>
+              </button>
+            `
           ).join('')}
         </div>
         <div class="rurubu-viewer-card">
           <div class="rurubu-viewer-head">
-            <div id="rurubu-viewer-title" style="font-size:12.5px;font-weight:800;">${esc(ch.label)}（${esc(ch.page)}）</div>
-            <a id="rurubu-viewer-open" style="font-size:11.5px;font-weight:700;color:#93e2f5;" href="${esc(ch.viewUrl)}" target="_blank" rel="noopener">全画面で開く ↗</a>
+            <div id="rurubu-viewer-title" style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(ch.label)}（${esc(ch.page)}）</div>
+            <div class="rurubu-head-tools">
+              <button class="rurubu-zoom-btn" id="rurubu-zoom-out" aria-label="縮小">−</button>
+              <button class="rurubu-zoom-btn" id="rurubu-zoom-reset" aria-label="倍率リセット">100%</button>
+              <button class="rurubu-zoom-btn" id="rurubu-zoom-in" aria-label="拡大">＋</button>
+              <a id="rurubu-viewer-open" style="font-size:11px;font-weight:700;color:#93e2f5;margin-left:3px;white-space:nowrap;" href="${esc(ch.viewUrl)}" target="_blank" rel="noopener noreferrer">別タブ ↗</a>
+            </div>
           </div>
-          <a id="rurubu-preview-link" class="rurubu-preview-wrap" href="${esc(ch.viewUrl)}" target="_blank" rel="noopener">
-            <img id="rurubu-preview-img" class="rurubu-preview-img" src="${esc(ch.thumbUrl)}" alt="るるぶ山口2027 ${esc(ch.label)}">
-            <span class="rurubu-preview-cta">タップで高解像度表示 ↗</span>
-          </a>
+          <div id="rurubu-preview-wrap" class="rurubu-preview-wrap" title="ピンチ・ダブルタップで拡大">
+            <img id="rurubu-preview-img" class="rurubu-preview-img" src="${esc(ch.thumbUrl)}" alt="るるぶ山口2027 ${esc(ch.label)}" draggable="false">
+          </div>
         </div>
+        <a class="rurubu-drive-bar" href="${esc(RURUBU_FULL_PDF_URL)}" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div>全136ページPDF（Google Driveで開く）</div>
+            <div class="rurubu-drive-sub">軽量化のため全ページ版はDriveアプリ/別タブで表示</div>
+          </div>
+          <span class="status-badge status-rurubu">PDF ↗</span>
+        </a>
       </section>
 
       <section class="section">
@@ -1133,6 +1189,98 @@ function renderGuide() {
   `;
 }
 
+function applyRurubuZoom(scale, x = state.rurubuZoom.x, y = state.rurubuZoom.y, { panning = false } = {}) {
+  const wrap = document.getElementById('rurubu-preview-wrap');
+  const img = document.getElementById('rurubu-preview-img');
+  const resetBtn = document.getElementById('rurubu-zoom-reset');
+  if (!wrap || !img) return;
+  const s = Math.max(1, Math.min(3.2, Number(scale.toFixed(2))));
+  let nx = x, ny = y;
+  if (s <= 1.01) {
+    nx = 0;
+    ny = 0;
+  } else {
+    const maxX = (wrap.clientWidth * (s - 1)) / 2;
+    const maxY = (wrap.clientHeight * (s - 1)) / 2;
+    nx = Math.max(-maxX, Math.min(maxX, nx));
+    ny = Math.max(-maxY, Math.min(maxY, ny));
+  }
+  state.rurubuZoom = { scale: s, x: nx, y: ny };
+  wrap.classList.toggle('is-zoomed', s > 1.01);
+  img.classList.toggle('is-panning', panning);
+  img.style.transform = `translate3d(${nx}px, ${ny}px, 0) scale(${s})`;
+  if (resetBtn) resetBtn.textContent = `${Math.round(s * 100)}%`;
+}
+
+function bindRurubuZoomGestures() {
+  const wrap = document.getElementById('rurubu-preview-wrap');
+  if (!wrap) return;
+  state.rurubuZoom = { scale: 1, x: 0, y: 0 };
+
+  document.getElementById('rurubu-zoom-in')?.addEventListener('click', () => {
+    applyRurubuZoom(state.rurubuZoom.scale + 0.55);
+  });
+  document.getElementById('rurubu-zoom-out')?.addEventListener('click', () => {
+    applyRurubuZoom(state.rurubuZoom.scale - 0.55);
+  });
+  document.getElementById('rurubu-zoom-reset')?.addEventListener('click', () => {
+    applyRurubuZoom(1, 0, 0);
+  });
+
+  let lastTap = 0;
+  let mode = null; // 'pan' | 'pinch'
+  let startX = 0, startY = 0, baseX = 0, baseY = 0;
+  let startDist = 0, baseScale = 1;
+
+  const getDist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+
+  wrap.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      mode = 'pinch';
+      startDist = getDist(e.touches);
+      baseScale = state.rurubuZoom.scale;
+    } else if (e.touches.length === 1) {
+      const now = Date.now();
+      if (now - lastTap < 280) {
+        applyRurubuZoom(state.rurubuZoom.scale > 1.15 ? 1 : 2.15, 0, 0);
+        lastTap = 0;
+        mode = null;
+        return;
+      }
+      lastTap = now;
+      if (state.rurubuZoom.scale > 1.01) {
+        mode = 'pan';
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        baseX = state.rurubuZoom.x;
+        baseY = state.rurubuZoom.y;
+      }
+    }
+  }, { passive: true });
+
+  wrap.addEventListener('touchmove', (e) => {
+    if (mode === 'pinch' && e.touches.length === 2 && startDist > 0) {
+      e.preventDefault();
+      const nextScale = baseScale * (getDist(e.touches) / startDist);
+      applyRurubuZoom(nextScale, state.rurubuZoom.x, state.rurubuZoom.y, { panning: true });
+    } else if (mode === 'pan' && e.touches.length === 1 && state.rurubuZoom.scale > 1.01) {
+      e.preventDefault();
+      const dx = e.touches[0].clientX - startX;
+      const dy = e.touches[0].clientY - startY;
+      applyRurubuZoom(state.rurubuZoom.scale, baseX + dx, baseY + dy, { panning: true });
+    }
+  }, { passive: false });
+
+  wrap.addEventListener('touchend', () => {
+    mode = null;
+    applyRurubuZoom(state.rurubuZoom.scale, state.rurubuZoom.x, state.rurubuZoom.y, { panning: false });
+  }, { passive: true });
+
+  wrap.addEventListener('dblclick', () => {
+    applyRurubuZoom(state.rurubuZoom.scale > 1.15 ? 1 : 2.15, 0, 0);
+  });
+}
+
 function switchRurubuChapterInPlace(chId) {
   state.rurubuChapterId = chId;
   const ch = RURUBU_CHAPTERS.find((c) => c.id === chId) || RURUBU_CHAPTERS[0];
@@ -1141,11 +1289,10 @@ function switchRurubuChapterInPlace(chId) {
   });
   const title = document.getElementById('rurubu-viewer-title');
   const openLink = document.getElementById('rurubu-viewer-open');
-  const prevLink = document.getElementById('rurubu-preview-link');
   const img = document.getElementById('rurubu-preview-img');
   if (title) title.textContent = `${ch.label}（${ch.page}）`;
   if (openLink) openLink.href = ch.viewUrl;
-  if (prevLink) prevLink.href = ch.viewUrl;
+  applyRurubuZoom(1, 0, 0);
   if (img) {
     img.style.opacity = '0.35';
     img.onload = () => { img.style.opacity = '1'; };
@@ -1190,7 +1337,7 @@ function renderFooterCredits() {
         </summary>
         <ul class="credits-list">
           ${PHOTO_CREDITS.map(
-            (c) => `<li>${esc(c.label)}: <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.author)}</a> (${esc(c.license)})</li>`
+            (c) => `<li>${esc(c.label)}: <a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.author)}</a> (${esc(c.license)})</li>`
           ).join('')}
           <li>地図・航空写真: 国土地理院（地理院タイル） / Leaflet</li>
           <li>旅行ガイド参照: るるぶ山口 下関 門司港 萩 岩国 ’27（JTBパブリッシング）</li>
@@ -1289,13 +1436,41 @@ function bindViewEvents() {
     document.getElementById('pwa-nudge')?.remove();
   });
 
-  // Plan tab
+  // Plan tab (tap + left/right swipe to switch days)
   document.querySelectorAll('[data-plan-day]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.planDay = Number(btn.dataset.planDay);
+      const nextDay = Number(btn.dataset.planDay);
+      if (nextDay === state.planDay) return;
+      state.planSlideDir = nextDay > state.planDay ? 'left' : 'right';
+      state.planDay = nextDay;
       render();
     });
   });
+  const planSwipeArea = document.getElementById('plan-swipe-area');
+  if (planSwipeArea) {
+    let sx = 0, sy = 0, ignoreSwipe = false;
+    planSwipeArea.addEventListener('touchstart', (e) => {
+      ignoreSwipe = Boolean(e.target.closest('.course-pills'));
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+    }, { passive: true });
+    planSwipeArea.addEventListener('touchend', (e) => {
+      if (ignoreSwipe) return;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0 && state.planDay === 1) {
+          state.planSlideDir = 'left';
+          state.planDay = 2;
+          render();
+        } else if (dx > 0 && state.planDay === 2) {
+          state.planSlideDir = 'right';
+          state.planDay = 1;
+          render();
+        }
+      }
+    }, { passive: true });
+  }
   document.querySelectorAll('[data-course]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.day2Course = btn.dataset.course;
@@ -1339,12 +1514,13 @@ function bindViewEvents() {
     updateMapInPlace({ animate: true });
   });
 
-  // Guide tab — in-place smooth chapter & discovery updates!
+  // Guide tab — in-place smooth chapter, zoom/pan & discovery updates!
   document.querySelectorAll('[data-rurubu-ch]').forEach((btn) => {
     btn.addEventListener('click', () => {
       switchRurubuChapterInPlace(btn.dataset.rurubuCh);
     });
   });
+  if (state.tab === 'guide') bindRurubuZoomGestures();
   document.querySelectorAll('[data-disc-id]').forEach((btn) => {
     btn.addEventListener('click', () => {
       toggleDiscoveryCardInPlace(btn.dataset.discId, Number(btn.dataset.rowIdx));
@@ -1354,6 +1530,9 @@ function bindViewEvents() {
 
 /* ---- Boot ---- */
 function boot() {
+  if (isStandalone() && isIOSDevice()) {
+    document.documentElement.classList.add('is-ios-pwa');
+  }
   initTheme();
   registerServiceWorker();
   initSheetTouchDrag();

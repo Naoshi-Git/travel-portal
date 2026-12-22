@@ -5,14 +5,17 @@
 const driveView = (id) => `https://drive.google.com/file/d/${id}/view`;
 const driveThumb = (id) => `https://drive.google.com/thumbnail?id=${id}&sz=w1200`;
 
+export const RURUBU_FULL_PDF_URL = driveView('1XL-vuw-MvsKT03ewvhs73ZOIleOekW_q');
+
 export const RURUBU_CHAPTERS = [
-  { id: 'all', label: '全ページPDF', page: '全136P', fileId: '1XL-vuw-MvsKT03ewvhs73ZOIleOekW_q', thumbUrl: driveThumb('1XL-vuw-MvsKT03ewvhs73ZOIleOekW_q'), viewUrl: driveView('1XL-vuw-MvsKT03ewvhs73ZOIleOekW_q') },
   { id: 'p50', label: '角島大橋', page: 'P.50', fileId: '1K9kWWsqBczG4xHHif9DY4sUcP7hQgVGV', thumbUrl: driveThumb('1K9kWWsqBczG4xHHif9DY4sUcP7hQgVGV'), viewUrl: driveView('1K9kWWsqBczG4xHHif9DY4sUcP7hQgVGV') },
   { id: 'p38', label: '瓦そば', page: 'P.38', fileId: '1nfWNJaB1wiCA87YbE3umSPfpx9AoEm6P', thumbUrl: driveThumb('1nfWNJaB1wiCA87YbE3umSPfpx9AoEm6P'), viewUrl: driveView('1nfWNJaB1wiCA87YbE3umSPfpx9AoEm6P') },
   { id: 'p101', label: '元乃隅神社', page: 'P.101', fileId: '1CqLJld7Yh4zB7a54qkBkuMegLHTV34rK', thumbUrl: driveThumb('1CqLJld7Yh4zB7a54qkBkuMegLHTV34rK'), viewUrl: driveView('1CqLJld7Yh4zB7a54qkBkuMegLHTV34rK') },
   { id: 'p105', label: '長門湯本街', page: 'P.105', fileId: '1rxxznIiiFlNfAJWUbnFCXlp069ijpQkj', thumbUrl: driveThumb('1rxxznIiiFlNfAJWUbnFCXlp069ijpQkj'), viewUrl: driveView('1rxxznIiiFlNfAJWUbnFCXlp069ijpQkj') },
   { id: 'p106', label: '山村別館', page: 'P.106', fileId: '1GAw0kJejmWFwoc7tjDubjV3CpLMjS20n', thumbUrl: driveThumb('1GAw0kJejmWFwoc7tjDubjV3CpLMjS20n'), viewUrl: driveView('1GAw0kJejmWFwoc7tjDubjV3CpLMjS20n') },
+  { id: 'p54', label: '秋吉台', page: 'P.54', fileId: '1Pd1db-ptuy9sOhcc-TdJrMrCjRALekwE', thumbUrl: driveThumb('1Pd1db-ptuy9sOhcc-TdJrMrCjRALekwE'), viewUrl: driveView('1Pd1db-ptuy9sOhcc-TdJrMrCjRALekwE') },
   { id: 'p56', label: '秋芳洞', page: 'P.56', fileId: '1qpGj1c_EhdkqpqYlNkI_RwPwmM7ASK1G', thumbUrl: driveThumb('1qpGj1c_EhdkqpqYlNkI_RwPwmM7ASK1G'), viewUrl: driveView('1qpGj1c_EhdkqpqYlNkI_RwPwmM7ASK1G') },
+  { id: 'p84', label: '萩・松陰', page: 'P.84', fileId: '1ytl3Vy6tiUvuD-fNMpFyV6zzfKHmR4wu', thumbUrl: driveThumb('1ytl3Vy6tiUvuD-fNMpFyV6zzfKHmR4wu'), viewUrl: driveView('1ytl3Vy6tiUvuD-fNMpFyV6zzfKHmR4wu') },
   { id: 'p72', label: '錦帯橋', page: 'P.72', fileId: '1Kjr0g55JRyTiaeGy_Au_yaKWXONw0zAY', thumbUrl: driveThumb('1Kjr0g55JRyTiaeGy_Au_yaKWXONw0zAY'), viewUrl: driveView('1Kjr0g55JRyTiaeGy_Au_yaKWXONw0zAY') }
 ];
 
@@ -75,7 +78,7 @@ export const SPOTS = [
     rurubuPage: 'P.50',
     rurubuUrl: driveView('1K9kWWsqBczG4xHHif9DY4sUcP7hQgVGV'),
     tagline: '明治9年初点灯・総御影石造りの洋式灯台',
-    desc: '角島の西端に立つ石造り灯台（参観 9:00–16:30）。すぐそばの「和食処 夢岬」や「グランビスタ角島」は島内ランチ候補。',
+    desc: '角島の西端に立つ石造り灯台（冬季参観 9:00–16:30・無休／荒天時中止あり）。※灯台公園の展望ギャラリーは木曜定休のため12/31は休館。',
     hours1231: '灯台 9:00–16:30',
     hours0101: '灯台 9:00–16:30',
     status1231: 'open',
@@ -97,7 +100,7 @@ export const SPOTS = [
     rurubuPage: 'P.38',
     rurubuUrl: driveView('1nfWNJaB1wiCA87YbE3umSPfpx9AoEm6P'),
     tagline: '熱々の瓦で焼く茶そば発祥の名店（12/31営業）',
-    desc: '昭和36年創業、川棚温泉発祥の元祖瓦そば（1,485円）。長門湯本の「瓦そば柳屋」は12/31・1/1休業のため、大晦日ランチは川棚本館/南本館が狙い目。',
+    desc: '昭和36年創業、川棚温泉発祥の元祖瓦そば。2026/12/16公式発表で12/31（木）は川棚本館・南本館とも10:30–17:00（最終受付16:30・一部限定メニュー）で営業、1/1は店休日。',
     hours1231: '10:30–17:00 (LO16:30)',
     hours0101: '1/1 店休日',
     status1231: 'open',
@@ -141,14 +144,14 @@ export const SPOTS = [
     rurubuPage: 'P.101',
     rurubuUrl: driveView('1CqLJld7Yh4zB7a54qkBkuMegLHTV34rK'),
     tagline: '123基の朱色鳥居×日本海・冬の龍宮の潮吹',
-    desc: '123基の鳥居が約100m連なる絶景パワースポット。高さ約6mの大鳥居上部にある賽銭箱が名物。冬の北風で海が荒れる時期は「龍宮の潮吹」も大迫力。第1駐車場が鳥居上部すぐ横で歩きやすい。',
-    hours1231: '9:30–16:30',
-    hours0101: '9:30–16:30（混雑注意）',
-    status1231: 'open',
+    desc: '123基の朱色鳥居と冬の「龍宮の潮吹」が圧巻の絶景スポット。12〜2月は土日祝含め参拝可（9:30–16:30・駐車場/売店営業）。【重要・公式情報】鳥居修繕工事（2027年春以降まで）のため現在鳥居はくぐれず、龍宮の潮吹側からの鑑賞となります。また高さ6mの賽銭箱は撤去済みです。',
+    hours1231: '9:30–16:30（鳥居工事中）',
+    hours0101: '9:30–16:30（鳥居工事中）',
+    status1231: 'warn',
     status0101: 'warn',
     address: '山口県長門市油谷津黄498',
     tel: '0837-26-0708',
-    officialUrl: 'https://nanavi.jp/feature/motonosumijinja-complete-guide/'
+    officialUrl: 'https://nanavi.jp/news/32692/'
   },
   {
     id: 'yamamura-bekkan',
@@ -186,8 +189,8 @@ export const SPOTS = [
     rurubuUrl: driveView('1rxxznIiiFlNfAJWUbnFCXlp069ijpQkj'),
     tagline: 'BBC絶賛・岩盤から湧き出る開湯600年の元湯',
     desc: '泉源の真上に建ち、岩盤から湧くお湯を眺めながら浸かれる立ち寄り湯。竹林の階段や川床テラスのそぞろ歩きも心地よい。',
-    hours1231: '10:00–18:00',
-    hours0101: '8:00–20:00',
+    hours1231: '例年10:00–18:00（要確認）',
+    hours0101: '例年8:00–22:00（要確認）',
     status1231: 'open',
     status0101: 'open',
     address: '山口県長門市深川湯本2265',
@@ -229,7 +232,7 @@ export const SPOTS = [
     rurubuPage: 'P.56',
     rurubuUrl: driveView('1qpGj1c_EhdkqpqYlNkI_RwPwmM7ASK1G'),
     tagline: '元旦も通常営業・洞内17℃で暖かい巨大鍾乳洞',
-    desc: '年中無休で元旦も営業、年末年始限定ライトアップ「光響ファンタジー」開催。洞内は冬でも17℃と暖かく、正面入口から300mは車椅子でも見学可能。',
+    desc: '年中無休（9:00–16:30受付）で元旦も通常営業。12/30〜1/3は限定カラーライトアップ「光響FANTASY」（①10:00–12:00 / ②14:00–16:00）開催。洞内は冬でも17℃と暖かく、正面入口から300mは車椅子可。',
     hours1231: '9:00–16:30',
     hours0101: '9:00–16:30（ライトアップ）',
     status1231: 'open',
@@ -251,7 +254,7 @@ export const SPOTS = [
     rurubuPage: 'P.84',
     rurubuUrl: driveView('1ytl3Vy6tiUvuD-fNMpFyV6zzfKHmR4wu'),
     tagline: '世界遺産「松下村塾」と明治維新ゆかりの初詣',
-    desc: '長門湯本から車約35分。学問の神様として親しまれる松陰神社で初詣し、境内の松下村塾を見学。萩・明倫学舎も元旦10:00–16:00開館。',
+    desc: '長門湯本から車約35分。松陰神社境内は終日参拝可、宝物殿至誠館も9:00–17:00無休。萩・明倫学舎も12/31・1/1とも10:00–16:00開館（1/1–3は2号館先着100名におもち進呈）。',
     hours1231: '境内自由',
     hours0101: '初詣（明倫学舎10–16時）',
     status1231: 'open',
@@ -273,7 +276,7 @@ export const SPOTS = [
     rurubuPage: 'P.72',
     rurubuUrl: driveView('1Kjr0g55JRyTiaeGy_Au_yaKWXONw0zAY'),
     tagline: '五連の木造アーチ橋・元旦ロープウエー特別運転',
-    desc: '山陽道・岩国ICから車約10分。24時間渡橋可能（入橋料500円）。元旦は岩国城ロープウエーも6:30–17:00運転。',
+    desc: '山陽道・岩国ICから車約10分。24時間渡橋可能（大人500円）。岩国城ロープウエーは12/31 14:00〜運休、元旦は6:30–17:00初日の出早朝運転（紅葉谷登山道は土砂崩れ通行止めのためロープウエー利用）。',
     hours1231: '24時間渡橋可',
     hours0101: '24時間（ロープウエー6:30–）',
     status1231: 'open',
@@ -316,7 +319,7 @@ export const ITINERARY_DAY1 = {
       time: '15:00',
       spotId: 'motonosumi',
       title: '元乃隅神社 ＆ 龍宮の潮吹',
-      desc: '123基の鳥居と高さ6mの賽銭箱。冬の「龍宮の潮吹」もチェック。',
+      desc: '123基の鳥居と冬の「龍宮の潮吹」。※鳥居修繕工事中のため龍宮の潮吹側から鑑賞（賽銭箱は撤去済み）。',
       badge: { text: '16:30まで', type: 'warn' },
       nextTransit: '一般道 約30分'
     },
@@ -432,13 +435,15 @@ export const ITINERARY_DAY2_COURSES = {
 
 export const HOLIDAY_HOURS_MATRIX = [
   { spotId: 'tsunoshima-bridge', name: '角島大橋・海士ヶ瀬公園', d1231: '24h開放', s1231: 'open', d0101: '24h開放', s0101: 'open' },
+  { spotId: 'tsunoshima-lighthouse', name: '角島灯台（参観）', d1231: '9:00–16:30', s1231: 'open', d0101: '9:00–16:30', s0101: 'open' },
   { spotId: 'kawarasoba-takase', name: '元祖 瓦そば たかせ（川棚）', d1231: '10:30–17:00', s1231: 'open', d0101: '店休日', s0101: 'closed' },
-  { spotId: null, name: '瓦そば柳屋（長門湯本）', d1231: '休業', s1231: 'closed', d0101: '休業', s0101: 'closed' },
+  { spotId: null, name: '瓦そば柳屋（長門湯本）', d1231: '例年休業', s1231: 'closed', d0101: '例年休業', s0101: 'closed' },
   { spotId: 'houhoku-michinoeki', name: '道の駅 北浦街道 豊北', d1231: '10:00–15:00', s1231: 'warn', d0101: '10:00–17:00', s0101: 'open' },
-  { spotId: 'motonosumi', name: '元乃隅神社', d1231: '9:30–16:30', s1231: 'open', d0101: '9:30–16:30', s0101: 'warn' },
-  { spotId: 'onto-nagato', name: '長門湯本温泉 恩湯', d1231: '10:00–18:00', s1231: 'open', d0101: '8:00–20:00', s0101: 'open' },
-  { spotId: 'akiyoshido', name: '秋芳洞・秋吉台', d1231: '9:00–16:30', s1231: 'open', d0101: '9:00–16:30', s0101: 'open' },
-  { spotId: 'kintaikyo', name: '岩国・錦帯橋', d1231: '24h渡橋可', s1231: 'open', d0101: '24h渡橋可', s0101: 'open' }
+  { spotId: 'motonosumi', name: '元乃隅神社（鳥居工事中）', d1231: '9:30–16:30', s1231: 'warn', d0101: '9:30–16:30', s0101: 'warn' },
+  { spotId: 'onto-nagato', name: '長門湯本温泉 恩湯', d1231: '例年10–18時', s1231: 'warn', d0101: '例年8–22時', s0101: 'open' },
+  { spotId: 'akiyoshido', name: '秋芳洞（光響FANTASY）', d1231: '9:00–16:30', s1231: 'open', d0101: '9:00–16:30', s0101: 'open' },
+  { spotId: 'shoin-shrine', name: '萩・松陰神社 / 明倫学舎', d1231: '開館10–16時', s1231: 'open', d0101: '開館10–16時', s0101: 'open' },
+  { spotId: 'kintaikyo', name: '錦帯橋 / ロープウエー', d1231: '橋24h/索道14時迄', s1231: 'warn', d0101: '橋24h/6:30–', s0101: 'open' }
 ];
 
 /* Visual Number Discovery Cards — scannable, tap to expand */
@@ -454,10 +459,10 @@ export const DISCOVERY_CARDS = [
   {
     id: 'd-torii',
     stat: '123基',
-    label: '高さ6m賽銭箱＆冬の潮吹',
+    label: '朱色の鳥居＆冬の龍宮の潮吹',
     photo: './assets/photos/motonosumi.jpg',
     spotId: 'motonosumi',
-    detail: '約100m続く朱色の鳥居トンネル。大鳥居上部（高さ約6m）の賽銭箱に入れば願いが叶うと言われます。北風が吹く冬こそ、波が岩穴から吹き上がる「龍宮の潮吹」が見られる絶好機！'
+    detail: '日本海へ向かって約100m連なる123基の朱色鳥居と、北風の強い冬こそ迫力が増す「龍宮の潮吹」が圧巻。※2026年末は鳥居修繕工事のため鳥居内は通行不可（龍宮の潮吹側から鑑賞可）・賽銭箱は撤去済み。'
   },
   {
     id: 'd-bridge',
@@ -497,7 +502,7 @@ export const CHECKLIST_DEFAULT = [
   { id: 'c1', text: 'ETCカード・免許証・冬用タイヤ（山間部冷え込み対策）' },
   { id: 'c2', text: 'お祖母ちゃん用の防寒着・カイロ・歩きやすい靴' },
   { id: 'c3', text: '山村別館の予約確認・連絡先（0837-25-3011）' },
-  { id: 'c4', text: '小銭（元乃隅6m賽銭箱＆初詣用）' },
+  { id: 'c4', text: '小銭（初詣・駐車場・錦帯橋入橋料など）' },
   { id: 'c5', text: 'モバイルバッテリー・車載充電器・常備薬' }
 ];
 
