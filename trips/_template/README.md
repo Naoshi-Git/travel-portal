@@ -32,5 +32,5 @@
 | `plan.days[]` | 任意 N 日。2日なら分割タブ、3日以上なら横スクロールピル。各日に任意 `courses[]` を定義可能 |
 | `map` | `tilePreset` (`gsi` / `international`)、初期中心・ズーム、フィルタ、単一/複数ルート座標 |
 | `guide` | 任意 `viewer`（高解像度章グリッド＋ズーム/パン）、任意 `matrix`（横スクロール早見表）、任意 `discoveries`、任意 `tips` |
-| `terrain3d` | あれば 3Dフライトが有効になる。飛ぶ順番は `plan` から自動で決まる。`views` に地点 ID ごとの見え方（`range` 最も寄ったときの距離m / `tilt` 傾き / `lng`・`lat` 注視点 / `lift` 注視点の高さm）を書くと構図を調整できる。`music` は空撮で流す曲（`assets/music/`） |
+| `terrain3d` | あれば 3Dフライトが有効になる。飛ぶ順番は `plan` から自動で決まる。`views` に地点 ID ごとの見え方（`range` 最も寄ったときの距離m / `tilt` 傾き / `lng`・`lat` 注視点 / `lift` 注視点の高さm / `sound` 近づいたときに流す環境音。`assets/sounds/` のファイル名で `waves`・`birds`・`stream`・`bells`・`taiko`）を書くと構図と音を調整できる。`range` は建物が立体で見える街や名所なら 220〜400、広い景色なら 600〜1200 が目安。移動中の引き具合は全旅行共通で `core/film.js` の `PULL` などで決まる。`music` は空撮で順に流す曲の配列（`assets/music/`） |
 | `credits` | 写真の出典・ライセンス・地図/標高データのクレジット |

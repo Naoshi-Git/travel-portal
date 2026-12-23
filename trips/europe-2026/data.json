@@ -1050,19 +1050,26 @@
     ]
   },
   "terrain3d": {
-    "music": "./assets/music/europe.mp3",
+    "music": ["./assets/music/europe-1.mp3", "./assets/music/europe-2.mp3", "./assets/music/europe-3.mp3"],
     "views": {
-      "paris-louvre": { "range": 810, "tilt": 62 },
-      "paris-eiffel": { "range": 940, "tilt": 68, "lift": 110 },
-      "berlin-brandenburg": { "range": 620, "tilt": 66 },
-      "prague-charles-bridge": { "range": 880, "tilt": 66 },
-      "venice-rialto": { "range": 620, "tilt": 60 },
-      "florence-duomo": { "range": 620, "tilt": 62, "lift": 40 },
-      "pisa-miracoli": { "range": 620, "tilt": 64, "lift": 20 },
-      "vatican-st-peters": { "range": 1000, "tilt": 64, "lift": 40 },
-      "rome-colosseum": { "range": 650, "tilt": 62, "lift": 20 },
-      "granada-alhambra": { "range": 1060, "tilt": 66 },
-      "barcelona-sagrada": { "range": 650, "tilt": 64, "lift": 60 }
+      "paris-louvre": { "lng": 2.3358, "lat": 48.8611, "range": 380, "tilt": 65 },
+      "paris-eiffel": { "lng": 2.29448, "lat": 48.85837, "range": 360, "tilt": 70, "lift": 150, "sound": "birds" },
+      "brussels-grand-place": { "range": 250, "tilt": 64, "lift": 30, "sound": "bells" },
+      "berlin-east-side": { "range": 280, "tilt": 66 },
+      "berlin-brandenburg": { "lat": 52.51628, "lng": 13.3777, "range": 220, "tilt": 67, "lift": 12 },
+      "prague-charles-bridge": { "range": 300, "tilt": 68, "sound": "bells" },
+      "vienna-opera": { "range": 250, "tilt": 63, "lift": 20 },
+      "vienna-schonbrunn": { "range": 330, "tilt": 65, "sound": "birds" },
+      "venice-rialto": { "range": 230, "tilt": 64, "sound": "waves" },
+      "florence-duomo": { "range": 290, "tilt": 65, "lift": 45, "sound": "birds" },
+      "pisa-miracoli": { "range": 230, "tilt": 66, "lift": 25, "sound": "bells" },
+      "vatican-st-peters": { "lng": 12.4545, "lat": 41.9022, "range": 360, "tilt": 67, "lift": 60, "sound": "bells" },
+      "rome-colosseum": { "range": 310, "tilt": 64, "lift": 20 },
+      "madrid-palace": { "range": 320, "tilt": 64, "lift": 15 },
+      "cordoba-mezquita": { "range": 290, "tilt": 63, "lift": 15, "sound": "birds" },
+      "granada-alhambra": { "lng": -3.5898, "lat": 37.17705, "range": 420, "tilt": 66, "sound": "birds" },
+      "barcelona-sagrada": { "range": 320, "tilt": 68, "lift": 85, "sound": "bells" },
+      "barcelona-park-guell": { "range": 320, "tilt": 62, "sound": "birds" }
     }
   },
   "credits": {
@@ -1085,7 +1092,10 @@
       { "label": "メスキータ＝大聖堂", "author": "Toni Castillo Quero", "license": "CC BY-SA 2.0", "url": "https://commons.wikimedia.org/wiki/File:Mezquita_de_C%C3%B3rdoba_desde_el_aire_(C%C3%B3rdoba,_Espa%C3%B1a).jpg" },
       { "label": "アルハンブラ宮殿", "author": "JPRoger", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Granada-Alhambra_et_Sierra-Nevada.jpg" },
       { "label": "サグラダ・ファミリア", "author": "Alvesgaspar", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sagrada_Familia_March_2015-10a.jpg" },
-      { "label": "グエル公園", "author": "essetefano", "license": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Parc_guell_-_panoramio.jpg" }
+      { "label": "グエル公園", "author": "essetefano", "license": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Parc_guell_-_panoramio.jpg" },
+      { "label": "波の音（切り出して加工）", "author": "Luftrum", "license": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Oceanwavescrushing.ogg" },
+      { "label": "鳥の声（切り出して加工）", "author": "Diana Tudor", "license": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Common_Blackbird_song_(Turdus_merula).ogg" },
+      { "label": "鐘の音（切り出して加工）", "author": "Cirolini P", "license": "CC0", "url": "https://commons.wikimedia.org/wiki/File:Campane_Mechel.wav" }
     ],
     "extra": [
       "地図・航空写真・3D: Google Maps / 経路: © OpenStreetMap contributors（OSRM） / 標高: AWS Terrain Tiles / 音楽: AI生成（Lyria 4）",

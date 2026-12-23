@@ -1,4 +1,4 @@
-const CORE_CACHE = 'travel-portal-core-v7';
+const CORE_CACHE = 'travel-portal-core-v8';
 const MEDIA_CACHE = 'travel-portal-media-v4';
 const VALID_CACHES = new Set([CORE_CACHE, MEDIA_CACHE]);
 const IMAGE_EXT_RE = /\.(?:png|jpe?g|webp|svg|ico)$/i;
@@ -26,7 +26,7 @@ const CORE_ASSETS = [
   './core/3d.js',
   './core/film.js',
   './core/player.js',
-  './core/music.js',
+  './core/sound.js',
   './core/fly-google.js',
   './trips/manifest.json',
   './trips/yamaguchi-2026/data.json',

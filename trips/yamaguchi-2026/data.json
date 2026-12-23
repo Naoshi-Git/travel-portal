@@ -1061,13 +1061,19 @@
     ]
   },
   "terrain3d": {
-    "music": "./assets/music/japan.mp3",
+    "music": ["./assets/music/yamaguchi-1.mp3", "./assets/music/yamaguchi-2.mp3"],
     "views": {
-      "tsunoshima-bridge": { "lng": 130.8875, "lat": 34.35, "range": 1880, "tilt": 66 },
-      "motonosumi": { "range": 620, "tilt": 55 },
-      "yamamura-bekkan": { "range": 650, "tilt": 60 },
-      "akiyoshido": { "lng": 131.3085, "lat": 34.244, "lift": 140, "range": 1880, "tilt": 62 },
-      "kintaikyo": { "range": 620, "tilt": 62 }
+      "kawarasoba-takase": { "range": 280, "tilt": 62 },
+      "tsunoshima-bridge": { "lng": 130.8903, "lat": 34.3505, "range": 700, "tilt": 66, "sound": "waves" },
+      "tsunoshima-lighthouse": { "range": 300, "tilt": 64, "lift": 20, "sound": "waves" },
+      "houhoku-michinoeki": { "range": 340, "tilt": 64, "sound": "waves" },
+      "motonosumi": { "lng": 131.0628, "lat": 34.42, "range": 330, "tilt": 57, "lift": 20, "sound": "waves" },
+      "yamamura-bekkan": { "range": 300, "tilt": 60, "sound": "stream" },
+      "onto-nagato": { "lng": 131.17205, "lat": 34.32873, "range": 260, "tilt": 60, "sound": "stream" },
+      "taineiji": { "range": 300, "tilt": 58, "sound": "stream" },
+      "akiyoshido": { "lng": 131.3095, "lat": 34.2345, "lift": 130, "range": 850, "tilt": 64, "sound": "birds" },
+      "shoin-shrine": { "range": 270, "tilt": 62, "sound": "birds" },
+      "kintaikyo": { "range": 270, "tilt": 64, "lift": 8, "sound": "stream" }
     }
   },
   "credits": {
@@ -1132,7 +1138,10 @@
         "author": "Jakub Hałun",
         "license": "CC BY-SA 4.0",
         "url": "https://commons.wikimedia.org/wiki/File:20100724_Iwakuni_5235.jpg"
-      }
+      },
+      { "label": "波の音（切り出して加工）", "author": "Luftrum", "license": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Oceanwavescrushing.ogg" },
+      { "label": "鳥の声（切り出して加工）", "author": "Diana Tudor", "license": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Common_Blackbird_song_(Turdus_merula).ogg" },
+      { "label": "川の音（切り出して加工）", "author": "jackthemurray", "license": "CC0", "url": "https://commons.wikimedia.org/wiki/File:433589_jackthemurray_stream-river-water-up-close.wav" }
     ],
     "extra": [
       "地図・航空写真・3D: Google Maps / 経路: © OpenStreetMap contributors（OSRM） / 標高: AWS Terrain Tiles / 音楽: AI生成（Lyria 4）",
