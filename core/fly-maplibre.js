@@ -93,7 +93,7 @@ function buildStyle(isGsi, exaggeration) {
   };
 }
 
-export async function createMapLibreFlyEngine(el, { camera, accent, terrain, onUserInput, onFailure }) {
+export async function createMapLibreFlyEngine(el, { camera, terrain, onFailure }) {
   await loadLibrary();
   const gl = window.maplibregl;
   const isGsi = (terrain.terrainSource || 'gsi') === 'gsi';
@@ -119,14 +119,7 @@ export async function createMapLibreFlyEngine(el, { camera, accent, terrain, onU
     attributionControl: false
   });
   map.getCanvas().addEventListener('webglcontextlost', () => onFailure());
-  for (const type of ['pointerdown', 'wheel', 'keydown']) container.addEventListener(type, onUserInput, { passive: true, capture: true });
   await new Promise((resolve) => map.once('load', resolve));
-
-  const geo = (paths) => ({ type: 'Feature', properties: {}, geometry: { type: 'MultiLineString', coordinates: paths.map((p) => p.map(([lng, lat]) => [lng, lat])) } });
-  const addLine = (id, paths, paint) => {
-    map.addSource(id, { type: 'geojson', data: geo(paths) });
-    map.addLayer({ id, type: 'line', source: id, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint });
-  };
 
   return {
     name: 'maplibre',
@@ -136,25 +129,6 @@ export async function createMapLibreFlyEngine(el, { camera, accent, terrain, onU
     getCamera() {
       const { lng, lat } = map.getCenter();
       return { lng, lat, alt: 0, range: scale(lat) / 2 ** map.getZoom(), tilt: map.getPitch(), heading: map.getBearing() };
-    },
-    setRoute(paths) {
-      addLine('route', paths, { 'line-color': '#ffffff', 'line-opacity': 0.7, 'line-width': 3 });
-      addLine('traveled', [], { 'line-color': accent, 'line-width': 5 });
-    },
-    setTraveled(points) { map.getSource('traveled')?.setData(geo(points.length > 1 ? [points] : [])); },
-    setPins(pins) {
-      pins.forEach(({ lng, lat, label, number, color, onClick }) => {
-        const node = document.createElement('button');
-        node.type = 'button';
-        node.className = 'fly-pin';
-        node.style.background = color;
-        node.textContent = String(number);
-        node.setAttribute('aria-label', label);
-        node.addEventListener('click', onClick);
-        node.addEventListener('pointerdown', (e) => e.stopPropagation());
-        const marker = new gl.Marker({ element: node }).setLngLat([lng, lat]).addTo(map);
-        map.on('idle', () => marker.setLngLat([lng, lat])); // 標高タイルが後から届いたときに高さを合わせ直す
-      });
     },
     destroy() { map.remove(); el.replaceChildren(); }
   };

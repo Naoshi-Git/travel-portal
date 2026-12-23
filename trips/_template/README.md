@@ -32,5 +32,5 @@
 | `plan.days[]` | 任意 N 日。2日なら分割タブ、3日以上なら横スクロールピル。各日に任意 `courses[]` を定義可能 |
 | `map` | `tilePreset` (`gsi` / `international`)、初期中心・ズーム、フィルタ、単一/複数ルート座標 |
 | `guide` | 任意 `viewer`（高解像度章グリッド＋ズーム/パン）、任意 `matrix`（横スクロール早見表）、任意 `discoveries`、任意 `tips` |
-| `terrain3d` | あれば 3Dフライトが有効になる。飛ぶ順番は `plan` から自動で決まる。`views` に地点 ID ごとの見え方（`range` 距離m / `tilt` 傾き / `heading` 方位 / `lng`・`lat` 注視点 / `lift` 注視点の高さm）を書くと構図を調整できる。`terrainSource` (`gsi` / `aws-terrarium`) と `exaggeration` は予備表示用 |
+| `terrain3d` | あれば 3Dフライトが有効になる。飛ぶ順番は `plan` から自動で決まる。`views` に地点 ID ごとの見え方（`range` 最も寄ったときの距離m / `tilt` 傾き / `lng`・`lat` 注視点 / `lift` 注視点の高さm）を書くと構図を調整できる。`terrainSource` (`gsi` / `aws-terrarium`) と `exaggeration` は予備表示用 |
 | `credits` | 写真の出典・ライセンス・地図/標高データのクレジット |

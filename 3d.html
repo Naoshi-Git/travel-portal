@@ -16,20 +16,23 @@
 <body>
   <div id="fly-stage"></div>
 
+  <div class="fly-title" id="fly-caption" aria-hidden="true">
+    <div class="fly-title-when" id="cap-when"></div>
+    <div class="fly-title-name" id="cap-name"></div>
+  </div>
+
+  <div class="fly-ui" id="fly-ui">
   <a class="fly-back" id="fly-back" href="./" aria-label="旅程へ戻る" title="旅程へ戻る">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
   </a>
-
-  <section class="fly-card" id="fly-card" aria-label="旅程の再生" hidden>
-    <div class="fly-steps" id="fly-steps" aria-hidden="true"></div>
-    <div class="fly-row">
-      <img class="fly-photo" id="fly-photo" alt="">
-      <div class="fly-text">
-        <div class="fly-when" id="fly-when"></div>
-        <div class="fly-name" id="fly-name" aria-live="polite"></div>
-        <div class="fly-sub" id="fly-sub"></div>
-      </div>
-      <div class="fly-controls">
+    <section class="fly-panel" aria-label="空撮の操作">
+      <div class="fly-spots" id="fly-spots" role="group" aria-label="地点を選んで見る"></div>
+      <div class="fly-bar">
+        <div class="fly-text">
+          <div class="fly-when" id="fly-when"></div>
+          <div class="fly-name" id="fly-name"></div>
+        </div>
+        <div class="fly-controls">
         <button type="button" id="fly-prev" aria-label="前の地点">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 6.2v11.6a.8.8 0 0 1-1.25.66L8.4 12.66a.8.8 0 0 1 0-1.32l8.35-5.8A.8.8 0 0 1 18 6.2zM5 5.5h2v13H5z"/></svg>
         </button>
@@ -40,9 +43,11 @@
         <button type="button" id="fly-next" aria-label="次の地点">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6.2v11.6a.8.8 0 0 0 1.25.66l8.35-5.8a.8.8 0 0 0 0-1.32l-8.35-5.8A.8.8 0 0 0 6 6.2zM17 5.5h2v13h-2z"/></svg>
         </button>
+        </div>
       </div>
-    </div>
-  </section>
+      <button type="button" class="fly-continue" id="fly-continue" hidden>ここから旅を続ける</button>
+    </section>
+  </div>
 
   <div class="fly-credit" id="fly-credit"></div>
 

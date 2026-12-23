@@ -1053,17 +1053,17 @@
     "terrainSource": "aws-terrarium",
     "exaggeration": 1.2,
     "views": {
-      "paris-louvre": { "range": 650, "tilt": 62, "heading": -62 },
-      "paris-eiffel": { "range": 750, "tilt": 68, "heading": 135, "lift": 110 },
-      "berlin-brandenburg": { "range": 380, "tilt": 66, "heading": -90 },
-      "prague-charles-bridge": { "range": 700, "tilt": 66, "heading": -50 },
-      "venice-rialto": { "range": 420, "tilt": 60, "heading": 30 },
-      "florence-duomo": { "range": 480, "tilt": 62, "heading": 120, "lift": 40 },
-      "pisa-miracoli": { "range": 360, "tilt": 64, "heading": -60, "lift": 20 },
-      "vatican-st-peters": { "range": 800, "tilt": 64, "heading": -90, "lift": 40 },
-      "rome-colosseum": { "range": 520, "tilt": 62, "heading": -26, "lift": 20 },
-      "granada-alhambra": { "range": 850, "tilt": 66, "heading": 118 },
-      "barcelona-sagrada": { "range": 520, "tilt": 64, "heading": 42, "lift": 60 }
+      "paris-louvre": { "range": 810, "tilt": 62 },
+      "paris-eiffel": { "range": 940, "tilt": 68, "lift": 110 },
+      "berlin-brandenburg": { "range": 620, "tilt": 66 },
+      "prague-charles-bridge": { "range": 880, "tilt": 66 },
+      "venice-rialto": { "range": 620, "tilt": 60 },
+      "florence-duomo": { "range": 620, "tilt": 62, "lift": 40 },
+      "pisa-miracoli": { "range": 620, "tilt": 64, "lift": 20 },
+      "vatican-st-peters": { "range": 1000, "tilt": 64, "lift": 40 },
+      "rome-colosseum": { "range": 650, "tilt": 62, "lift": 20 },
+      "granada-alhambra": { "range": 1060, "tilt": 66 },
+      "barcelona-sagrada": { "range": 650, "tilt": 64, "lift": 60 }
     }
   },
   "credits": {

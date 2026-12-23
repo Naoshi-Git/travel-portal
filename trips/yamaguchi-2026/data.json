@@ -1064,11 +1064,11 @@
     "terrainSource": "gsi",
     "exaggeration": 1.3,
     "views": {
-      "tsunoshima-bridge": { "lng": 130.8875, "lat": 34.35, "range": 1500, "tilt": 66, "heading": -62 },
-      "motonosumi": { "range": 340, "tilt": 55, "heading": 215 },
-      "yamamura-bekkan": { "range": 520, "tilt": 60, "heading": 18 },
-      "akiyoshido": { "lng": 131.3085, "lat": 34.244, "lift": 140, "range": 1500, "tilt": 62, "heading": 20 },
-      "kintaikyo": { "range": 480, "tilt": 62, "heading": -40 }
+      "tsunoshima-bridge": { "lng": 130.8875, "lat": 34.35, "range": 1880, "tilt": 66 },
+      "motonosumi": { "range": 620, "tilt": 55 },
+      "yamamura-bekkan": { "range": 650, "tilt": 60 },
+      "akiyoshido": { "lng": 131.3085, "lat": 34.244, "lift": 140, "range": 1880, "tilt": 62 },
+      "kintaikyo": { "range": 620, "tilt": 62 }
     }
   },
   "credits": {

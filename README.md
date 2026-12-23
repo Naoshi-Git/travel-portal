@@ -31,7 +31,8 @@ GitHub Pages のサブパス配信（リポジトリ改名や任意パス配備�
 │   ├── guide.js                # 画像ビューア・早見表・発見カード・フィルタ付き実用メモ
 │   ├── pwa.js                  # PWA 導入ガイド・SW 登録・オンライン疎通確認付き更新
 │   ├── 3d.js                   # 3Dフライト画面の組み立て
-│   ├── flight.js               # カメラ軌道の計算と再生（描画に依存しない）
+│   ├── film.js                 # 全行程の空撮カメラ軌道を計算（描画に依存しない）
+│   ├── player.js               # 空撮の再生・一時停止・地点ごとの旋回
 │   ├── fly-google.js           # 3D 描画（Google 3D Maps・主）
 │   └── fly-maplibre.js         # 3D 描画（MapLibre GL・予備）
 ├── assets/
