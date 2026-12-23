@@ -273,7 +273,7 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
     const opts = { center: tripCenter(trip), zoom: trip.map?.zoom || 9, dark: isDark(), preset: tilePreset(trip) };
     let next = null;
     if (!forceFallback && canUseGoogleMaps()) {
-      next = await createGoogleEngine(el, opts).catch(() => null);
+      next = await createGoogleEngine(el, { ...opts, isCurrent: () => mine === session }).catch(() => null);
       if (mine !== session) return;
       if (next && !canUseGoogleMaps()) { next.destroy(); next = null; }
     }
@@ -301,8 +301,10 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
     route = null;
     try {
       const res = await fetch(`./trips/${encodeURIComponent(tripId)}/route.json`);
-      if (!res.ok || trip.id !== tripId) return;
-      route = { ...(await res.json()), tripId };
+      if (!res.ok) return;
+      const data = await res.json();
+      if (trip.id !== tripId) return;
+      route = { ...data, tripId };
       drawRoute();
     } catch {}
   }
@@ -320,9 +322,9 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
   }
 
   function refreshTheme() {
-    if (!engine) return;
-    if (engine.name === 'google') startEngine();
-    else drawRoute();
+    if (state?.tab !== 'map') return;
+    if (engine?.name === 'leaflet') drawRoute();
+    else startEngine(); // 読み込み中なら、新しい配色でやり直す
   }
 
   return { renderShell, bindEvents, init, destroy, centerSpot, refreshTheme };

@@ -7,36 +7,37 @@
 import { importGoogleLibrary, onGoogleFailure } from './google-maps.js';
 import { clamp, mix } from './geo.js';
 
-let shared = null; // { host, map, dark }
-onGoogleFailure(() => { shared = null; }); // エラー表示になった地図は使い回さない
+const pool = {}; // { light, dark } 配色は生成後に変えられないので、1枚ずつ持つ
+onGoogleFailure(() => { delete pool.light; delete pool.dark; }); // エラー表示になった地図は使い回さない
 
-async function acquireMap(dark, view) {
-  if (shared && shared.dark === dark) return shared;
-  const { Map: GMap, OverlayView } = await importGoogleLibrary('maps');
-  const host = document.createElement('div');
-  host.style.cssText = 'position:absolute;inset:0';
-  shared = {
-    host,
-    dark,
-    OverlayView,
-    map: new GMap(host, {
-      ...view,
-      colorScheme: dark ? 'DARK' : 'LIGHT',
-      disableDefaultUI: true,
-      clickableIcons: false,
-      gestureHandling: 'greedy',
-      isFractionalZoomEnabled: true,
-      backgroundColor: dark ? '#131820' : '#e8eaed',
-      maxZoom: 20
-    })
-  };
-  return shared;
+function acquireMap(GMap, dark, view) {
+  const theme = dark ? 'dark' : 'light';
+  if (!pool[theme]) {
+    const host = document.createElement('div');
+    host.style.cssText = 'position:absolute;inset:0';
+    pool[theme] = {
+      host,
+      map: new GMap(host, {
+        ...view,
+        colorScheme: dark ? 'DARK' : 'LIGHT',
+        disableDefaultUI: true,
+        clickableIcons: false,
+        gestureHandling: 'greedy',
+        isFractionalZoomEnabled: true,
+        backgroundColor: dark ? '#131820' : '#e8eaed',
+        maxZoom: 20
+      })
+    };
+  }
+  return pool[theme];
 }
 
-export async function createGoogleEngine(el, { center, zoom, dark }) {
+/** isCurrent: 読み込みを待つ間に画面が離れていたら、課金対象の地図を作らずにやめる */
+export async function createGoogleEngine(el, { center, zoom, dark, isCurrent }) {
+  const { Map: GMap, OverlayView } = await importGoogleLibrary('maps');
+  if (!isCurrent()) throw new Error('Google Maps: stale');
   const view = { center: { lat: center[0], lng: center[1] }, zoom };
-  const held = await acquireMap(dark, view);
-  const { host, map, OverlayView } = held;
+  const { host, map } = acquireMap(GMap, dark, view);
   el.replaceChildren(host);
   map.moveCamera(view);
 

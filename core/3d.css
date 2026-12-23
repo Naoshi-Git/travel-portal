@@ -19,6 +19,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--tp-pri
 }
 
 .fly-back {
+  z-index: 21; /* 読み込み画面より前に置き、いつでも戻れるようにする */
   top: calc(var(--safe-top) + 12px);
   left: 12px;
   display: grid;

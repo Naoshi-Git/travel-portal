@@ -12,7 +12,10 @@ import { createFlight } from './flight.js';
 
 const $ = (id) => document.getElementById(id);
 const READY_TIMEOUT_MS = 8000;
+const CREATE_TIMEOUT_MS = 20000;
 const PIN_VAR = { stay: '--tp-pin-stay', food: '--tp-pin-food', work: '--tp-pin-work', transit: '--tp-pin-transit' };
+
+const withTimeout = (promise, ms) => Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))]);
 
 async function fetchJson(url) {
   const res = await fetch(url);
@@ -174,9 +177,11 @@ async function boot() {
 
     let next;
     try {
-      next = kind === 'google'
-        ? await (await import('./fly-google.js')).createGoogleFlyEngine($('fly-stage'), options)
-        : await (await import('./fly-maplibre.js')).createMapLibreFlyEngine($('fly-stage'), options);
+      const creating = kind === 'google'
+        ? import('./fly-google.js').then((m) => m.createGoogleFlyEngine($('fly-stage'), options))
+        : import('./fly-maplibre.js').then((m) => m.createMapLibreFlyEngine($('fly-stage'), options));
+      next = await withTimeout(creating, CREATE_TIMEOUT_MS);
+      if (kind === 'google' && !canUseGoogleMaps()) throw new Error('Google Maps: failed while loading');
       if (mine !== run) { next.destroy(); return; }
       next.setRoute(legs.filter(Boolean));
       next.setPins(pins);
