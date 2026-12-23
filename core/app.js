@@ -68,6 +68,7 @@ const QUICK_ICON_MAP = {
 let manifest = { defaultTripId: '', trips: [] };
 let trip = null;
 let splashTimer = null;
+let splashSubTimers = [];
 let heroAutoTimer = null;
 let clockTimer = null;
 let loadSeq = 0;
@@ -298,6 +299,8 @@ function loadThemeStylesheet(tripId, seq) {
 /* ---- Opening Splash ---- */
 function dismissSplashImmediate() {
   clearTimeout(splashTimer);
+  splashSubTimers.forEach(clearTimeout);
+  splashSubTimers = [];
   document.getElementById('opening-splash')?.classList.add('is-hidden');
 }
 
@@ -305,10 +308,8 @@ function renderSplash(forceShow = false) {
   const root = document.getElementById('splash-root');
   const sp = trip?.splash;
   if (!root || !sp) return;
-  if (!forceShow && prefersReducedMotion()) {
-    root.innerHTML = '';
-    return;
-  }
+  splashSubTimers.forEach(clearTimeout);
+  splashSubTimers = [];
 
   const svgBlock = sp.svgPath
     ? `
@@ -350,7 +351,9 @@ function renderSplash(forceShow = false) {
   const copyEl = document.getElementById('splash-copy');
   const bottomEl = document.getElementById('splash-bottom');
 
-  if (corePath && typeof corePath.getTotalLength === 'function' && !prefersReducedMotion()) {
+  const reducedMotion = prefersReducedMotion();
+  const shouldAnimateTrace = Boolean(corePath && typeof corePath.getTotalLength === 'function' && (forceShow || !reducedMotion));
+  if (shouldAnimateTrace) {
     const len = Math.ceil(corePath.getTotalLength()) + 4;
     [corePath, glowPath].forEach((p) => {
       if (!p) return;
@@ -368,11 +371,12 @@ function renderSplash(forceShow = false) {
           corePath.style.strokeDashoffset = '0';
           if (glowPath) { glowPath.style.strokeDashoffset = '0'; glowPath.style.opacity = '0.45'; }
         }
-        setTimeout(() => copyEl?.classList.add('is-visible'), 520);
-        setTimeout(() => bottomEl?.classList.add('is-visible'), 820);
+        splashSubTimers.push(setTimeout(() => copyEl?.classList.add('is-visible'), 520));
+        splashSubTimers.push(setTimeout(() => bottomEl?.classList.add('is-visible'), 820));
       });
     });
   } else {
+    if (glowPath) glowPath.style.opacity = '0.36';
     copyEl?.classList.add('is-visible');
     bottomEl?.classList.add('is-visible');
   }
@@ -386,7 +390,14 @@ function renderSplash(forceShow = false) {
   });
 
   clearTimeout(splashTimer);
-  splashTimer = setTimeout(dismissSplashImmediate, forceShow ? 2350 : sp.svgPath ? 2150 : 1450);
+  const duration = forceShow
+    ? 2350
+    : shouldAnimateTrace
+      ? 2150
+      : reducedMotion
+        ? 1500
+        : 1450;
+  splashTimer = setTimeout(dismissSplashImmediate, duration);
 }
 
 /* ---- Bottom Sheet (with focus trap, inert background & Escape close) ---- */
@@ -619,23 +630,23 @@ function openSpotSheet(spotId, { fromMap = false } = {}) {
   });
 }
 
-function openTripSwitcherSheet() {
+function openTripSwitcherSheet({ entryMode = false } = {}) {
   if (!manifest.trips?.length) return;
   const cardsHtml = (manifest.trips || [])
     .map((item) => {
       const isCur = item.id === trip?.id;
       return `
-        <div class="portal-trip-card ${isCur ? 'is-current' : ''}">
+        <div class="portal-trip-card ${!entryMode && isCur ? 'is-current' : ''}">
           <img class="portal-trip-thumb" src="${esc(item.cover)}" alt="${esc(item.title)}">
           <div class="portal-trip-body">
             <div class="portal-trip-top">
               <span class="portal-trip-title">${esc(item.title)}</span>
-              ${isCur ? '<span class="status-badge status-open">表示中</span>' : ''}
+              ${!entryMode && isCur ? '<span class="status-badge status-open">表示中</span>' : ''}
             </div>
             <div class="portal-trip-sub">${esc(item.subtitle)}</div>
             <div class="portal-trip-date">${esc(item.dateRange)}</div>
             <div class="portal-trip-actions">
-              <button class="portal-trip-open" data-switch-trip="${esc(item.id)}">${isCur ? '開く' : '切り替える'}</button>
+              <button class="portal-trip-open" data-switch-trip="${esc(item.id)}">${entryMode ? '開く' : (isCur ? '開く' : '切り替える')}</button>
               ${item.has3d ? `<a class="portal-trip-3d" href="./3d.html?trip=${encodeURIComponent(item.id)}">3D地形 ↗</a>` : ''}
             </div>
           </div>
@@ -651,7 +662,7 @@ function openTripSwitcherSheet() {
         <button class="gm-circle-btn" id="sheet-close-btn" aria-label="閉じる">${SVG_ICONS.close}</button>
       </div>
     </div>
-    <p style="margin:0 0 8px;font-size:12px;color:var(--t3-text-secondary);">共通ポータルから表示する旅行プランを切り替えられます。</p>
+    <p style="margin:0 0 8px;font-size:12px;color:var(--t3-text-secondary);">${entryMode ? '開きたい旅行プランを選択してください。' : '共通ポータルから表示する旅行プランを切り替えられます。'}</p>
     <div class="portal-trip-list">${cardsHtml}</div>
   `);
 
@@ -662,10 +673,16 @@ function openTripSwitcherSheet() {
       closeSheet({ restoreFocus: false });
       if (nextId !== trip?.id) {
         try {
-          await loadTrip(nextId, { pushHistory: true, playSplash: false });
+          await loadTrip(nextId, { pushHistory: true, playSplash: entryMode });
         } catch {
           showToast('オフラインのためこの旅行データを読み込めませんでした');
         }
+      } else if (entryMode) {
+        const u = new URL(window.location.href);
+        u.searchParams.set('trip', trip.id);
+        u.searchParams.delete('view');
+        history.pushState({ tripId: trip.id }, '', u.pathname + u.search + u.hash);
+        renderSplash(false);
       }
     });
   });
@@ -1396,7 +1413,7 @@ async function boot() {
 
   document.getElementById('brand-home-btn')?.addEventListener('click', () => switchTab('home'));
   document.querySelectorAll('.nav-item').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
-  document.getElementById('btn-trip-switcher')?.addEventListener('click', openTripSwitcherSheet);
+  document.getElementById('btn-trip-switcher')?.addEventListener('click', () => openTripSwitcherSheet());
   document.getElementById('btn-theme-toggle')?.addEventListener('click', toggleTheme);
   document.getElementById('btn-pwa-open')?.addEventListener('click', openPwaSheet);
   document.getElementById('sheet-backdrop')?.addEventListener('click', (e) => {
@@ -1414,7 +1431,7 @@ async function boot() {
         showToast('オフラインのためこの旅行データを読み込めませんでした');
       }
     }
-    if (params.get('view') === 'portal') openTripSwitcherSheet();
+    if (params.get('view') === 'portal') openTripSwitcherSheet({ entryMode: true });
   });
 
   const mRes = await fetch('./trips/manifest.json', { cache: 'no-store' });
@@ -1433,7 +1450,7 @@ async function boot() {
 
   await loadTrip(initialTripId, { pushHistory: false, playSplash: params.get('view') !== 'portal' });
   history.replaceState({ tripId: trip.id }, '', window.location.pathname + window.location.search + window.location.hash);
-  if (params.get('view') === 'portal') openTripSwitcherSheet();
+  if (params.get('view') === 'portal') openTripSwitcherSheet({ entryMode: true });
 }
 
 boot().catch((err) => {
@@ -1447,6 +1464,6 @@ boot().catch((err) => {
     ? 'オフラインのためこの旅行データを取得できませんでした。キャッシュ済みの旅行に切り替えるか、通信環境を確認して再試行してください。'
     : (err?.message || 'データを読み込めませんでした。');
   main.innerHTML = `<section class="section"><div class="tip-card"><h4 class="tip-card-title">${isOffline ? 'オフラインのため読み込めません' : '読み込みエラー'}</h4><p class="tip-card-body">${esc(message)}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">${hasTrips ? '<button type="button" class="chip-btn is-active" id="boot-open-switcher">旅行切替を開く</button>' : ''}<button type="button" class="chip-btn" id="boot-retry">再読み込み</button></div></div></section>`;
-  main.querySelector('#boot-open-switcher')?.addEventListener('click', openTripSwitcherSheet);
+  main.querySelector('#boot-open-switcher')?.addEventListener('click', () => openTripSwitcherSheet());
   main.querySelector('#boot-retry')?.addEventListener('click', () => window.location.reload());
 });
