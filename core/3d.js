@@ -1,18 +1,23 @@
 /* ==========================================================================
    Travel Portal Core — 3D フライト画面の組み立て
-   予定表の順路から空撮の軌道（film.js）を作って player.js で再生し、描画は Google 3D Maps（主）か
-   MapLibre GL（予備）が受け持つ
+   予定表の順路から空撮の軌道（film.js）を作り、景色を先に読み込んでから player.js で再生する
    ========================================================================== */
 
 import { clamp, distanceM } from './geo.js';
 import { buildTour, legKey } from './itinerary.js';
-import { canUseGoogleMaps } from './google-maps.js';
+import { canFly } from './google-maps.js';
 import { composeFilm } from './film.js';
 import { createPlayer } from './player.js';
+import { createMusic } from './music.js';
+import { createGoogleFlyEngine } from './fly-google.js';
 
 const $ = (id) => document.getElementById(id);
-const READY_TIMEOUT_MS = 8000;
 const CREATE_TIMEOUT_MS = 20000;
+const FIRST_VIEW_MS = 8000; // 最初の景色を待つ上限
+const PRELOAD_MS = 14000;   // 先の景色を読んでおく時間の上限
+const PHOTO_MS = 3600;
+const SPEEDS = [1, 1.5, 2];
+const UNAVAILABLE = '3Dフライトは、いまご利用いただけません。時間をおいて開き直してください。';
 
 const withTimeout = (promise, ms) => Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))]);
 
@@ -31,6 +36,7 @@ function showError(message) {
   document.body.classList.add('is-failed');
   $('fly-veil').classList.remove('is-hidden');
   $('fly-veil-bar').hidden = true;
+  $('fly-veil-foot').hidden = true;
   $('fly-veil-text').textContent = message;
   $('fly-veil-text').hidden = false;
   $('fly-veil-link').hidden = false;
@@ -81,6 +87,40 @@ function buildRegion(stops) {
 const JAPAN = { lng: 137.2, lat: 37.6 };
 const buildOpening = () => ({ ...JAPAN, range: 3300000 * clamp((window.innerHeight / window.innerWidth) * 0.95, 1, 2), tilt: 0 });
 
+/** 読み込み中に、これから飛ぶ場所の写真を順に見せる */
+function showPhotos(urls) {
+  const box = $('fly-photos');
+  let i = 0;
+  let current = null;
+  const next = async () => {
+    const img = new Image();
+    img.alt = '';
+    img.src = urls[i++ % urls.length];
+    try { await img.decode(); } catch { return; }
+    box.append(img);
+    img.getBoundingClientRect(); // 透明な状態を確定させてから表示へ移す
+    img.classList.add('is-shown');
+    const old = current;
+    current = img;
+    setTimeout(() => old?.remove(), 1400);
+  };
+  if (!urls.length) return () => {};
+  next();
+  const timer = setInterval(next, PHOTO_MS);
+  return () => clearInterval(timer);
+}
+
+/** 先に読んでおく場面。降りていく冒頭と、各地点へ寄る瞬間がいちばん粗くなりやすい */
+function preloadTimes(film) {
+  const stops = film.chapters.filter((c) => c.kind === 'stop');
+  const first = stops[0];
+  return [
+    ...[0.3, 0.5, 0.64, 0.76, 0.88, 1].map((u) => first.start * u),
+    first.middle,
+    ...stops.slice(1).flatMap((c) => [c.start - 1.5, c.middle])
+  ];
+}
+
 async function boot() {
   const manifest = await fetchJson('./trips/manifest.json');
   const requested = new URLSearchParams(location.search).get('trip');
@@ -97,7 +137,9 @@ async function boot() {
   const title = `${trip.meta.shortLabel || trip.meta.brand}の旅`;
   document.title = `${title}｜3Dフライト`;
   $('fly-veil-title').textContent = title;
+  $('fly-veil-when').textContent = trip.meta.dateRange || '';
   if (!trip.terrain3d) { showError('この旅行には3Dフライトがまだありません。'); return; }
+  if (!canFly()) { showError(UNAVAILABLE); return; }
 
   const tour = buildTour(trip, stored(`tp_${tripId}_dayCourse`) || {});
   const stops = buildStops(trip, tour, route.elevations || {});
@@ -109,6 +151,7 @@ async function boot() {
   });
 
   /* ---- 画面 ---- */
+  const stage = $('fly-stage');
   let player = null;
   let pausedByTab = false;
   const chips = tour.map(({ spot }, i) => {
@@ -119,6 +162,23 @@ async function boot() {
     return b;
   });
   $('fly-spots').replaceChildren(...chips);
+
+  const music = createMusic(trip.terrain3d.music, ({ on, needsTap }) => {
+    $('fly-music').classList.toggle('is-off', !on || needsTap);
+    $('fly-music').setAttribute('aria-pressed', String(on && !needsTap));
+    $('fly-veil-hint').textContent = needsTap ? '画面をタップすると音楽が流れます' : '';
+  });
+
+  let speed = 1;
+  function setSpeed(value) {
+    speed = SPEEDS.includes(value) ? value : 1;
+    try { localStorage.setItem('tp_fly_speed', JSON.stringify(speed)); } catch {}
+    player?.setSpeed(speed);
+    $('fly-speed').textContent = `${speed}×`;
+    $('fly-speed').setAttribute('aria-label', `再生速度 ${speed}倍`);
+  }
+  setSpeed(stored('tp_fly_speed'));
+  $('fly-music').hidden = !music;
 
   let hideTimer = 0;
   function showControls() {
@@ -146,10 +206,8 @@ async function boot() {
     $('fly-toggle').setAttribute('aria-label', s.playing ? '一時停止' : '再生');
     $('fly-when').textContent = when;
     $('fly-name').textContent = name;
-    if (caption) {
-      $('cap-when').textContent = when;
-      $('cap-name').textContent = name;
-    }
+    if (caption) $('cap-name').textContent = name;
+    music?.setResting(s.ended && !s.playing);
     $('fly-caption').classList.toggle('is-shown', Boolean(caption));
     $('fly-continue').hidden = !s.solo;
     $('fly-prev').disabled = s.kind === 'opening' || s.index === 0;
@@ -165,64 +223,7 @@ async function boot() {
     }
   }
 
-  /* ---- 描画エンジン ---- */
-  let engine = null;
-  let resume = { playing: true }; // 描画エンジンが替わっても、見ていた場面と再生・停止を引き継ぐ
-  let run = 0;
-  async function start(kind) {
-    const mine = ++run;
-    if (player) resume = { ...player.position, playing: player.playing };
-    const options = {
-      camera: film.at(resume.time ?? 0),
-      terrain: trip.terrain3d,
-      onFailure: () => {
-        if (mine !== run) return;
-        if (kind === 'google') { start('maplibre'); return; }
-        player?.pause();
-        player = null;
-        showError('3D表示が中断されました。ページを開き直してください。');
-      }
-    };
-    player?.pause();
-    player = null;
-    engine?.destroy();
-    engine = null;
-    $('fly-veil').classList.remove('is-hidden');
-
-    let next;
-    try {
-      const creating = kind === 'google'
-        ? import('./fly-google.js').then((m) => m.createGoogleFlyEngine($('fly-stage'), options))
-        : import('./fly-maplibre.js').then((m) => m.createMapLibreFlyEngine($('fly-stage'), options));
-      next = await withTimeout(creating, CREATE_TIMEOUT_MS);
-      if (kind === 'google' && !canUseGoogleMaps()) throw new Error('Google Maps: failed while loading');
-      if (mine !== run) { next.destroy(); return; }
-    } catch (err) {
-      console.error(err);
-      next?.destroy();
-      if (mine !== run) return;
-      if (kind === 'google') return start('maplibre');
-      showError('3D表示を読み込めませんでした。通信状況を確認するか、通常の地図をご利用ください。');
-      return;
-    }
-    engine = next;
-    $('fly-stage').dataset.engine = engine.name;
-    $('fly-credit').textContent = engine.credit;
-
-    await Promise.race([engine.whenReady(), new Promise((r) => setTimeout(r, READY_TIMEOUT_MS))]);
-    if (mine !== run) return;
-    shown = '';
-    player = createPlayer({ engine, film, onChange: render, from: resume });
-    player.refresh();
-    $('fly-veil').classList.add('is-hidden');
-    // この画面は空撮を見るために開くので「視差効果を減らす」設定でも再生する。いつでも止められる
-    if (!resume.playing) showControls();
-    else if (document.hidden) pausedByTab = true;
-    else { player.play(); hideControls(); }
-  }
-
   /* ---- 操作：触れると操作部が出る。動かすと止まり、自由に見回せる ---- */
-  const stage = $('fly-stage');
   let down = null;
   stage.addEventListener('pointerdown', (e) => {
     if (down) { down = null; player?.pause(); return; } // 2本指の操作
@@ -256,13 +257,70 @@ async function boot() {
   $('fly-prev').addEventListener('click', () => player?.step(-1));
   $('fly-next').addEventListener('click', () => player?.step(1));
   $('fly-continue').addEventListener('click', () => player?.resumeFilm());
+  $('fly-music').addEventListener('click', () => music?.toggle());
+  $('fly-speed').addEventListener('click', () => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]));
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { pausedByTab = Boolean(player?.playing); player?.pause(); }
     else if (pausedByTab) { pausedByTab = false; player?.play(); }
   });
 
-  await start(canUseGoogleMaps() ? 'google' : 'maplibre');
+  /* ---- 読み込みと出発 ---- */
+  const panel = document.querySelector('.fly-panel');
+  panel.inert = true; // 読み込み画面の裏にあるあいだは、キー操作でも触れないようにする
+  let failed = false;
+  window.addEventListener('offline', () => { if (!player) fail(); });
+  function fail() {
+    if (failed) return;
+    failed = true;
+    stopPhotos();
+    player?.pause();
+    player = null;
+    music?.setResting(true); // pause の通知で音楽が戻るため、必ずその後に
+    panel.inert = true;
+    showError(UNAVAILABLE);
+  }
+
+  const stopPhotos = showPhotos([...new Set([...(trip.home?.heroSlides || []), ...tour.map(({ spot }) => spot)].map((x) => x.photo).filter(Boolean))]);
+  let skipped = false;
+  $('fly-skip').addEventListener('click', () => { skipped = true; $('fly-skip').hidden = true; });
+  const progress = (v) => { $('fly-veil-fill').style.transform = `scaleX(${v})`; };
+
+  let engine;
+  try {
+    progress(0.06);
+    engine = await withTimeout(createGoogleFlyEngine(stage, { camera: film.at(0), onFailure: fail }), CREATE_TIMEOUT_MS);
+    if (failed) return;
+    await engine.load(film.at(0), FIRST_VIEW_MS);
+    progress(0.2);
+    $('fly-skip').hidden = false;
+    const times = preloadTimes(film);
+    const began = performance.now();
+    for (const [i, t] of times.entries()) {
+      const left = PRELOAD_MS - (performance.now() - began);
+      if (skipped || failed || left <= 0) break;
+      await engine.load(film.at(t), Math.min(2500, left));
+      progress(0.2 + 0.75 * Math.max((i + 1) / times.length, 1 - left / PRELOAD_MS));
+    }
+    if (failed) return;
+    await engine.load(film.at(0), skipped ? 600 : 2500);
+  } catch (err) {
+    console.error(err);
+    fail();
+    return;
+  }
+  if (failed) return;
+
+  progress(1);
+  player = createPlayer({ engine, film, onChange: render, speed });
+  player.refresh();
+  $('fly-veil').classList.add('is-hidden');
+  setTimeout(stopPhotos, 1500);
+  panel.inert = false;
+  music?.start();
+  // この画面は空撮を見るために開くので「視差効果を減らす」設定でも再生する。いつでも止められる
+  if (document.hidden) pausedByTab = true;
+  else { player.play(); hideControls(); }
 }
 
 boot().catch((err) => {

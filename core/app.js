@@ -15,6 +15,7 @@ import {
 } from './pwa.js';
 import { createMapController, haversineKm } from './map.js';
 import { renderGuideView, bindGuideEvents } from './guide.js';
+import { watchCanFly } from './google-maps.js';
 
 const GLOBAL_KEYS = {
   theme: 'tp_theme',
@@ -648,7 +649,7 @@ function openTripSwitcherSheet({ entryMode = false } = {}) {
             <div class="portal-trip-date">${esc(item.dateRange)}</div>
             <div class="portal-trip-actions">
               <button class="portal-trip-open" data-switch-trip="${esc(item.id)}">${entryMode ? '開く' : (isCur ? '開く' : '切り替える')}</button>
-              ${item.has3d ? `<a class="portal-trip-3d" href="./3d.html?trip=${encodeURIComponent(item.id)}">3D</a>` : ''}
+              ${item.has3d ? `<a class="portal-trip-3d" data-fly href="./3d.html?trip=${encodeURIComponent(item.id)}">3D</a>` : ''}
             </div>
           </div>
         </div>
@@ -926,7 +927,7 @@ function renderHome() {
         return `<button class="quick-btn" data-go-tab="${esc(qa.target)}">${iconSvg}${esc(qa.label)}</button>`;
       }
       if (qa.type === '3d') {
-        return `<a class="quick-btn" href="./3d.html?trip=${encodeURIComponent(trip.id)}">${iconSvg}${esc(qa.label)}</a>`;
+        return `<a class="quick-btn" data-fly href="./3d.html?trip=${encodeURIComponent(trip.id)}">${iconSvg}${esc(qa.label)}</a>`;
       }
       return `<a class="quick-btn" href="${esc(safeHref(qa.target))}" target="_blank" rel="noopener noreferrer">${iconSvg}${esc(qa.label)}</a>`;
     })
@@ -1405,6 +1406,9 @@ function initPullToRefresh() {
 
 /* ---- Boot ---- */
 async function boot() {
+  // 3Dフライトを使えないとき（圏外・無料枠の上限・キー未設定）は、入口を出さない
+  watchCanFly((ok) => document.documentElement.classList.toggle('no-fly', !ok));
+
   cleanCacheBustParam();
   if (isStandalone() && isIOSDevice()) document.documentElement.classList.add('is-ios-pwa');
   initTheme();

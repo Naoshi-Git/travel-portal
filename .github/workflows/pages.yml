@@ -40,7 +40,7 @@ jobs:
             const src = readFileSync(file, "utf8");
             if (src.split(mark).length !== 2) throw new Error("placeholder not found");
             if (key) writeFileSync(file, src.replace(mark, () => JSON.stringify(key)));
-            else console.log("::warning::GOOGLE_MAPS_API_KEY が未登録のため、予備の地図で公開します");
+            else console.log("::warning::GOOGLE_MAPS_API_KEY が未登録のため、予備の地図・3Dフライトなしで公開します");
           '
       - uses: actions/upload-pages-artifact@v3
       - id: deployment

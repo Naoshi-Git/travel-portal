@@ -121,16 +121,12 @@ function validateTripData(data, relPath, { isTemplate = false, manifestEntry = n
   if (data.map?.tilePreset && !['gsi', 'international'].includes(data.map.tilePreset)) {
     fail(`[SCHEMA] ${ctx}: invalid map.tilePreset "${data.map.tilePreset}"`);
   }
-  if (data.terrain3d?.terrainSource && !['gsi', 'aws-terrarium'].includes(data.terrain3d.terrainSource)) {
-    fail(`[SCHEMA] ${ctx}: invalid terrain3d.terrainSource "${data.terrain3d.terrainSource}"`);
-  }
   if (!Array.isArray(data.spots) || data.spots.length === 0) {
     fail(`[SCHEMA] ${ctx}: spots must be a non-empty array`);
     return;
   }
 
   const isGsiMap = data.map?.tilePreset === 'gsi';
-  const isGsi3d = (data.terrain3d?.terrainSource || 'gsi') === 'gsi';
   const referencedPhotos = new Set();
   const trackPhoto = (val, fieldCtx) => {
     const resolved = checkLocalPath(val, fieldCtx);
@@ -215,10 +211,14 @@ function validateTripData(data, relPath, { isTemplate = false, manifestEntry = n
   if (manifestEntry && Boolean(manifestEntry.has3d) !== has3d) {
     fail(`[MISMATCH] ${ctx}: manifest.has3d (${manifestEntry.has3d}) !== terrain3d presence (${has3d})`);
   }
+  if (has3d) {
+    if (data.terrain3d.music) checkLocalPath(data.terrain3d.music, `${ctx}#terrain3d.music`);
+    else fail(`[SCHEMA] ${ctx}: terrain3d.music is required`);
+  }
   for (const [spotId, v] of Object.entries(data.terrain3d?.views || {})) {
     const vctx = `${ctx}#terrain3d.views:${spotId}`;
     if (!spotIds.has(spotId)) fail(`[REF] ${vctx}: unknown spotId`);
-    if (v.lng !== undefined || v.lat !== undefined) checkLngLat([v.lng, v.lat], vctx, { isGsi: isGsi3d });
+    if (v.lng !== undefined || v.lat !== undefined) checkLngLat([v.lng, v.lat], vctx, { isGsi: isGsiMap });
     if (v.range !== undefined && !(v.range >= 100 && v.range <= 100000)) fail(`[SCHEMA] ${vctx}: range must be 100–100000 m`);
     if (v.tilt !== undefined && !(v.tilt >= 0 && v.tilt <= 80)) fail(`[SCHEMA] ${vctx}: tilt must be 0–80`);
   }

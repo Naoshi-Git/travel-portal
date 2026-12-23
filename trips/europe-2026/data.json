@@ -1050,8 +1050,7 @@
     ]
   },
   "terrain3d": {
-    "terrainSource": "aws-terrarium",
-    "exaggeration": 1.2,
+    "music": "./assets/music/europe.mp3",
     "views": {
       "paris-louvre": { "range": 810, "tilt": 62 },
       "paris-eiffel": { "range": 940, "tilt": 68, "lift": 110 },
@@ -1089,8 +1088,8 @@
       { "label": "グエル公園", "author": "essetefano", "license": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Parc_guell_-_panoramio.jpg" }
     ],
     "extra": [
-      "地図・航空写真・3D: Google Maps / 経路: © OpenStreetMap contributors（OSRM） / 標高: AWS Terrain Tiles",
-      "予備の地図: Esri / OpenStreetMap contributors / Leaflet / MapLibre GL"
+      "地図・航空写真・3D: Google Maps / 経路: © OpenStreetMap contributors（OSRM） / 標高: AWS Terrain Tiles / 音楽: AI生成（Lyria 4）",
+      "予備の地図: Esri / OpenStreetMap contributors / Leaflet"
     ]
   }
 }

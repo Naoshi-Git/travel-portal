@@ -17,7 +17,6 @@
   <div id="fly-stage"></div>
 
   <div class="fly-title" id="fly-caption" aria-hidden="true">
-    <div class="fly-title-when" id="cap-when"></div>
     <div class="fly-title-name" id="cap-name"></div>
   </div>
 
@@ -25,6 +24,9 @@
   <a class="fly-back" id="fly-back" href="./" aria-label="旅程へ戻る" title="旅程へ戻る">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
   </a>
+    <button type="button" class="fly-music" id="fly-music" aria-label="音楽">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5.5l11-2V16"/><circle cx="6.2" cy="18" r="2.8"/><circle cx="17.2" cy="16" r="2.8"/><path class="fly-music-off" d="M3 3l18 18"/></svg>
+    </button>
     <section class="fly-panel" aria-label="空撮の操作">
       <div class="fly-spots" id="fly-spots" role="group" aria-label="地点を選んで見る"></div>
       <div class="fly-bar">
@@ -43,19 +45,26 @@
         <button type="button" id="fly-next" aria-label="次の地点">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6.2v11.6a.8.8 0 0 0 1.25.66l8.35-5.8a.8.8 0 0 0 0-1.32l-8.35-5.8A.8.8 0 0 0 6 6.2zM17 5.5h2v13h-2z"/></svg>
         </button>
+        <button type="button" class="fly-speed" id="fly-speed"></button>
         </div>
       </div>
       <button type="button" class="fly-continue" id="fly-continue" hidden>ここから旅を続ける</button>
     </section>
   </div>
 
-  <div class="fly-credit" id="fly-credit"></div>
-
   <div class="fly-veil" id="fly-veil" role="status">
-    <div class="fly-veil-title" id="fly-veil-title"></div>
-    <div class="fly-veil-bar" id="fly-veil-bar"></div>
-    <p class="fly-veil-text" id="fly-veil-text" hidden></p>
-    <a class="fly-veil-link" id="fly-veil-link" href="./" hidden>旅程へ戻る</a>
+    <div class="fly-photos" id="fly-photos" aria-hidden="true"></div>
+    <div class="fly-veil-body">
+      <div class="fly-veil-when" id="fly-veil-when"></div>
+      <div class="fly-title-name" id="fly-veil-title"></div>
+      <div class="fly-veil-bar" id="fly-veil-bar"><i id="fly-veil-fill"></i></div>
+      <div class="fly-veil-foot" id="fly-veil-foot">
+        <span id="fly-veil-hint"></span>
+        <button type="button" id="fly-skip" hidden>すぐに始める</button>
+      </div>
+      <p class="fly-veil-text" id="fly-veil-text" hidden></p>
+      <a class="fly-veil-link" id="fly-veil-link" href="./" hidden>旅程へ戻る</a>
+    </div>
   </div>
 
   <script type="module" src="./core/3d.js"></script>

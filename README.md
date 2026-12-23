@@ -5,7 +5,7 @@ GitHub Pages のサブパス配信（リポジトリ改名や任意パス配備�
 
 - 公開 URL: https://naoshi-git.github.io/travel-portal/（旧: `yamaguchi-trip-2026` から改名）
 - 対応ビュー: ホーム / 予定表 / 地図（Google Maps） / 3Dフライト（Google 3D Maps） / ガイド
-- Google が使えないとき（キー未設定・圏外・無料枠の上限）は、地図は Leaflet、3D は MapLibre GL に自動で切り替わります
+- Google が使えないとき（キー未設定・圏外・無料枠の上限）は、地図は Leaflet に自動で切り替わり、3Dフライトは入口ごと隠れます
 
 ## ディレクトリ構成
 
@@ -33,8 +33,8 @@ GitHub Pages のサブパス配信（リポジトリ改名や任意パス配備�
 │   ├── 3d.js                   # 3Dフライト画面の組み立て
 │   ├── film.js                 # 全行程の空撮カメラ軌道を計算（描画に依存しない）
 │   ├── player.js               # 空撮の再生・一時停止・地点ごとの旋回
-│   ├── fly-google.js           # 3D 描画（Google 3D Maps・主）
-│   └── fly-maplibre.js         # 3D 描画（MapLibre GL・予備）
+│   ├── music.js                # 空撮の音楽（オン・オフ、フェード、自動再生の制限への対応）
+│   └── fly-google.js           # 3D 描画（Google 3D Maps）と先読み
 ├── assets/
 │   ├── icons/                  # 共通中立アイコン（コンパス・航路モチーフ）
 │   └── vendor/leaflet/         # オフライン動作向け同梱 Leaflet 1.9.4
@@ -78,7 +78,7 @@ GitHub Pages のサブパス配信（リポジトリ改名や任意パス配備�
 
 ```bash
 node scripts/dev-server.mjs                          # http://localhost:8123/
-MAPS_KEY_FILE=/dev/null node scripts/dev-server.mjs  # Google なし（予備表示）の確認
+MAPS_KEY_FILE=/dev/null node scripts/dev-server.mjs  # Google なし（予備の地図）の確認
 node scripts/validate-trips.mjs
 ```
 
@@ -93,7 +93,8 @@ Google Cloud に地図専用のプロジェクトを1つ用意して使います
 | 地図タブ（Dynamic Maps） | 地図の生成 1 回 | 月 10,000 回 | 1 日 300 回 |
 | 3Dフライト（Immersive Maps） | 3D 画面を開く 1 回 | 月 5,000 回 | 1 日 150 回 |
 
-- 上限に毎日達しても無料枠を超えません（300 × 31 = 9,300、150 × 31 = 4,650）。上限に達した日は予備の地図に切り替わります。
+- 上限に毎日達しても無料枠を超えません（300 × 31 = 9,300、150 × 31 = 4,650）。上限に達すると、地図は予備に切り替わり、3Dフライトの入口は隠れます。
+- 空撮の音楽（`assets/music/`）は Lyria 4 で生成した AI 音楽です。ファイルは生成元の情報を残すため加工していません。
 - 予算アラート（月 100 円の 1% と 100%）は通知だけで、利用は止めません。止めるのは上の 1 日上限です。
 - 公開用キーは公開サイトのドメイン、開発用キーは `http://localhost:8123/*` からだけ使えます。どちらも Maps JavaScript API と Map Tiles API 以外には使えません。
 - 地図は一度作ったら使い回します（ライト用とダーク用で最大 2 枚）。タブの行き来や航空写真への切り替えでは回数は増えません。

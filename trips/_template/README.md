@@ -12,7 +12,7 @@
 2. `trips/europe-2026/data.json` と `trips/europe-2026/theme.css` を編集する
    - `id` をディレクトリ名（`europe-2026`）に合わせる。
    - `assets/photos/` へ CC/PD ライセンス確認済みの写真を配置し、`credits.photos` に著者・ライセンス・URL を記載する。
-   - 国内旅行なら `map.tilePreset: "gsi"` / `terrain3d.terrainSource: "gsi"`、海外旅行なら `"international"` / `"aws-terrarium"` を使用する。
+   - 国内旅行なら `map.tilePreset: "gsi"`、海外旅行なら `"international"` を使用する。
    - 公開リポジトリのため、予約確認コード・チケット URL・個人電話番号・同行者実名・決済明細は絶対に記載しない。
 3. `trips/manifest.json` の `trips` 配列へ 1 エントリ追記する。
 4. 移動経路を生成し、バリデーションでエラー 0 件を確認する。
@@ -32,5 +32,5 @@
 | `plan.days[]` | 任意 N 日。2日なら分割タブ、3日以上なら横スクロールピル。各日に任意 `courses[]` を定義可能 |
 | `map` | `tilePreset` (`gsi` / `international`)、初期中心・ズーム、フィルタ、単一/複数ルート座標 |
 | `guide` | 任意 `viewer`（高解像度章グリッド＋ズーム/パン）、任意 `matrix`（横スクロール早見表）、任意 `discoveries`、任意 `tips` |
-| `terrain3d` | あれば 3Dフライトが有効になる。飛ぶ順番は `plan` から自動で決まる。`views` に地点 ID ごとの見え方（`range` 最も寄ったときの距離m / `tilt` 傾き / `lng`・`lat` 注視点 / `lift` 注視点の高さm）を書くと構図を調整できる。`terrainSource` (`gsi` / `aws-terrarium`) と `exaggeration` は予備表示用 |
+| `terrain3d` | あれば 3Dフライトが有効になる。飛ぶ順番は `plan` から自動で決まる。`views` に地点 ID ごとの見え方（`range` 最も寄ったときの距離m / `tilt` 傾き / `lng`・`lat` 注視点 / `lift` 注視点の高さm）を書くと構図を調整できる。`music` は空撮で流す曲（`assets/music/`） |
 | `credits` | 写真の出典・ライセンス・地図/標高データのクレジット |
