@@ -1,4 +1,4 @@
-const CORE_CACHE = 'travel-portal-core-v6';
+const CORE_CACHE = 'travel-portal-core-v7';
 const MEDIA_CACHE = 'travel-portal-media-v4';
 const VALID_CACHES = new Set([CORE_CACHE, MEDIA_CACHE]);
 const IMAGE_EXT_RE = /\.(?:png|jpe?g|webp|svg|ico)$/i;
@@ -26,8 +26,8 @@ const CORE_ASSETS = [
   './core/3d.js',
   './core/film.js',
   './core/player.js',
+  './core/music.js',
   './core/fly-google.js',
-  './core/fly-maplibre.js',
   './trips/manifest.json',
   './trips/yamaguchi-2026/data.json',
   './trips/yamaguchi-2026/route.json',
@@ -71,6 +71,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (!url.href.startsWith(self.registration.scope)) return;
   if (url.searchParams.has('_ping')) return;
+  if (url.pathname.endsWith('.mp3')) return; // 部分取得が必要なので、ブラウザに任せる
 
   // Images & icons: Stale-While-Revalidate inside dedicated MEDIA_CACHE (falling back to CORE_CACHE)
   if (IMAGE_EXT_RE.test(url.pathname)) {

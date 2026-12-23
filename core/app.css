@@ -299,7 +299,7 @@
   .hero-dot.is-active::before { background: #ffffff; }
 
   /* ---- Quick Action Strip ---- */
-  .quick-strip { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--t3-border); background: var(--t3-bg); }
+  .quick-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-bottom: 1px solid var(--t3-border); background: var(--t3-bg); }
   .quick-btn {
     display: flex;
     flex-direction: column;
@@ -526,6 +526,7 @@
   .map-float-btn svg { width: 18px; height: 18px; }
   .map-float-btn:active { background: var(--t3-surface-hover); }
   .map-float-btn.is-active { color: var(--tp-secondary); border-color: var(--tp-secondary); }
+  .no-fly [data-fly] { display: none; }
   .map-float-btn.is-3d { background: var(--tp-primary); border-color: var(--tp-primary); color: var(--tp-on-primary); font-family: var(--t3-font-display); font-size: 14px; font-weight: 800; }
 
   /* 下 24px は Google / 国土地理院の出典表示のために空けておく */

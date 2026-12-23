@@ -258,8 +258,7 @@
     ]
   },
   "terrain3d": {
-    "terrainSource": "aws-terrarium",
-    "exaggeration": 1.2,
+    "music": "./assets/music/japan.mp3",
     "views": {}
   },
   "credits": {
@@ -267,7 +266,7 @@
     "photos": [],
     "extra": [
       "地図・衛星画像: OpenStreetMap contributors / Esri / Leaflet",
-      "3D標高タイル: AWS Terrain Tiles (Terrarium) / MapLibre GL（予備表示）"
+      "標高: AWS Terrain Tiles / 音楽: AI生成（Lyria 4）"
     ]
   }
 }

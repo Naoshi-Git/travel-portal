@@ -1061,8 +1061,7 @@
     ]
   },
   "terrain3d": {
-    "terrainSource": "gsi",
-    "exaggeration": 1.3,
+    "music": "./assets/music/japan.mp3",
     "views": {
       "tsunoshima-bridge": { "lng": 130.8875, "lat": 34.35, "range": 1880, "tilt": 66 },
       "motonosumi": { "range": 620, "tilt": 55 },
@@ -1136,8 +1135,8 @@
       }
     ],
     "extra": [
-      "地図・航空写真・3D: Google Maps / 経路: © OpenStreetMap contributors（OSRM） / 標高: AWS Terrain Tiles",
-      "予備の地図: 国土地理院（地理院タイル） / Leaflet / MapLibre GL",
+      "地図・航空写真・3D: Google Maps / 経路: © OpenStreetMap contributors（OSRM） / 標高: AWS Terrain Tiles / 音楽: AI生成（Lyria 4）",
+      "予備の地図: 国土地理院（地理院タイル） / Leaflet",
       "旅行ガイド参照: るるぶ山口 下関 門司港 萩 岩国 ’27（JTBパブリッシング）"
     ]
   }

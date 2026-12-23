@@ -87,7 +87,7 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
         <div class="map-canvas-wrap">
           <div id="trip-map"></div>
           <div class="map-controls-float">
-            ${trip.terrain3d ? `<a class="map-float-btn is-3d" href="./3d.html?trip=${encodeURIComponent(trip.id)}" aria-label="旅程を3Dで飛ぶ" title="旅程を3Dで飛ぶ">3D</a>` : ''}
+            ${trip.terrain3d ? `<a class="map-float-btn is-3d" data-fly href="./3d.html?trip=${encodeURIComponent(trip.id)}" aria-label="旅程を3Dで飛ぶ" title="旅程を3Dで飛ぶ">3D</a>` : ''}
             <button class="map-float-btn ${photo ? 'is-active' : ''}" id="btn-toggle-layer" aria-pressed="${photo}" aria-label="航空写真" title="航空写真">${icons.layers}</button>
             <button class="map-float-btn" id="btn-fit-all" aria-label="全体を表示" title="全体を表示">${icons.maximize}</button>
             <button class="map-float-btn ${state.userLoc ? 'is-active' : ''}" id="btn-locate-me" aria-pressed="${Boolean(state.userLoc)}" aria-label="現在地" title="現在地">${icons.locate}</button>

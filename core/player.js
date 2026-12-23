@@ -9,18 +9,18 @@ import { blendCamera, hop } from './film.js';
 
 const REJOIN_S = 3;
 
-/** from: 別の描画エンジンから引き継ぐ再生位置（position の値） */
-export function createPlayer({ engine, film, onChange, from: saved = {} }) {
-  let time = saved.time ?? 0;
+export function createPlayer({ engine, film, onChange, speed = 1 }) {
+  let time = 0;
   let playing = false;
   let held = false;  // 画面に触れているあいだだけ止める
-  let solo = saved.solo ?? null; // 旋回を続ける地点の番号
-  let extra = saved.extra ?? 0;  // solo で余分に回った角度
+  let solo = null;   // 旋回を続ける地点の番号
+  let extra = 0;     // solo で余分に回った角度
   let move = null;   // { plan, t } 離れた視点からの移動
   let rejoin = null; // { from, gap, turnS, t } 近い視点からの合流
   let cam = ahead(0);
   let frame = 0;
   let last = 0;
+  let pace = 1;      // 実際の進む速さ。speed へ滑らかに近づける
 
   function chapter() { return film.chapterAt(time); }
   function spinRate(t) { return (film.at(t + 0.1).heading - film.at(t - 0.1).heading) / 0.2; }
@@ -49,8 +49,11 @@ export function createPlayer({ engine, film, onChange, from: saved = {} }) {
   function tick(now) {
     frame = 0;
     if (!playing || held) return;
-    const dt = Math.min(0.1, (now - last) / 1000); // 読み込みで止まっても場面を飛ばさない
+    const real = Math.min(0.1, (now - last) / 1000); // 読み込みで止まっても場面を飛ばさない
     last = now;
+    // 景色の読み込みが詰まっているあいだは、少しゆっくり進む
+    pace += (speed * (1 - 0.4 * engine.backlog()) - pace) * Math.min(1, real / 0.9);
+    const dt = real * pace;
 
     const hold = holdAt();
     if (time < hold) time = Math.min(time + dt, hold, film.duration);
@@ -157,7 +160,7 @@ export function createPlayer({ engine, film, onChange, from: saved = {} }) {
       if (i >= 0 && i < stops) visit(i, solo !== null);
     },
     refresh: emit,
+    setSpeed(value) { speed = value; },
     get playing() { return playing; },
-    get position() { return { time, solo, extra }; }
   };
 }

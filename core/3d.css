@@ -13,6 +13,7 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--tp-pri
 .is-clean .fly-ui { opacity: 0; visibility: hidden; }
 
 .fly-back,
+.fly-music,
 .fly-panel {
   position: fixed;
   z-index: 10;
@@ -22,7 +23,8 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--tp-pri
   box-shadow: var(--t3-shadow-md);
 }
 
-.fly-back {
+.fly-back,
+.fly-music {
   z-index: 21; /* 読み込み画面より前に置き、いつでも戻れるようにする */
   top: calc(var(--safe-top) + 12px);
   left: 12px;
@@ -32,7 +34,8 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--tp-pri
   height: 42px;
   border-radius: var(--t3-radius-md);
 }
-.fly-back svg { width: 20px; height: 20px; }
+.fly-back svg,
+.fly-music svg { width: 20px; height: 20px; }
 
 /* 下 38px は地図の出典表示のために空ける */
 .fly-panel {
@@ -84,46 +87,44 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: var(--tp-pri
   pointer-events: none;
 }
 .is-clean .fly-title.is-shown { opacity: 1; transform: none; }
-.fly-title-when { font-family: var(--t3-font-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.04em; }
-.fly-title-name { margin-top: 2px; font-size: clamp(26px, 5vw, 44px); font-weight: 900; line-height: 1.25; letter-spacing: 0.03em; }
+.fly-title-name { margin-top: 2px; text-wrap: balance; font-size: clamp(26px, 5vw, 44px); font-weight: 900; line-height: 1.25; letter-spacing: 0.03em; }
 
-.fly-credit {
-  position: fixed;
-  right: 8px;
-  bottom: calc(var(--safe-bottom) + 7px);
-  z-index: 9;
-  font-size: 9.5px;
-  line-height: 1.4;
-  color: #ffffff;
-  text-shadow: 0 0 3px rgba(0, 0, 0, 0.85), 0 1px 2px rgba(0, 0, 0, 0.6);
-  pointer-events: none;
-}
+.fly-music { left: auto; right: 12px; }
+.is-failed .fly-music,
+.fly-music[hidden],
+.fly-music-off { display: none; }
+.fly-music.is-off { color: var(--t3-text-muted); }
+.fly-music.is-off .fly-music-off { display: block; }
+.fly-controls .fly-speed { width: 46px; font-family: var(--t3-font-display); font-size: 13px; font-weight: 800; }
 
+/* 読み込み中：これから飛ぶ場所の写真を見せる。題字は映像の字幕と同じ位置に置き、そのまま映像へつなぐ */
 .fly-veil {
   position: fixed;
   inset: 0;
   z-index: 20;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  padding: 28px;
-  text-align: center;
+  align-items: flex-end;
   color: #ffffff;
   background: var(--tp-splash-bg);
-  transition: opacity 0.7s var(--t3-ease-out), visibility 0.7s;
+  transition: opacity 1.4s var(--t3-ease-out), visibility 1.4s;
 }
 .fly-veil.is-hidden { opacity: 0; visibility: hidden; }
-.fly-veil-title { font-size: 20px; font-weight: 800; letter-spacing: 0.06em; }
-.fly-veil-bar { width: 120px; height: 2px; border-radius: 2px; overflow: hidden; background: rgba(255, 255, 255, 0.2); }
-.fly-veil-bar::after { content: ""; display: block; width: 40%; height: 100%; background: #ffffff; animation: flyVeil 1.3s ease-in-out infinite; }
-@keyframes flyVeil { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
-.fly-veil-text { max-width: 300px; margin: 0; font-size: 13px; line-height: 1.7; color: rgba(255, 255, 255, 0.85); }
-.fly-veil-link { padding: 10px 20px; border-radius: 999px; background: #ffffff; color: var(--tp-primary-deep); font-size: 13px; font-weight: 700; }
+.fly-photos { position: absolute; inset: 0; overflow: hidden; }
+.fly-photos::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0, 10, 20, 0.72), rgba(0, 10, 20, 0.12) 55%, rgba(0, 10, 20, 0.22)); }
+.fly-photos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s linear; animation: flyPhoto 7s linear forwards; }
+.fly-photos img.is-shown { opacity: 1; }
+@keyframes flyPhoto { from { transform: scale(1.02); } to { transform: scale(1.1); } }
+
+.fly-veil-body { position: relative; width: 100%; max-width: 520px; padding: 0 22px calc(var(--safe-bottom) + 34px); }
+.fly-veil-when { font-family: var(--t3-font-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.04em; }
+.fly-veil-bar { height: 2px; margin-top: 18px; border-radius: 2px; overflow: hidden; background: rgba(255, 255, 255, 0.3); }
+.fly-veil-bar i { display: block; height: 100%; background: #ffffff; transform: scaleX(0); transform-origin: left; transition: transform 0.6s var(--t3-ease-out); }
+.fly-veil-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 12px; }
+.fly-veil-foot button { height: 44px; margin-left: auto; font-size: 13px; font-weight: 700; }
+.fly-veil-text { margin: 14px 0; font-size: 13px; line-height: 1.7; }
+.fly-veil-link { display: inline-block; padding: 10px 20px; border-radius: 999px; background: #ffffff; color: var(--tp-primary-deep); font-size: 13px; font-weight: 700; }
 .fly-veil [hidden] { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .fly-veil { transition: none; }
-  .fly-veil-bar::after { width: 100%; animation: none; }
+  .fly-veil, .fly-photos img { transition: none; animation: none; }
 }
