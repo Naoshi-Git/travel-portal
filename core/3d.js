@@ -8,7 +8,7 @@ import { buildTour, legKey } from './itinerary.js';
 import { canFly } from './google-maps.js';
 import { composeFilm } from './film.js';
 import { createPlayer } from './player.js';
-import { createMusic } from './music.js';
+import { createSound } from './sound.js';
 import { createGoogleFlyEngine } from './fly-google.js';
 
 const $ = (id) => document.getElementById(id);
@@ -16,7 +16,7 @@ const CREATE_TIMEOUT_MS = 20000;
 const FIRST_VIEW_MS = 8000; // 最初の景色を待つ上限
 const PRELOAD_MS = 14000;   // 先の景色を読んでおく時間の上限
 const PHOTO_MS = 3600;
-const SPEEDS = [1, 1.5, 2];
+const SPEEDS = [1, 1.5, 2, 3];
 const UNAVAILABLE = '3Dフライトは、いまご利用いただけません。時間をおいて開き直してください。';
 
 const withTimeout = (promise, ms) => Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))]);
@@ -161,24 +161,30 @@ async function boot() {
     b.addEventListener('click', () => player?.visit(i));
     return b;
   });
-  $('fly-spots').replaceChildren(...chips);
+  const again = document.createElement('button');
+  again.type = 'button';
+  again.textContent = '最初から';
+  again.addEventListener('click', restart);
+  $('fly-spots').replaceChildren(again, ...chips);
 
-  const music = createMusic(trip.terrain3d.music, ({ on, needsTap }) => {
+  const placeSound = tour.map(({ spot }) => trip.terrain3d.views?.[spot.id]?.sound || null);
+  const sound = createSound({ tracks: trip.terrain3d.music, ambiences: [...new Set(placeSound.filter(Boolean))], onChange: ({ on, needsTap }) => {
     $('fly-music').classList.toggle('is-off', !on || needsTap);
     $('fly-music').setAttribute('aria-pressed', String(on && !needsTap));
     $('fly-veil-hint').textContent = needsTap ? '画面をタップすると音楽が流れます' : '';
-  });
+  } });
 
   let speed = 1;
   function setSpeed(value) {
     speed = SPEEDS.includes(value) ? value : 1;
     try { localStorage.setItem('tp_fly_speed', JSON.stringify(speed)); } catch {}
     player?.setSpeed(speed);
+    sound?.setSpeed(speed);
     $('fly-speed').textContent = `${speed}×`;
     $('fly-speed').setAttribute('aria-label', `再生速度 ${speed}倍`);
   }
   setSpeed(stored('tp_fly_speed'));
-  $('fly-music').hidden = !music;
+  $('fly-music').hidden = !sound;
 
   let hideTimer = 0;
   function showControls() {
@@ -191,9 +197,30 @@ async function boot() {
     if (player?.playing && !$('fly-ui').contains(document.querySelector(':focus-visible'))) document.body.classList.add('is-clean');
   }
 
+  /** 引くとき・降りるときに風切り音を、地点が近づいたらその土地の音を鳴らす */
+  let flight = '';
+  let cued = 0;
+  function listen(s) {
+    const near = s.travel === null ? s.kind === 'stop' : s.travel > 0.8;
+    sound?.setPlace((near && placeSound[s.index]) || null);
+    if (!s.playing) return;
+    const id = s.travel === null ? s.kind : `${s.index}${s.moving}`;
+    if (id !== flight) { flight = id; cued = 0; }
+    const u = s.travel ?? (s.kind === 'opening' ? s.sinceStart / 14 : 0);
+    if (s.travel !== null && !cued && u > 0.04) { cued = 1; if (u < 0.3) sound?.whoosh('rise'); }
+    if (cued < 2 && u > 0.6) { cued = 2; if (u < 0.8 && !(s.moving && s.index < 0)) sound?.whoosh('fall'); }
+  }
+
+  function restart() {
+    player?.restart();
+    sound?.start();
+  }
+
   let shown = '';
+  let ended = false;
   let wasPlaying = false;
   function render(s) {
+    listen(s);
     const stop = tour[s.index];
     const name = stop ? stop.spot.shortName : title;
     const when = stop ? stop.when : trip.meta.dateRange || '';
@@ -202,12 +229,13 @@ async function boot() {
     const state = [name, caption, s.playing, s.solo, s.index, s.kind, s.ended].join('|');
     if (state === shown) return;
     shown = state;
+    ended = s.ended && !s.playing;
     document.body.classList.toggle('is-playing', s.playing);
     $('fly-toggle').setAttribute('aria-label', s.playing ? '一時停止' : '再生');
     $('fly-when').textContent = when;
     $('fly-name').textContent = name;
     if (caption) $('cap-name').textContent = name;
-    music?.setResting(s.ended && !s.playing);
+    sound?.setPlaying(s.playing, s.ended);
     $('fly-caption').classList.toggle('is-shown', Boolean(caption));
     $('fly-continue').hidden = !s.solo;
     $('fly-prev').disabled = s.kind === 'opening' || s.index === 0;
@@ -217,6 +245,7 @@ async function boot() {
       if (active && !c.classList.contains('is-active')) c.parentNode.scrollTo({ left: c.offsetLeft - c.parentNode.clientWidth / 2 + c.clientWidth / 2, behavior: 'smooth' });
       c.classList.toggle('is-active', active);
     });
+    if (s.ended) $('fly-spots').scrollTo({ left: 0, behavior: 'smooth' }); // 「最初から」を見せる
     if (s.playing !== wasPlaying) {
       wasPlaying = s.playing;
       showControls();
@@ -252,12 +281,12 @@ async function boot() {
     else showControls();
   });
 
-  const toggle = () => (player?.playing ? player.pause() : player?.play());
+  const toggle = () => { if (player?.playing) player.pause(); else if (ended) restart(); else player?.play(); };
   $('fly-toggle').addEventListener('click', toggle);
   $('fly-prev').addEventListener('click', () => player?.step(-1));
   $('fly-next').addEventListener('click', () => player?.step(1));
   $('fly-continue').addEventListener('click', () => player?.resumeFilm());
-  $('fly-music').addEventListener('click', () => music?.toggle());
+  $('fly-music').addEventListener('click', () => sound?.toggle());
   $('fly-speed').addEventListener('click', () => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]));
 
   document.addEventListener('visibilitychange', () => {
@@ -276,7 +305,7 @@ async function boot() {
     stopPhotos();
     player?.pause();
     player = null;
-    music?.setResting(true); // pause の通知で音楽が戻るため、必ずその後に
+    sound?.setPlaying(false);
     panel.inert = true;
     showError(UNAVAILABLE);
   }
@@ -317,7 +346,7 @@ async function boot() {
   $('fly-veil').classList.add('is-hidden');
   setTimeout(stopPhotos, 1500);
   panel.inert = false;
-  music?.start();
+  sound?.start();
   // この画面は空撮を見るために開くので「視差効果を減らす」設定でも再生する。いつでも止められる
   if (document.hidden) pausedByTab = true;
   else { player.play(); hideControls(); }

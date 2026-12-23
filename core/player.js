@@ -8,6 +8,7 @@ import { smoother, turn, distanceM } from './geo.js';
 import { blendCamera, hop } from './film.js';
 
 const REJOIN_S = 3;
+const JOIN_S = 2.2; // 離れた場所へ移るあいだ旅の時間は止め、着く直前のこの秒数で軌道に合流する
 
 export function createPlayer({ engine, film, onChange, speed = 1 }) {
   let time = 0;
@@ -43,7 +44,9 @@ export function createPlayer({ engine, film, onChange, speed = 1 }) {
     const c = chapter();
     const index = solo ?? c.index;
     const s = c.kind === 'stop' ? (time - c.start) / (c.end - c.start) + Math.abs(extra) / 360 : 0;
-    onChange({ playing, solo: solo !== null, index, kind: c.kind, ended: time >= film.duration, within: s, sinceStart: time - c.start, moving: Boolean(move) });
+    // 移動中（引いて寄るあいだ）の進み具合。旋回中は null
+    const travel = move ? move.t / move.plan.seconds : c.kind === 'leg' ? (time - c.start) / (film.stop(c.index).start - c.start) : null;
+    onChange({ travel, playing, solo: solo !== null, index, kind: c.kind, ended: time >= film.duration, within: s, sinceStart: time - c.start, moving: Boolean(move) });
   }
 
   function tick(now) {
@@ -56,14 +59,16 @@ export function createPlayer({ engine, film, onChange, speed = 1 }) {
     const dt = real * pace;
 
     const hold = holdAt();
-    if (time < hold) time = Math.min(time + dt, hold, film.duration);
+    const away = move && move.t < move.plan.seconds - JOIN_S;
+    if (away) { /* 移動中 */ }
+    else if (time < hold) time = Math.min(time + dt, hold, film.duration);
     else extra += spinRate(hold) * dt;
     let next = ahead(0);
 
     if (move) {
       move.t += dt;
       const u = move.t / move.plan.seconds;
-      next = blendCamera(move.plan.at(u), next, smoother((u - 0.55) / 0.45));
+      next = blendCamera(move.plan.at(u), next, smoother(1 - (move.plan.seconds - move.t) / JOIN_S));
       if (u >= 1) move = null;
     } else if (rejoin) {
       rejoin.t += dt;
@@ -97,12 +102,19 @@ export function createPlayer({ engine, film, onChange, speed = 1 }) {
     move = null;
     rejoin = null;
     if (far) {
-      const seconds = hop(from, to).seconds;
-      move = { plan: hop(from, ahead(seconds * 0.55)), t: 0 };
+      move = { plan: hop(from, ahead(JOIN_S)), t: 0 };
     } else {
       const gap = turn(to.heading, from.heading);
       rejoin = { from, gap, turnS: Math.max(3, Math.abs(gap) / 10), t: 0 };
     }
+  }
+
+  function restart() {
+    time = 0;
+    solo = null;
+    extra = 0;
+    connect();
+    run();
   }
 
   function visit(index, asSolo) {
@@ -119,12 +131,8 @@ export function createPlayer({ engine, film, onChange, speed = 1 }) {
   return {
     play() {
       if (playing) return;
-      if (time >= film.duration) {
-        time = 0;
-        solo = null;
-        extra = 0;
-        connect();
-      } else if (time > 0 && differs(here(), cam)) connect();
+      if (time >= film.duration) { restart(); return; }
+      if (time > 0 && differs(here(), cam)) connect();
       run();
     },
     pause() {
@@ -152,6 +160,7 @@ export function createPlayer({ engine, film, onChange, speed = 1 }) {
       connect(); // 寄っている途中で押されても、離れた視点から急に飛ばない
       run();
     },
+    restart,
     visit: (i) => visit(i, true),
     step(d) {
       const c = chapter();

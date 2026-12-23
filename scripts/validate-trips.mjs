@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { allLegs } from '../core/itinerary.js';
+import { AMBIENCES } from '../core/sound.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const errors = [];
@@ -212,14 +213,16 @@ function validateTripData(data, relPath, { isTemplate = false, manifestEntry = n
     fail(`[MISMATCH] ${ctx}: manifest.has3d (${manifestEntry.has3d}) !== terrain3d presence (${has3d})`);
   }
   if (has3d) {
-    if (data.terrain3d.music) checkLocalPath(data.terrain3d.music, `${ctx}#terrain3d.music`);
-    else fail(`[SCHEMA] ${ctx}: terrain3d.music is required`);
+    const music = data.terrain3d.music;
+    if (Array.isArray(music) && music.length) music.forEach((src) => checkLocalPath(src, `${ctx}#terrain3d.music`));
+    else fail(`[SCHEMA] ${ctx}: terrain3d.music must be a non-empty array`);
   }
   for (const [spotId, v] of Object.entries(data.terrain3d?.views || {})) {
     const vctx = `${ctx}#terrain3d.views:${spotId}`;
     if (!spotIds.has(spotId)) fail(`[REF] ${vctx}: unknown spotId`);
     if (v.lng !== undefined || v.lat !== undefined) checkLngLat([v.lng, v.lat], vctx, { isGsi: isGsiMap });
     if (v.range !== undefined && !(v.range >= 100 && v.range <= 100000)) fail(`[SCHEMA] ${vctx}: range must be 100–100000 m`);
+    if (v.sound !== undefined && !(AMBIENCES.includes(v.sound) && exists(`assets/sounds/${v.sound}.mp3`))) fail(`[SCHEMA] ${vctx}: sound must be one of ${AMBIENCES.join(' / ')}`);
     if (v.tilt !== undefined && !(v.tilt >= 0 && v.tilt <= 80)) fail(`[SCHEMA] ${vctx}: tilt must be 0–80`);
   }
 

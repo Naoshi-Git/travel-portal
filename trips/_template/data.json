@@ -258,7 +258,7 @@
     ]
   },
   "terrain3d": {
-    "music": "./assets/music/japan.mp3",
+    "music": ["./assets/music/yamaguchi-1.mp3"],
     "views": {}
   },
   "credits": {

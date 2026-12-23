@@ -15,8 +15,33 @@ const ENTRY_WIDTH = 2.3;    // 旋回に入るときの距離（最接近時の�
 const EXIT_WIDTH = 1.9;
 const MAX_BANK = 7;
 
+/* 移動の引き具合。高く引いて出発地と目的地をひと目に収めてから、次へ降りる */
+const PULL = 1.15;          // 区間の長さの何倍まで引くか
+const PULL_MIN = 1500;      // すぐ隣の地点でも、ここまでは引く
+const PULL_MAX = 2600000;
+const ZOOM_RATE = 1.35;     // 引く・寄る速さの上限（1秒で e の何乗倍か）
+const CLIMB = 0.42;         // 移動時間のうち、引くのに使う割合（寄るのも同じ）
+
 const DEG_M = 111195;
 const key = ['lng', 'lat', 'alt', 'range', 'tilt', 'heading', 'roll'];
+
+/** 立ち上がりと収まりが滑らかで、あいだは一定の速さで進む 0→1 */
+function cruiseEase(t, e = 0.28) {
+  const x = clamp(t, 0, 1);
+  const v = 1 / (1 - e);
+  return x < e ? (v * x * x) / (2 * e) : x > 1 - e ? 1 - (v * (1 - x) ** 2) / (2 * e) : v * (x - e / 2);
+}
+
+/** 距離 length を、近さ a から b へ移るときの引き方 */
+function pullBack(length, a, b) {
+  const peak = Math.max(clamp(length * PULL, PULL_MIN, PULL_MAX), Math.max(a, b) * 1.5);
+  const climb = Math.log(peak / Math.min(a, b));
+  return {
+    peak,
+    tilt: clamp(62 - 9 * Math.log10(peak / 1000), 30, 58), // 高いほど見下ろして、位置関係を見せる
+    seconds: (climb * 1.39) / (ZOOM_RATE * CLIMB)
+  };
+}
 
 /** 時系列をならす（sigma は標本数）。両端は端の値で延長する */
 function gaussian(values, sigma) {
@@ -108,11 +133,7 @@ export function composeFilm({ stops, paths, opening, region }) {
   /* 向きの変化量。旋回は角速度を滑らかに立ち上げ、区間をまたいで足し合わせる */
   const sweepPart = (i, t) => {
     const { sweep, seconds } = turns[i];
-    const x = clamp(t / seconds, 0, 1);
-    const e = 0.28; // 立ち上がりと収まりの割合
-    const v = 1 / (1 - e);
-    const y = x < e ? (v * x * x) / (2 * e) : x > 1 - e ? 1 - (v * (1 - x) ** 2) / (2 * e) : v * (x - e / 2);
-    return sweep * y;
+    return sweep * cruiseEase(t / seconds);
   };
 
   /* ---- 冒頭：広い空から降りて、最初の地点へ低く滑り込む ---- */
@@ -171,35 +192,22 @@ export function composeFilm({ stops, paths, opening, region }) {
     chapter.middle = chapter.start + hold / 2;
     chapter.end = now() / FPS;
 
-    /* 次の地点へ：旋回の出口からそのまま加速し、弧を描いて次の旋回へ入る */
+    /* 次の地点へ：旋回の出口から高く引き、弧を描いて次の旋回へ降りる */
     const next = stops[i + 1];
     if (!next) return;
     const track = tracks[i + 1];
     const length = distanceM(track[0], track.at(-1));
     const a = s.range * EXIT_WIDTH;
     const b = next.range * ENTRY_WIDTH;
-    const cruise = Math.max(clamp(length * 0.17, 1500, 900000), Math.sqrt(a * b) * 1.15);
-    const cruiseTilt = cruise > 200000 ? 40 : cruise > 40000 ? 56 : 69;
-    let bend = 0; // 大きく曲がる区間は、そのぶん時間をかける
-    for (let k = 1; k <= 40; k++) bend += turn(headingAt(track, (k - 1) / 40), headingAt(track, k / 40));
-    const time = clamp(8.5 + 2.1 * Math.log(1 + length / 4000), 8.5, 17) + Math.max(0, Math.abs(bend) - 60) / 22;
+    const pull = pullBack(length, a, b);
+    // 高く引いているので、道の曲がりは追わずに出発の向きから到着の向きへ回す
+    const bend = turn(headingAt(track, 0), headingAt(track, 1));
+    const time = clamp(pull.seconds, 7.5, 20) + Math.max(0, Math.abs(bend) - 60) / 22; // 大きく曲がる区間は、そのぶん時間をかける
     const m = Math.round(time * FPS);
-    const rise = (u) => smoother(u / 0.42) * smoother((1 - u) / 0.42);
-    const rangeAt = (u) => Math.exp(mix(mix(Math.log(a), Math.log(b), smoother(u)), Math.log(cruise), rise(u)));
+    const rise = (u) => cruiseEase(u / CLIMB) * cruiseEase((1 - u) / CLIMB);
+    const rangeAt = (u) => Math.exp(mix(mix(Math.log(a), Math.log(b), smoother(u)), Math.log(pull.peak), rise(u)));
     const table = progressTable(rangeAt, m, 0.3, 0.3);
     const origin = out.heading.at(-1) - sweepPart(i, LEAD + hold); // この旋回を始める前の向き
-    const departAt = headingAt(track, 0);
-    const along = [];
-    let prev = departAt;
-    let sum = 0;
-    for (let f = 0; f < m; f++) {
-      const h = headingAt(track, table[f]);
-      sum += turn(prev, h);
-      prev = h;
-      along.push(sum);
-    }
-    // 終点の値を保ったまま、経路の細かな曲がりを均して大きな弧だけを追う
-    const calm = gaussian(along, FPS * 1.6).map((v, f) => mix(v, along[m - 1], smoother((f / m - 0.75) / 0.25)) * smoother(f / m / 0.2));
     chapters.push({ kind: 'leg', index: i + 1, start: chapter.end });
     for (let f = 0; f < m; f++) {
       const u = f / m;
@@ -207,8 +215,8 @@ export function composeFilm({ stops, paths, opening, region }) {
       push({
         lng: p[0], lat: p[1], alt: p[2],
         range: rangeAt(u),
-        tilt: mix(mix(s.tilt - 1, next.tilt - 1, smoother(u)), cruiseTilt, rise(u)),
-        heading: origin + sweepPart(i, LEAD + hold + f / FPS) + calm[f] + sweepPart(i + 1, f / FPS - (time - LEAD))
+        tilt: mix(mix(s.tilt - 1, next.tilt - 1, smoother(u)), pull.tilt, rise(u)),
+        heading: origin + sweepPart(i, LEAD + hold + f / FPS) + bend * cruiseEase(u) + sweepPart(i + 1, f / FPS - (time - LEAD))
       });
     }
   });
@@ -218,16 +226,18 @@ export function composeFilm({ stops, paths, opening, region }) {
     const from = Object.fromEntries(key.map((k) => [k, out[k].at(-1)]));
     const n = 12 * FPS;
     const rate = turns.at(-1).sweep > 0 ? 1 : -1;
+    const rangeAt = (u) => Math.exp(mix(Math.log(from.range), Math.log(region.range), smoother(u)));
+    const table = progressTable(rangeAt, n, 0.3, 0.3);
     chapters.push({ kind: 'closing', index: -1, start: now() / FPS });
     for (let f = 0; f <= n; f++) {
       const u = f / n;
       const e = smoother(u);
-      const pan = smoother((u - 0.15) / 0.85);
+      const pan = table[f];
       push({
         lng: mix(from.lng, region.lng, pan),
         lat: mix(from.lat, region.lat, pan),
         alt: mix(from.alt, region.alt || 0, pan),
-        range: Math.exp(mix(Math.log(from.range), Math.log(region.range), e)),
+        range: rangeAt(u),
         tilt: mix(from.tilt, region.tilt, e),
         heading: from.heading + rate * (ORBIT_DEG_PER_S * 0.75 * (f / FPS)) * (1 - 0.5 * u)
       });
@@ -272,14 +282,16 @@ export function hop(from, to) {
   const a = [from.lng, from.lat];
   const b = [to.lng, to.lat];
   const length = distanceM(a, b);
-  const peak = Math.max(clamp(length * 0.45, 0, 6000000), Math.min(from.range, to.range));
-  const lift = (u) => smoother(u / 0.45) * smoother((1 - u) / 0.5);
+  // 広い景色から降りるだけのときは、余分に引かない
+  const peak = Math.max(Math.min(length * PULL, 6000000), Math.min(from.range, to.range));
+  const lift = (u) => cruiseEase(u / 0.45) * cruiseEase((1 - u) / 0.5);
+  const over = peak > Math.max(from.range, to.range) * 1.2 ? pullBack(length, from.range, to.range).tilt : null;
   const rangeAt = (u) => Math.exp(mix(mix(Math.log(from.range), Math.log(to.range), smoother(u)), Math.log(Math.max(peak, Math.sqrt(from.range * to.range))), lift(u)));
   const N = 240;
   const table = progressTable(rangeAt, N, 0.3, 0.35);
   return {
     seconds: Math.max(
-      clamp(4.5 + 1.1 * Math.log(1 + length / 1000) + 0.5 * Math.abs(Math.log(from.range / to.range)), 4.5, 15),
+      clamp(1.9 * Math.log(Math.max(peak, from.range, to.range) / Math.min(from.range, to.range)), 4.5, 15),
       Math.abs(turn(from.heading, to.heading)) / 15 // 大きく向きを変えるときはゆっくり
     ),
     at(u) {
@@ -287,7 +299,7 @@ export function hop(from, to) {
       const i = Math.min(N - 1, Math.floor(x));
       const s = mix(table[i], table[i + 1], x - i);
       const c = blendCamera(from, to, smoother(u));
-      return { ...c, lng: mix(a[0], b[0], s), lat: mix(a[1], b[1], s), alt: mix(from.alt || 0, to.alt, s), range: rangeAt(u), roll: mix(from.roll || 0, to.roll, u) };
+      return { ...c, lng: mix(a[0], b[0], s), lat: mix(a[1], b[1], s), alt: mix(from.alt || 0, to.alt, s), range: rangeAt(u), tilt: over === null ? c.tilt : mix(c.tilt, over, lift(u)), roll: mix(from.roll || 0, to.roll, u) };
     }
   };
 }

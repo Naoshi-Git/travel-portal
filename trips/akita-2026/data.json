@@ -137,8 +137,8 @@
       "category": "scenic",
       "must": false,
       "day": 5,
-      "lat": 39.865669,
-      "lng": 139.753204,
+      "lat": 39.858441,
+      "lng": 139.756418,
       "photo": "./trips/akita-2026/assets/photos/kanpuzan.jpg",
       "tagline": "日本海に突き出す男鹿西岸の奇岩",
       "desc": "夕日が口に重なる見頃は 4 月中旬と 10 月中旬。11 月末は朝のうちに手短に立ち寄り、強風や高波の日は無理に岩場へ降りないのが安全です。",
@@ -213,8 +213,8 @@
       "category": "stay",
       "must": true,
       "day": 1,
-      "lat": 39.726261,
-      "lng": 140.115662,
+      "lat": 39.7264,
+      "lng": 140.1167,
       "photo": "./trips/akita-2026/assets/photos/akita-station.jpg",
       "tagline": "保戸野エリアのホステル・長期滞在拠点",
       "desc": "共用キッチンに IH や深型フライパンが揃い、朝・昼を自炊しながら夜に地元の店を回るスタイルに向いています。歯ブラシと部屋着は持参が必要です。",
@@ -289,8 +289,8 @@
       "category": "food",
       "must": false,
       "day": 5,
-      "lat": 39.882511,
-      "lng": 139.849869,
+      "lat": 39.891956,
+      "lng": 139.855211,
       "photo": "./trips/akita-2026/assets/photos/kanpuzan.jpg",
       "tagline": "男鹿しょっつる焼きそば＆ザッパ汁",
       "desc": "提供が早く、男鹿から乳頭温泉へ横断する日の早めランチに向いています。名物のしょっつる焼きそばと魚のあら汁（ザッパ汁）が定番。",
@@ -550,10 +550,10 @@
     ],
     "routeCoords": [
       [39.716755, 140.12645],
-      [39.865669, 139.753204],
+      [39.858441, 139.756418],
       [39.929167, 139.766583],
       [39.933611, 139.875278],
-      [39.882511, 139.849869],
+      [39.891956, 139.855211],
       [39.805111, 140.780111],
       [39.751583, 140.650528],
       [39.716755, 140.12645]
@@ -704,12 +704,20 @@
     ]
   },
   "terrain3d": {
-    "music": "./assets/music/japan.mp3",
+    "music": ["./assets/music/akita-1.mp3", "./assets/music/akita-2.mp3"],
     "views": {
-      "gozira-rock": { "range": 810, "tilt": 62 },
-      "kanpuzan": { "range": 2380, "tilt": 66 },
-      "tsurunoyu": { "range": 940, "tilt": 60 },
-      "gozaishi-tazawako": { "range": 3250, "tilt": 66 }
+      "tsurunoyu": { "range": 300, "tilt": 58, "sound": "stream" },
+      "namahage-museum": { "lng": 139.76655, "lat": 39.92924, "range": 280, "tilt": 60, "sound": "taiko" },
+      "gozira-rock": { "lift": 6, "range": 320, "tilt": 64, "sound": "waves" },
+      "kanpuzan": { "range": 700, "tilt": 68, "lift": 15, "sound": "birds" },
+      "gozaishi-tazawako": { "range": 460, "tilt": 64, "sound": "birds" },
+      "aiu-library": { "lng": 140.19915, "lat": 39.62637, "range": 320, "tilt": 62, "sound": "birds" },
+      "delta-hostel": { "range": 260, "tilt": 63 },
+      "senshu-park": { "range": 420, "tilt": 62, "sound": "birds" },
+      "eiraku-shokudo": { "range": 250, "tilt": 63 },
+      "mugendo-omachi": { "lng": 140.11604, "lat": 39.71953, "range": 250, "tilt": 63 },
+      "oga-kaisenya": { "range": 300, "tilt": 62, "sound": "waves" },
+      "sato-yoske-akita": { "lng": 140.1283, "lat": 39.7168, "range": 340, "tilt": 66 }
     }
   },
   "credits": {
@@ -725,7 +733,10 @@
       { "label": "秋田駅", "author": "掬茶", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Akita_Station_west_exit_20200823c.jpg" },
       { "label": "千秋公園", "author": "掬茶", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Kogetsu-pond_in_Senshu_Park_20180520.jpg" },
       { "label": "きりたんぽ", "author": "桜田守宏 at Japanese Wikipedia", "license": "Public domain", "url": "https://commons.wikimedia.org/wiki/File:Kiritanpo.jpg" },
-      { "label": "稲庭うどん", "author": "Cal3135", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:%E7%A8%B2%E5%BA%AD%E3%81%86%E3%81%A9%E3%82%93.jpg" }
+      { "label": "稲庭うどん", "author": "Cal3135", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:%E7%A8%B2%E5%BA%AD%E3%81%86%E3%81%A9%E3%82%93.jpg" },
+      { "label": "波の音（切り出して加工）", "author": "Luftrum", "license": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Oceanwavescrushing.ogg" },
+      { "label": "鳥の声（切り出して加工）", "author": "Diana Tudor", "license": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Common_Blackbird_song_(Turdus_merula).ogg" },
+      { "label": "川の音（切り出して加工）", "author": "jackthemurray", "license": "CC0", "url": "https://commons.wikimedia.org/wiki/File:433589_jackthemurray_stream-river-water-up-close.wav" }
     ],
     "extra": [
       "地図・航空写真・3D: Google Maps / 経路: © OpenStreetMap contributors（OSRM） / 標高: AWS Terrain Tiles / 音楽: AI生成（Lyria 4）",
