@@ -1,58 +1,58 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>3D Terrain Lab｜Travel Portal</title>
-  <meta name="theme-color" content="#071928">
+  <title>3Dフライト｜Travel Portal</title>
+  <meta name="theme-color" content="#0B3C5D">
   <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
-  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="./core/tokens.css">
+  <link id="trip-theme-css" rel="stylesheet">
   <link rel="stylesheet" href="./core/3d.css">
 </head>
 <body>
-  <div id="map3d"></div>
+  <div id="fly-stage"></div>
 
-  <div class="preload-veil" id="preload-veil">
-    <div class="preload-kicker" id="preload-kicker">3D TERRAIN LAB</div>
-    <div class="preload-title" id="preload-title">3D地形データを生成中</div>
-    <div class="preload-bar-track"><div class="preload-bar-fill"></div></div>
-    <div class="preload-sub" id="preload-sub">標高タイル × 航空写真</div>
-  </div>
+  <a class="fly-back" id="fly-back" href="./" aria-label="旅程へ戻る" title="旅程へ戻る">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+  </a>
 
-  <div class="hud-top">
-    <a class="hud-badge" id="btn-3d-back" href="./" title="メインポータルへ戻る">
-      <img src="./assets/icons/favicon.svg" alt="" width="24" height="24" style="border-radius:5px;">
-      <div>
-        <div class="hud-title" id="hud-title">3D TERRAIN</div>
-        <div class="hud-sub" id="hud-sub">標高 × 航空写真</div>
+  <section class="fly-card" id="fly-card" aria-label="旅程の再生" hidden>
+    <div class="fly-steps" id="fly-steps" aria-hidden="true"></div>
+    <div class="fly-row">
+      <img class="fly-photo" id="fly-photo" alt="">
+      <div class="fly-text">
+        <div class="fly-when" id="fly-when"></div>
+        <div class="fly-name" id="fly-name" aria-live="polite"></div>
+        <div class="fly-sub" id="fly-sub"></div>
       </div>
-    </a>
-    <div class="hud-actions">
-      <button class="hud-btn" id="btn-tour">▶ 自動周遊</button>
-      <button class="hud-btn" id="btn-style">航空写真</button>
-    </div>
-  </div>
-
-  <div class="hud-bottom">
-    <div class="spot-pills" id="spot-pills"></div>
-    <div class="control-bar">
-      <div class="caption-wrap">
-        <div class="caption-status" id="cap-status">CINEMATIC VIEW</div>
-        <div class="caption-name" id="cap-name">—</div>
-        <div class="caption-desc" id="cap-desc">二本指ドラッグで角度・回転を自由に操作できます</div>
+      <div class="fly-controls">
+        <button type="button" id="fly-prev" aria-label="前の地点">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 6.2v11.6a.8.8 0 0 1-1.25.66L8.4 12.66a.8.8 0 0 1 0-1.32l8.35-5.8A.8.8 0 0 1 18 6.2zM5 5.5h2v13H5z"/></svg>
+        </button>
+        <button type="button" class="is-main" id="fly-toggle" aria-label="再生">
+          <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.3v13.4a.9.9 0 0 0 1.38.76l10.4-6.7a.9.9 0 0 0 0-1.52L9.38 4.54A.9.9 0 0 0 8 5.3z"/></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>
+        </button>
+        <button type="button" id="fly-next" aria-label="次の地点">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6.2v11.6a.8.8 0 0 0 1.25.66l8.35-5.8a.8.8 0 0 0 0-1.32l-8.35-5.8A.8.8 0 0 0 6 6.2zM17 5.5h2v13h-2z"/></svg>
+        </button>
       </div>
-      <label class="exag-wrap" title="標高の立体誇張倍率">
-        <span>立体 <span id="exag-val">1.6x</span></span>
-        <input type="range" id="exag-range" min="1.0" max="2.8" step="0.2" value="1.6">
-      </label>
     </div>
-    <div class="credit-3d" id="credit-3d">MapLibre GL</div>
+  </section>
+
+  <div class="fly-credit" id="fly-credit"></div>
+
+  <div class="fly-veil" id="fly-veil" role="status">
+    <div class="fly-veil-title" id="fly-veil-title"></div>
+    <div class="fly-veil-bar" id="fly-veil-bar"></div>
+    <p class="fly-veil-text" id="fly-veil-text" hidden></p>
+    <a class="fly-veil-link" id="fly-veil-link" href="./" hidden>旅程へ戻る</a>
   </div>
 
-  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script type="module" src="./core/3d.js"></script>
 </body>
 </html>

@@ -4,36 +4,48 @@
 GitHub Pages のサブパス配信（リポジトリ改名や任意パス配備）に対応するため、すべての自サイト内リソース参照を `./` 相対パスに統一しています。
 
 - 公開 URL: https://naoshi-git.github.io/travel-portal/（旧: `yamaguchi-trip-2026` から改名）
-- 対応ビュー: ホーム / 予定表 / 2D マップ（Leaflet） / 3D 地形（MapLibre GL） / ガイド
+- 対応ビュー: ホーム / 予定表 / 地図（Google Maps） / 3Dフライト（Google 3D Maps） / ガイド
+- Google が使えないとき（キー未設定・圏外・無料枠の上限）は、地図は Leaflet、3D は MapLibre GL に自動で切り替わります
 
 ## ディレクトリ構成
 
 ```text
 .
 ├── index.html                  # ポータル兼アクティブ旅行ビュー（共通シェル）
-├── 3d.html                     # データ駆動 3D 地形ビュー（共通シェル）
+├── 3d.html                     # 3Dフライト画面（共通シェル）
 ├── manifest.webmanifest        # PWA マニフェスト（相対パス）
 ├── sw.js                       # Network-First シェル + 画像オンデマンド Cache-First SW
 ├── core/
 │   ├── tokens.css              # 共通デザイントークン（--tp-* テーマ変数）
 │   ├── app.css                 # レイアウト・コンポーネント CSS
-│   ├── 3d.css                  # 3D 地形 HUD スタイル
+│   ├── 3d.css                  # 3Dフライト画面のスタイル
 │   ├── utils.js                # 共通ユーティリティ（esc / safeHref / reduced-motion）
 │   ├── app.js                  # ポータル切替・ホーム・予定・ボトムシート制御
-│   ├── map.js                  # Leaflet マップ（GSI / Esri+OSM・地域フィルタ対応）
+│   ├── map.js                  # 地図タブの画面と操作
+│   ├── map-google.js           # 2D 描画（Google Maps・主）
+│   ├── map-leaflet.js          # 2D 描画（Leaflet・予備）
+│   ├── google-maps.js          # Google Maps の読み込みと失敗検知
+│   ├── maps-config.js          # API キーの差し込み口（実際のキーは書かない）
+│   ├── itinerary.js            # 予定表から巡る順の地点リストを作る
+│   ├── geo.js                  # 座標計算
 │   ├── guide.js                # 画像ビューア・早見表・発見カード・フィルタ付き実用メモ
 │   ├── pwa.js                  # PWA 導入ガイド・SW 登録・オンライン疎通確認付き更新
-│   └── 3d.js                   # 3D 地形エンジン（GSI DEM / AWS Terrarium・シーン別誇張）
+│   ├── 3d.js                   # 3Dフライト画面の組み立て
+│   ├── flight.js               # カメラ軌道の計算と再生（描画に依存しない）
+│   ├── fly-google.js           # 3D 描画（Google 3D Maps・主）
+│   └── fly-maplibre.js         # 3D 描画（MapLibre GL・予備）
 ├── assets/
 │   ├── icons/                  # 共通中立アイコン（コンパス・航路モチーフ）
 │   └── vendor/leaflet/         # オフライン動作向け同梱 Leaflet 1.9.4
 ├── trips/
 │   ├── manifest.json           # 旅行レジストリ
-│   ├── yamaguchi-2026/         # 山口編（v10 相当・るるぶビューア・3D 地形）
-│   ├── akita-2026/             # 秋田編 PoC（5泊6日・318km ドライブ・3D 地形）
-│   ├── europe-2026/            # 欧州編 PoC（7カ国13都市＋バチカン・国際タイル・Terrarium 3D）
+│   ├── yamaguchi-2026/         # 山口編（v10 相当・るるぶビューア・3Dフライト）
+│   ├── akita-2026/             # 秋田編 PoC（5泊6日・318km ドライブ・3Dフライト）
+│   ├── europe-2026/            # 欧州編 PoC（7カ国13都市＋バチカン・3Dフライト）
 │   └── _template/              # 新規旅行テンプレート（欧州編・多都市対応）
 └── scripts/
+    ├── build-routes.mjs        # 予定表から移動経路と標高を生成（route.json）
+    ├── dev-server.mjs          # 開発用キーを差し込むローカルサーバー
     └── validate-trips.mjs      # スキーマ・相対パス・実在・個人情報混入検証
 ```
 
@@ -42,8 +54,9 @@ GitHub Pages のサブパス配信（リポジトリ改名や任意パス配備�
 1. `trips/_template/` を `trips/<trip-id>/` にコピーし、`data.json` と `theme.css`、写真を差し替えます。
    詳しくは [`trips/_template/README.md`](./trips/_template/README.md) を参照してください。
 2. `trips/manifest.json` の `trips` 配列に新しい旅行エントリを追加します。
-3. 検証スクリプトを実行します。
+3. 移動経路を生成し、検証スクリプトを実行します。
    ```bash
+   node scripts/build-routes.mjs <trip-id>
    node scripts/validate-trips.mjs
    ```
 
@@ -54,7 +67,7 @@ GitHub Pages のサブパス配信（リポジトリ改名や任意パス配備�
 - `./?trip=akita-2026` : 秋田編を直接表示
 - `./?trip=europe-2026` : 欧州編を直接表示
 - `./?view=portal` : 起動直後に旅行切替ポータルシートを開く
-- `./3d.html?trip=<trip-id>` : 指定した旅行の 3D 地形ビューを開く
+- `./3d.html?trip=<trip-id>` : 指定した旅行の 3Dフライトを開く
 
 ## 公開データ方針
 
@@ -63,9 +76,32 @@ GitHub Pages のサブパス配信（リポジトリ改名や任意パス配備�
 ## ローカル確認
 
 ```bash
-python3 -m http.server 8000
+node scripts/dev-server.mjs                          # http://localhost:8123/
+MAPS_KEY_FILE=/dev/null node scripts/dev-server.mjs  # Google なし（予備表示）の確認
 node scripts/validate-trips.mjs
 ```
+
+開発用キーは `~/.config/travel-portal/maps-key.dev` に置きます（リポジトリには入れません）。
+
+## Google Maps の設定と費用
+
+Google Cloud に地図専用のプロジェクトを1つ用意して使います。無料枠は請求先アカウント単位で毎月リセットされます（2026年12月時点）。
+
+| 用途 | 課金の単位 | 無料枠 | 設定した上限 |
+|---|---|---|---|
+| 地図タブ（Dynamic Maps） | 地図の生成 1 回 | 月 10,000 回 | 1 日 300 回 |
+| 3Dフライト（Immersive Maps） | 3D 画面を開く 1 回 | 月 5,000 回 | 1 日 150 回 |
+
+- 上限に毎日達しても無料枠を超えません（300 × 31 = 9,300、150 × 31 = 4,650）。上限に達した日は予備の地図に切り替わります。
+- 予算アラート（月 100 円の 1% と 100%）は通知だけで、利用は止めません。止めるのは上の 1 日上限です。
+- 公開用キーは公開サイトのドメイン、開発用キーは `http://localhost:8123/*` からだけ使えます。どちらも Maps JavaScript API と Map Tiles API 以外には使えません。
+- 地図は一度作ったら使い回します。タブの行き来や航空写真への切り替えでは回数は増えません。
+- Routes API と Places API は使いません。経路は `build-routes.mjs` が OpenStreetMap のデータから事前に生成します。
+
+## 公開
+
+`main` への push で `.github/workflows/pages.yml` が検証と公開を行います。リポジトリの Secrets に `GOOGLE_MAPS_API_KEY`（公開用キー）を登録し、Pages の公開元を「GitHub Actions」にしておく必要があります。
+地図用のキーは仕組み上ブラウザから見えるため、秘密にすることではなく、上の利用元の制限と 1 日上限で保護しています。
 
 ## ロールバック基準
 

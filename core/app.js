@@ -39,6 +39,7 @@ const SVG_ICONS = {
   stay: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>',
   cube: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>',
   layers: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+  locate: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3.2m0 12.6v3.2M2.5 12h3.2m12.6 0h3.2"/></svg>',
   maximize: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
   directions: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>',
   external: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
@@ -589,7 +590,7 @@ function openSpotSheet(spotId, { fromMap = false } = {}) {
     <div class="sheet-meta-list">
       ${
         spot.address
-          ? `<div class="sheet-meta-row"><span class="sheet-meta-k">所在地</span><span class="sheet-meta-v"><a class="sheet-link-inline" id="sheet-address-map-btn" href="${googleMapsUrl(spot)}" target="_blank" rel="noopener noreferrer">${esc(spot.address)} ↗</a></span></div>`
+          ? `<div class="sheet-meta-row"><span class="sheet-meta-k">所在地</span><span class="sheet-meta-v"><a class="sheet-link-inline" id="sheet-address-map-btn" href="${googleMapsUrl(spot)}" target="_blank" rel="noopener noreferrer">${esc(spot.address)}</a></span></div>`
           : ''
       }
       ${
@@ -647,7 +648,7 @@ function openTripSwitcherSheet({ entryMode = false } = {}) {
             <div class="portal-trip-date">${esc(item.dateRange)}</div>
             <div class="portal-trip-actions">
               <button class="portal-trip-open" data-switch-trip="${esc(item.id)}">${entryMode ? '開く' : (isCur ? '開く' : '切り替える')}</button>
-              ${item.has3d ? `<a class="portal-trip-3d" href="./3d.html?trip=${encodeURIComponent(item.id)}">3D地形 ↗</a>` : ''}
+              ${item.has3d ? `<a class="portal-trip-3d" href="./3d.html?trip=${encodeURIComponent(item.id)}">3D</a>` : ''}
             </div>
           </div>
         </div>
@@ -903,7 +904,7 @@ function renderStayCard() {
           ${meterHtml}
           ${chipsHtml}
           <div class="btn-row">
-            ${st.url ? `<a class="t3-btn t3-btn-primary" href="${esc(safeHref(st.url))}" target="_blank" rel="noopener noreferrer">${esc(st.ctaLabel || '公式サイト ↗')}</a>` : ''}
+            ${st.url ? `<a class="t3-btn t3-btn-primary" href="${esc(safeHref(st.url))}" target="_blank" rel="noopener noreferrer">${esc(st.ctaLabel || '公式サイト')}</a>` : ''}
             ${st.tel ? `<a class="t3-btn t3-btn-secondary" href="tel:${esc(st.tel)}">電話する</a>` : st.spotId ? `<button type="button" class="t3-btn t3-btn-secondary" data-spot-id="${esc(st.spotId)}">詳細を見る</button>` : ''}
           </div>
         </div>

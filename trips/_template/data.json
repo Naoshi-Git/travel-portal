@@ -46,7 +46,7 @@
       { "label": "予定表", "icon": "plan", "type": "tab", "target": "plan" },
       { "label": "マップ", "icon": "map", "type": "tab", "target": "map" },
       { "label": "ガイド", "icon": "guide", "type": "tab", "target": "guide" },
-      { "label": "3D地形", "icon": "3d", "type": "3d", "target": "3d" }
+      { "label": "3Dで飛ぶ", "icon": "3d", "type": "3d", "target": "3d" }
     ],
     "callout": {
       "tag": "TEMPLATE",
@@ -73,7 +73,7 @@
       "checkout": "11:00",
       "highlights": ["荷物預かり", "駅近", "朝食オプション"],
       "url": "https://example.com/",
-      "ctaLabel": "公式サイト ↗"
+      "ctaLabel": "公式サイト"
     }
   },
   "spots": [
@@ -259,44 +259,15 @@
   },
   "terrain3d": {
     "terrainSource": "aws-terrarium",
-    "pageTitle": "EUROPE 3D Terrain Lab（Template）",
-    "kicker": "TERRARIUM 3D LAB",
-    "loadingTitle": "欧州3D地形データを生成中",
-    "loadingSub": "AWS Terrarium 標高タイル × 航空写真",
-    "hudTitle": "EUROPE 3D",
-    "hudSub": "Terrarium × 衛星画像",
-    "credit": "Elevation: AWS Terrain Tiles (Mapzen Terrarium) · Imagery: Esri · MapLibre GL",
-    "accent": "#60a5fa",
-    "exaggeration": 1.4,
-    "exaggerationMin": 0.8,
-    "exaggerationMax": 2.5,
-    "routeCoords": [
-      [2.3522, 48.8566],
-      [12.4964, 41.9028],
-      [2.1686, 41.3874]
-    ],
-    "scenes": [
-      {
-        "id": "overview",
-        "label": "欧州広域",
-        "name": "パリ・ローマ・バルセロナ広域俯瞰",
-        "desc": "アルプス山脈を越える周遊ルートを俯瞰するテンプレート視点",
-        "center": [6.5, 44.5],
-        "zoom": 5.2,
-        "pitch": 50,
-        "bearing": 10,
-        "orbitDelta": 18,
-        "must": false,
-        "pin": null
-      }
-    ]
+    "exaggeration": 1.2,
+    "views": {}
   },
   "credits": {
     "summary": "写真クレジット・出典情報（差し替えて使用）",
     "photos": [],
     "extra": [
       "地図・衛星画像: OpenStreetMap contributors / Esri / Leaflet",
-      "3D標高タイル: AWS Terrain Tiles (Terrarium) / MapLibre GL"
+      "3D標高タイル: AWS Terrain Tiles (Terrarium) / MapLibre GL（予備表示）"
     ]
   }
 }

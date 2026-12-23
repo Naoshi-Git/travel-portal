@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { allLegs } from '../core/itinerary.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const errors = [];
@@ -210,21 +211,31 @@ function validateTripData(data, relPath, { isTemplate = false, manifestEntry = n
     }
   }
 
-  const has3dScenes = Array.isArray(data.terrain3d?.scenes) && data.terrain3d.scenes.length > 0;
-  if (manifestEntry && Boolean(manifestEntry.has3d) !== has3dScenes) {
-    fail(`[MISMATCH] ${ctx}: manifest.has3d (${manifestEntry.has3d}) !== terrain3d.scenes presence (${has3dScenes})`);
+  const has3d = Boolean(data.terrain3d);
+  if (manifestEntry && Boolean(manifestEntry.has3d) !== has3d) {
+    fail(`[MISMATCH] ${ctx}: manifest.has3d (${manifestEntry.has3d}) !== terrain3d presence (${has3d})`);
   }
-  if (has3dScenes) {
-    for (const sc of data.terrain3d.scenes) {
-      checkLngLat(sc.center, `${ctx}#terrain3d.scene:${sc.id}.center`, { isGsi: isGsi3d });
-      if (sc.pin !== null && sc.pin !== undefined) {
-        checkLngLat(sc.pin, `${ctx}#terrain3d.scene:${sc.id}.pin`, { isGsi: isGsi3d });
+  for (const [spotId, v] of Object.entries(data.terrain3d?.views || {})) {
+    const vctx = `${ctx}#terrain3d.views:${spotId}`;
+    if (!spotIds.has(spotId)) fail(`[REF] ${vctx}: unknown spotId`);
+    if (v.lng !== undefined || v.lat !== undefined) checkLngLat([v.lng, v.lat], vctx, { isGsi: isGsi3d });
+    if (v.range !== undefined && !(v.range >= 100 && v.range <= 100000)) fail(`[SCHEMA] ${vctx}: range must be 100–100000 m`);
+    if (v.tilt !== undefined && !(v.tilt >= 0 && v.tilt <= 80)) fail(`[SCHEMA] ${vctx}: tilt must be 0–80`);
+  }
+
+  if (!isTemplate) {
+    const routeRel = path.posix.join(path.posix.dirname(relPath), 'route.json');
+    if (!exists(routeRel)) warn(`[ROUTE] ${ctx}: route.json がありません（node scripts/build-routes.mjs ${data.id}）`);
+    else {
+      const route = JSON.parse(readText(routeRel));
+      for (const { key, from, to } of allLegs(data)) {
+        const pts = route.legs?.[key]?.path;
+        const near = (p, s) => p && Math.abs(p[0] - s.lng) < 1e-4 && Math.abs(p[1] - s.lat) < 1e-4;
+        if (!pts || !near(pts[0], from) || !near(pts.at(-1), to)) {
+          fail(`[ROUTE] ${routeRel}: 区間 ${key} が予定と一致しません（build-routes.mjs を再実行してください）`);
+        }
       }
     }
-  }
-  if (Array.isArray(data.terrain3d?.routeCoords) && data.terrain3d.routeCoords.length > 0) {
-    const segs = Array.isArray(data.terrain3d.routeCoords[0]?.[0]) ? data.terrain3d.routeCoords : [data.terrain3d.routeCoords];
-    segs.forEach((seg, si) => seg.forEach((pt, pi) => checkLngLat(pt, `${ctx}#terrain3d.routeCoords[${si}][${pi}]`, { isGsi: isGsi3d })));
   }
 
   if (!isTemplate) {
