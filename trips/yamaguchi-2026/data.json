@@ -135,7 +135,7 @@
       "checkin": "15:00",
       "checkout": "10:00",
       "url": "https://y-bekkan.jp/yamamurabekkann",
-      "ctaLabel": "公式サイト ↗",
+      "ctaLabel": "公式サイト",
       "tel": "0837-25-3011",
       "meter": {
         "prefix": "pH",
@@ -778,7 +778,7 @@
     "viewer": {
       "title": "るるぶ山口 2027 ビューア",
       "folderUrl": "https://drive.google.com/drive/folders/13G2ltYMhl8HLehyETmotnjBhTaBvF4Tz?usp=sharing",
-      "folderLabel": "Driveフォルダ ↗",
+      "folderLabel": "Driveフォルダ",
       "fullPdfUrl": "https://drive.google.com/file/d/1XL-vuw-MvsKT03ewvhs73ZOIleOekW_q/view",
       "fullPdfLabel": "全136ページPDF（Google Driveで開く）",
       "fullPdfSub": "軽量化のため全ページ版はDriveアプリ/別タブで表示",
@@ -1062,135 +1062,14 @@
   },
   "terrain3d": {
     "terrainSource": "gsi",
-    "pageTitle": "YAMAGUCHI 3D Terrain Lab｜国土地理院 標高タイル × 航空写真",
-    "kicker": "GSI 3D TERRAIN LAB",
-    "loadingTitle": "山口3D地形データを生成中",
-    "loadingSub": "国土地理院 5m/10m 標高タイル × 航空写真",
-    "hudTitle": "YAMAGUCHI 3D",
-    "hudSub": "地理院 標高 × 航空写真",
-    "credit": "標高・航空写真: 国土地理院（地理院タイル DEM5A/DEM10B / seamlessphoto） · MapLibre GL",
-    "accent": "#38bdf8",
-    "exaggeration": 1.6,
-    "routeCoords": [
-      [
-        130.922306,
-        34.1465
-      ],
-      [
-        130.895461,
-        34.347773
-      ],
-      [
-        130.841049,
-        34.352493
-      ],
-      [
-        131.062739,
-        34.419752
-      ],
-      [
-        131.17349,
-        34.330829
-      ],
-      [
-        131.304532,
-        34.227
-      ]
-    ],
-    "scenes": [
-      {
-        "id": "tsunoshima",
-        "label": "角島大橋",
-        "name": "角島大橋・海士ヶ瀬公園",
-        "desc": "エメラルドの海を貫く1,780mの橋と角島を低空アングルで旋回",
-        "center": [
-          130.8875,
-          34.3492
-        ],
-        "zoom": 14.9,
-        "pitch": 73,
-        "bearing": -72,
-        "orbitDelta": 36,
-        "must": true,
-        "pin": [
-          130.895461,
-          34.347773
-        ]
-      },
-      {
-        "id": "motonosumi",
-        "label": "元乃隅神社",
-        "name": "元乃隅神社・龍宮の潮吹",
-        "desc": "日本海側から断崖絶壁と123基の鳥居の斜面向きを見上げる視点",
-        "center": [
-          131.0626,
-          34.4188
-        ],
-        "zoom": 15.3,
-        "pitch": 64,
-        "bearing": 156,
-        "orbitDelta": 38,
-        "must": true,
-        "pin": [
-          131.062739,
-          34.419752
-        ]
-      },
-      {
-        "id": "nagato",
-        "label": "長門湯本温泉",
-        "name": "山村別館・長門湯本温泉",
-        "desc": "深い山あいの渓谷と音信川沿いの温泉街を立体俯瞰",
-        "center": [
-          131.1728,
-          34.3294
-        ],
-        "zoom": 14.6,
-        "pitch": 61,
-        "bearing": 18,
-        "orbitDelta": 34,
-        "must": true,
-        "pin": [
-          131.17349,
-          34.330829
-        ]
-      },
-      {
-        "id": "akiyoshidai",
-        "label": "秋吉台カルスト",
-        "name": "秋吉台カルストロード",
-        "desc": "日本最大級のカルスト台地の起伏を低空飛行でたどる視点",
-        "center": [
-          131.3085,
-          34.2445
-        ],
-        "zoom": 14.4,
-        "pitch": 62,
-        "bearing": 24,
-        "orbitDelta": 36,
-        "must": false,
-        "pin": [
-          131.304532,
-          34.227
-        ]
-      },
-      {
-        "id": "overview",
-        "label": "山口広域",
-        "name": "フィナーレ：山口1泊2日ルート全体",
-        "desc": "角島 → 元乃隅 → 長門湯本 → 秋吉台を日本海側から鳥瞰",
-        "center": [
-          131.09,
-          34.325
-        ],
-        "zoom": 10.2,
-        "pitch": 56,
-        "bearing": 14,
-        "orbitDelta": 16,
-        "must": false,
-        "pin": null
-      }
-    ]
+    "exaggeration": 1.3,
+    "views": {
+      "tsunoshima-bridge": { "lng": 130.8875, "lat": 34.35, "range": 1880, "tilt": 66 },
+      "motonosumi": { "range": 620, "tilt": 55 },
+      "yamamura-bekkan": { "range": 650, "tilt": 60 },
+      "akiyoshido": { "lng": 131.3085, "lat": 34.244, "lift": 140, "range": 1880, "tilt": 62 },
+      "kintaikyo": { "range": 620, "tilt": 62 }
+    }
   },
   "credits": {
     "summary": "写真クレジット・出典情報（Wikimedia Commons / 国土地理院）",
@@ -1257,7 +1136,8 @@
       }
     ],
     "extra": [
-      "地図・航空写真: 国土地理院（地理院タイル） / Leaflet",
+      "地図・航空写真・3D: Google Maps / 経路: © OpenStreetMap contributors（OSRM） / 標高: AWS Terrain Tiles",
+      "予備の地図: 国土地理院（地理院タイル） / Leaflet / MapLibre GL",
       "旅行ガイド参照: るるぶ山口 下関 門司港 萩 岩国 ’27（JTBパブリッシング）"
     ]
   }

@@ -1,4 +1,4 @@
-const CORE_CACHE = 'travel-portal-core-v5';
+const CORE_CACHE = 'travel-portal-core-v6';
 const MEDIA_CACHE = 'travel-portal-media-v4';
 const VALID_CACHES = new Set([CORE_CACHE, MEDIA_CACHE]);
 const IMAGE_EXT_RE = /\.(?:png|jpe?g|webp|svg|ico)$/i;
@@ -14,16 +14,29 @@ const CORE_ASSETS = [
   './core/3d.css',
   './core/utils.js',
   './core/app.js',
+  './core/maps-config.js',
+  './core/google-maps.js',
+  './core/geo.js',
+  './core/itinerary.js',
   './core/map.js',
+  './core/map-google.js',
+  './core/map-leaflet.js',
   './core/guide.js',
   './core/pwa.js',
   './core/3d.js',
+  './core/film.js',
+  './core/player.js',
+  './core/fly-google.js',
+  './core/fly-maplibre.js',
   './trips/manifest.json',
   './trips/yamaguchi-2026/data.json',
+  './trips/yamaguchi-2026/route.json',
   './trips/yamaguchi-2026/theme.css',
   './trips/akita-2026/data.json',
+  './trips/akita-2026/route.json',
   './trips/akita-2026/theme.css',
   './trips/europe-2026/data.json',
+  './trips/europe-2026/route.json',
   './trips/europe-2026/theme.css',
   './assets/vendor/leaflet/leaflet.min.css',
   './assets/vendor/leaflet/leaflet.min.js',

@@ -25,7 +25,7 @@ function renderTipsItems(tips, filterId) {
           ${
             Array.isArray(t.links) && t.links.length
               ? `<div class="tip-links">${t.links
-                  .map((lnk) => `<a class="tip-link-chip" href="${esc(safeHref(lnk.url))}" target="_blank" rel="noopener noreferrer">${esc(lnk.label)} ↗</a>`)
+                  .map((lnk) => `<a class="tip-link-chip" href="${esc(safeHref(lnk.url))}" target="_blank" rel="noopener noreferrer">${esc(lnk.label)}</a>`)
                   .join('')}</div>`
               : ''
           }
@@ -46,7 +46,7 @@ export function renderGuideView(trip, state, { renderFooterCredits }) {
       <section class="section">
         <div class="section-head">
           <h3 class="section-title">${esc(v.title)}</h3>
-          ${v.folderUrl ? `<a class="section-link" href="${esc(safeHref(v.folderUrl))}" target="_blank" rel="noopener noreferrer">${esc(v.folderLabel || 'フォルダ ↗')}</a>` : ''}
+          ${v.folderUrl ? `<a class="section-link" href="${esc(safeHref(v.folderUrl))}" target="_blank" rel="noopener noreferrer">${esc(v.folderLabel || 'フォルダ')}</a>` : ''}
         </div>
         <div class="guide-grid" role="tablist" aria-label="${esc(v.title)}">
           ${v.chapters
@@ -67,7 +67,7 @@ export function renderGuideView(trip, state, { renderFooterCredits }) {
               <button class="guide-zoom-btn" id="guide-zoom-out" aria-label="縮小">−</button>
               <button class="guide-zoom-btn" id="guide-zoom-reset" aria-label="倍率リセット">100%</button>
               <button class="guide-zoom-btn" id="guide-zoom-in" aria-label="拡大">＋</button>
-              <a class="guide-open-link" id="guide-viewer-open" href="${esc(safeHref(ch.viewUrl))}" target="_blank" rel="noopener noreferrer">別タブ ↗</a>
+              <a class="guide-open-link" id="guide-viewer-open" href="${esc(safeHref(ch.viewUrl))}" target="_blank" rel="noopener noreferrer">別タブ</a>
             </div>
           </div>
           <div id="guide-preview-wrap" class="guide-preview-wrap" title="ピンチ・ダブルタップで拡大">
@@ -82,7 +82,7 @@ export function renderGuideView(trip, state, { renderFooterCredits }) {
                   <div>${esc(v.fullPdfLabel || '全ページPDF（別タブで開く）')}</div>
                   ${v.fullPdfSub ? `<div class="guide-drive-sub">${esc(v.fullPdfSub)}</div>` : ''}
                 </div>
-                <span class="status-badge status-guide">PDF ↗</span>
+                <span class="status-badge status-guide">PDF</span>
               </a>
             `
             : ''
