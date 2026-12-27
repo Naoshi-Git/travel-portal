@@ -259,43 +259,65 @@ function applyTripChrome() {
 }
 
 /* Double-buffered stylesheet swap prevents FOUC & racing rapid trip switches */
-function loadThemeStylesheet(tripId, seq) {
-  return new Promise((resolve) => {
-    const targetHref = `./trips/${encodeURIComponent(tripId)}/theme.css`;
-    const currentLink = document.getElementById('trip-theme-css');
-    if (currentLink && currentLink.getAttribute('href') === targetHref) {
-      resolve();
-      return;
-    }
+let pendingThemeSwap = null;
 
-    document.querySelectorAll('link[data-trip-theme="loading"]').forEach((el) => el.remove());
-    const nextLink = document.createElement('link');
-    nextLink.rel = 'stylesheet';
-    nextLink.href = targetHref;
-    nextLink.dataset.tripTheme = 'loading';
+function prepareThemeStylesheet(tripId, seq) {
+  pendingThemeSwap?.cancel();
+  pendingThemeSwap = null;
 
-    let done = false;
-    const finish = () => {
+  const targetHref = `./trips/${encodeURIComponent(tripId)}/theme.css`;
+  const currentLink = document.getElementById('trip-theme-css');
+  if (currentLink && currentLink.getAttribute('href') === targetHref) {
+    return { promise: Promise.resolve(), commit: () => {}, cancel: () => {} };
+  }
+
+  document.querySelectorAll('link[data-trip-theme="loading"]').forEach((el) => el.remove());
+  const nextLink = document.createElement('link');
+  nextLink.rel = 'stylesheet';
+  nextLink.href = targetHref;
+  nextLink.media = 'print';
+  nextLink.dataset.tripTheme = 'loading';
+
+  let done = false;
+  let failed = false;
+  let timer = 0;
+  let settle = () => {};
+  const promise = new Promise((resolve) => {
+    settle = (isErr = false) => {
       if (done) return;
       done = true;
-      clearTimeout(t);
-      if (seq !== loadSeq) {
-        nextLink.remove();
-        resolve();
-        return;
-      }
-      if (currentLink) currentLink.remove();
-      nextLink.removeAttribute('data-trip-theme');
-      nextLink.id = 'trip-theme-css';
+      failed = isErr;
+      clearTimeout(timer);
       resolve();
     };
-    const t = setTimeout(finish, 1500);
-    nextLink.onload = finish;
-    nextLink.onerror = finish;
-
+    timer = setTimeout(() => settle(true), 1500);
+    nextLink.onload = () => settle(false);
+    nextLink.onerror = () => settle(true);
     if (currentLink?.parentNode) currentLink.parentNode.insertBefore(nextLink, currentLink.nextSibling);
     else document.head.appendChild(nextLink);
   });
+
+  const swap = {
+    promise,
+    commit() {
+      if (pendingThemeSwap === swap) pendingThemeSwap = null;
+      if (seq !== loadSeq || failed) {
+        nextLink.remove();
+        return;
+      }
+      nextLink.media = 'all';
+      if (currentLink) currentLink.remove();
+      nextLink.removeAttribute('data-trip-theme');
+      nextLink.id = 'trip-theme-css';
+    },
+    cancel() {
+      if (pendingThemeSwap === swap) pendingThemeSwap = null;
+      settle(true);
+      nextLink.remove();
+    }
+  };
+  pendingThemeSwap = swap;
+  return swap;
 }
 
 /* ---- Opening Splash ---- */
@@ -585,7 +607,7 @@ function openSpotSheet(spotId, { fromMap = false } = {}) {
       ${spot.tel ? `<a class="gm-pill gm-pill-soft" href="tel:${esc(spot.tel)}">${SVG_ICONS.phone}電話</a>` : ''}
     </div>
 
-    <img class="gm-photo" src="${esc(spot.photo)}" alt="${esc(spot.name)}">
+    <img class="gm-photo" src="${esc(spot.photo)}" alt="${esc(spot.name)}" decoding="async">
     <p class="gm-desc">${esc(spot.desc)}</p>
 
     <div class="sheet-meta-list">
@@ -639,7 +661,7 @@ function openTripSwitcherSheet({ entryMode = false } = {}) {
       const isCur = item.id === trip?.id;
       return `
         <div class="portal-trip-card ${!entryMode && isCur ? 'is-current' : ''}">
-          <img class="portal-trip-thumb" src="${esc(item.cover)}" alt="${esc(item.title)}">
+          <img class="portal-trip-thumb" src="${esc(item.cover)}" alt="${esc(item.title)}" loading="lazy" decoding="async">
           <div class="portal-trip-body">
             <div class="portal-trip-top">
               <span class="portal-trip-title">${esc(item.title)}</span>
@@ -886,7 +908,7 @@ function renderStayCard() {
       </div>
       <div class="stay-card">
         <div class="stay-media" ${st.spotId ? `data-spot-id="${esc(st.spotId)}" role="button" tabindex="0" aria-label="${esc(st.name)}の詳細を見る"` : ''}>
-          <img src="${esc(st.photo)}" alt="${esc(st.name)}">
+          <img src="${esc(st.photo)}" alt="${esc(st.name)}" loading="lazy" decoding="async">
           ${st.badge ? `<span class="stay-media-badge">${esc(st.badge)}</span>` : ''}
         </div>
         <div class="stay-body">
@@ -970,7 +992,7 @@ function renderHome() {
       <section class="hero-carousel" id="hero-carousel">
         <div class="hero-track" id="hero-track" style="transform:translateX(-${state.heroIndex * 100}%);">
           ${slides
-            .map((sl) => `<div class="hero-slide" data-spot-id="${esc(sl.spotId)}" data-hero-slide role="button" tabindex="0" aria-label="${esc(sl.tag)}の詳細を表示"><img class="hero-img" src="${esc(sl.photo)}" alt="${esc(sl.tag)}"></div>`)
+            .map((sl, i) => `<div class="hero-slide" data-spot-id="${esc(sl.spotId)}" data-hero-slide role="button" tabindex="0" aria-label="${esc(sl.tag)}の詳細を表示"><img class="hero-img" src="${esc(sl.photo)}" alt="${esc(sl.tag)}" ${i === state.heroIndex ? 'fetchpriority="high"' : ''} decoding="async"></div>`)
             .join('')}
         </div>
         <div class="hero-scrim"></div>
@@ -1290,17 +1312,23 @@ async function loadTrip(tripId, { pushHistory = false, playSplash = false } = {}
   main?.setAttribute('aria-busy', 'true');
   if (subEl && trip) subEl.textContent = '読み込み中…';
 
+  let themeSwap = null;
   try {
     const validIds = new Set((manifest.trips || []).map((t) => t.id));
     const resolvedId = validIds.has(tripId) ? tripId : manifest.defaultTripId;
-    const res = await fetch(`./trips/${encodeURIComponent(resolvedId)}/data.json`, { cache: 'no-store' });
+    themeSwap = prepareThemeStylesheet(resolvedId, seq);
+    const [res] = await Promise.all([
+      fetch(`./trips/${encodeURIComponent(resolvedId)}/data.json`, { cache: 'no-store' }),
+      themeSwap.promise
+    ]);
     if (!res.ok) throw new Error(`Failed to load trip: ${resolvedId}`);
     const nextTrip = await res.json();
-    if (seq !== loadSeq) return;
+    if (seq !== loadSeq) {
+      themeSwap.cancel();
+      return;
+    }
 
-    await loadThemeStylesheet(nextTrip.id, seq);
-    if (seq !== loadSeq) return;
-
+    themeSwap.commit();
     mapCtrl.destroy();
     trip = nextTrip;
     saveJson(GLOBAL_KEYS.lastTrip, trip.id);
@@ -1339,6 +1367,7 @@ async function loadTrip(tripId, { pushHistory = false, playSplash = false } = {}
     render();
     window.scrollTo({ top: 0, behavior: 'instant' });
   } catch (err) {
+    themeSwap?.cancel();
     if (seq === loadSeq && subEl && trip) subEl.textContent = prevSub;
     throw err;
   } finally {

@@ -1,5 +1,5 @@
-const CORE_CACHE = 'travel-portal-core-v8';
-const MEDIA_CACHE = 'travel-portal-media-v4';
+const CORE_CACHE = 'travel-portal-core-v9';
+const MEDIA_CACHE = 'travel-portal-media-v5';
 const VALID_CACHES = new Set([CORE_CACHE, MEDIA_CACHE]);
 const IMAGE_EXT_RE = /\.(?:png|jpe?g|webp|svg|ico)$/i;
 const NETWORK_TIMEOUT_MS = 3000;

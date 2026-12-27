@@ -279,8 +279,10 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
     }
     if (!next) {
       try {
-        next = createLeafletEngine(el, opts);
+        next = await createLeafletEngine(el, opts);
+        if (mine !== session) { next.destroy(); return; }
       } catch {
+        if (mine !== session) return;
         el.innerHTML = '<div class="map-offline-fallback">地図を読み込めませんでした。通信状況を確認して、もう一度開いてください。</div>';
         return;
       }

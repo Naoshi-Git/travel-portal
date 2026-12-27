@@ -31,9 +31,63 @@ const TILE_PRESETS = {
   }
 };
 
-export function createLeafletEngine(el, { center, zoom, preset }) {
-  const L = window.L;
-  if (!L) throw new Error('Leaflet: unavailable');
+const LEAFLET_CSS = './assets/vendor/leaflet/leaflet.min.css';
+const LEAFLET_JS = './assets/vendor/leaflet/leaflet.min.js';
+let leafletPromise = null;
+let leafletCssLoaded = false;
+
+function loadLeaflet() {
+  if (window.L && leafletCssLoaded) return Promise.resolve(window.L);
+  if (leafletPromise) return leafletPromise;
+  const cssPromise = leafletCssLoaded
+    ? Promise.resolve()
+    : new Promise((resolve, reject) => {
+        const existing = document.querySelector('link[data-leaflet-css]');
+        if (existing) {
+          if (existing.sheet) { leafletCssLoaded = true; resolve(); return; }
+          existing.addEventListener('load', () => { leafletCssLoaded = true; resolve(); }, { once: true });
+          existing.addEventListener('error', () => { existing.remove(); reject(new Error('Leaflet CSS: load failed')); }, { once: true });
+          return;
+        }
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = LEAFLET_CSS;
+        link.dataset.leafletCss = '1';
+        link.onload = () => { leafletCssLoaded = true; resolve(); };
+        link.onerror = () => { link.remove(); reject(new Error('Leaflet CSS: load failed')); };
+        document.head.append(link);
+      });
+  const jsPromise = window.L
+    ? Promise.resolve()
+    : new Promise((resolve, reject) => {
+        const existing = document.querySelector('script[data-leaflet-js]');
+        if (existing) {
+          existing.addEventListener('load', resolve, { once: true });
+          existing.addEventListener('error', () => { existing.remove(); reject(new Error('Leaflet JS: load failed')); }, { once: true });
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = LEAFLET_JS;
+        s.async = true;
+        s.dataset.leafletJs = '1';
+        s.onload = resolve;
+        s.onerror = () => { s.remove(); reject(new Error('Leaflet JS: load failed')); };
+        document.head.append(s);
+      });
+  leafletPromise = Promise.all([cssPromise, jsPromise])
+    .then(() => {
+      if (!window.L || !leafletCssLoaded) throw new Error('Leaflet: unavailable');
+      return window.L;
+    })
+    .catch((err) => {
+      leafletPromise = null;
+      throw err;
+    });
+  return leafletPromise;
+}
+
+export async function createLeafletEngine(el, { center, zoom, preset }) {
+  const L = await loadLeaflet();
   el.replaceChildren();
   const map = L.map(el, { zoomControl: false }).setView(center, zoom);
   map.attributionControl.setPrefix(false);
