@@ -117,6 +117,35 @@ export function buildPwaGuideHtml(env = detectInstallEnv(), { appTitle = 'Travel
     `;
   }
 
+  if (env === 'desktop') {
+    return `
+      <p style="font-size:13px;color:var(--t3-text-secondary);margin:0 0 12px;">
+        PCブラウザでも ${esc(appTitle)} をアプリとして追加できます。${esc(offlineHint)}
+      </p>
+      <div class="pwa-step">
+        <div class="pwa-step-num">1</div>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:700;">Chrome / Edge のアドレスバー右端にあるインストールアイコンをクリック</div>
+          <div style="font-size:11.5px;color:var(--t3-text-muted);margin-top:2px;">表示されない場合は右上メニューから「アプリ」または「キャスト、保存、共有」→「インストール」を選びます。</div>
+        </div>
+      </div>
+      <div class="pwa-step">
+        <div class="pwa-step-num">2</div>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:700;">Mac の Safari ではメニューバーの「ファイル」→「Dock に追加…」を選択</div>
+          <div style="font-size:11.5px;color:var(--t3-text-muted);margin-top:2px;">独立したアプリウィンドウとして起動できるようになります。</div>
+        </div>
+      </div>
+      <div class="pwa-step">
+        <div class="pwa-step-num">3</div>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:700;">スマートフォンで使う場合は、端末のブラウザから同じURLを開く</div>
+          <div style="font-size:11.5px;color:var(--t3-text-muted);margin-top:2px;">iPhone（Safari / Chrome）や Android（Chrome）で開くと、それぞれの「ホーム画面に追加」手順が表示されます。</div>
+        </div>
+      </div>
+    `;
+  }
+
   return `
     <p style="font-size:13px;color:var(--t3-text-secondary);margin:0 0 12px;">
       ホーム画面に追加しておくと、${esc(offlineHint)}

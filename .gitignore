@@ -1,0 +1,12 @@
+# Build output (GitHub Pages assembly)
+_site/
+
+# Local browser / MCP tool artifacts
+.playwright-mcp/
+
+# Dependencies (zero-dependency project, guard against accidental installs)
+node_modules/
+
+# OS metadata
+.DS_Store
+Thumbs.db
