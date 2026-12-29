@@ -3,15 +3,15 @@
   "meta": {
     "brand": "YAMAGUCHI",
     "shortLabel": "山口",
-    "pageTitle": "YAMAGUCHI 2026–27｜角島・元乃隅・長門湯本・別府弁天池",
+    "pageTitle": "YAMAGUCHI 2026–27｜角島・景清洞・長門湯本・別府弁天池",
     "pwaTitle": "新発見山口",
-    "description": "2026.12.31 Thu – 2027.01.01 Fri 角島大橋・瓦そば たかせ 角島岬店・元乃隅神社・長門湯本温泉 山村別館・別府弁天池・道の駅 豊北をめぐる山口旅行ポータル",
+    "description": "2026.12.31 Thu – 2027.01.01 Fri 瓦そば たかせ（川棚本館・南本館）・景清洞・長門湯本温泉 山村別館・別府弁天池・角島大橋・道の駅 豊北をめぐる山口旅行ポータル",
     "dateRange": "2026.12.31 Thu – 2027.01.01 Fri",
-    "departureIso": "2026-12-31T07:30:00+09:00",
+    "departureIso": "2026-12-31T07:00:00+09:00",
     "heroBadge": "2026.12.31 – 01.01",
     "themeColor": "#0B3C5D",
     "guideTabLabel": "るるぶ",
-    "offlineHint": "角島や元乃隅の海岸沿いでも全画面の旅アプリとしてサクッと開けます。"
+    "offlineHint": "角島や秋吉台・長門湯本エリアでも全画面の旅アプリとしてサクッと開けます。"
   },
   "splash": {
     "kicker": "DISCOVER YAMAGUCHI",
@@ -27,7 +27,7 @@
     "food": "グルメ・道の駅"
   },
   "home": {
-    "heroTitle": "角島・元乃隅・別府弁天池",
+    "heroTitle": "角島・景清洞・別府弁天池",
     "heroMeta": "長門湯本 山村別館 泊",
     "heroSlides": [
       {
@@ -36,9 +36,9 @@
         "tag": "角島大橋"
       },
       {
-        "spotId": "motonosumi",
-        "photo": "./trips/yamaguchi-2026/assets/photos/motonosumi.jpg",
-        "tag": "元乃隅神社"
+        "spotId": "kagekiyodo",
+        "photo": "./trips/yamaguchi-2026/assets/photos/kagekiyodo.jpg",
+        "tag": "景清洞"
       },
       {
         "spotId": "yamamura-bekkan",
@@ -102,7 +102,7 @@
     "mosaicTitle": "絶景＆グルメ",
     "mosaic": [
       {
-        "spotId": "motonosumi",
+        "spotId": "tsunoshima-bridge",
         "wide": true
       },
       {
@@ -110,7 +110,7 @@
         "wide": false
       },
       {
-        "spotId": "tsunoshima-bridge",
+        "spotId": "kagekiyodo",
         "wide": false
       },
       {
@@ -152,94 +152,64 @@
   },
   "spots": [
     {
-      "id": "tsunoshima-bridge",
-      "name": "角島大橋・海士ヶ瀬公園",
-      "shortName": "角島大橋",
-      "category": "scenic",
-      "must": true,
-      "day": 1,
-      "lat": 34.347773,
-      "lng": 130.895461,
-      "photo": "./trips/yamaguchi-2026/assets/photos/tsunoshima-bridge.jpg",
-      "guideBadge": "るるぶ P.50",
-      "guideChapterId": "p50",
-      "tagline": "全長1,780m・コバルトブルーの海を渡る絶景橋",
-      "desc": "本州と角島を結ぶ通行無料の絶景橋。本州側高台「海士ヶ瀬公園」のウッドデッキが王道撮影スポット（無料駐車場46台）。橋上は駐停車禁止。",
-      "schedule": [
-        {
-          "label": "12/31",
-          "text": "24時間通行可",
-          "status": "open"
-        },
-        {
-          "label": "1/1",
-          "text": "24時間通行可",
-          "status": "open"
-        }
-      ],
-      "address": "山口県下関市豊北町大字神田附野3464-2",
-      "tel": "083-786-0234",
-      "officialUrl": "https://yamaguchi-tourism.jp/spot/detail_11030.html"
-    },
-    {
       "id": "kawarasoba-takase",
-      "name": "元祖 瓦そば たかせ 角島岬店",
-      "shortName": "瓦そば 角島岬店",
+      "name": "元祖 瓦そば たかせ（川棚本館・南本館）",
+      "shortName": "瓦そば たかせ",
       "category": "food",
       "must": true,
       "day": 1,
-      "lat": 34.353215,
-      "lng": 130.843238,
+      "lat": 34.138743,
+      "lng": 130.937579,
       "photo": "./trips/yamaguchi-2026/assets/photos/kawarasoba.jpg",
       "guideBadge": "るるぶ P.38",
       "guideChapterId": "p38",
-      "tagline": "角島灯台すぐそばで味わう元祖・熱々の瓦そば",
-      "desc": "角島灯台のすぐ近く（旧・夢岬2階）にある元祖瓦そばたかせの角島岬店。通常営業11:00–16:00（最終受付15:30・不定休）。大晦日の特別営業や臨時休業の有無は事前電話確認推奨。食後に角島灯台公園（灯台冬季参観9:00–16:30／展望ギャラリーは木曜定休のため12/31休館）もすぐそば。",
+      "tagline": "川棚温泉発祥・熱々の瓦で焼く元祖茶そば",
+      "desc": "昭和36年創業、川棚温泉発祥の元祖瓦そば。12/31（木）は川棚本館・南本館とも10:30–17:00（最終受付16:30・一部限定メニュー）で営業。1/1（金）は店休日。",
       "schedule": [
         {
           "label": "12/31",
-          "text": "11:00–16:00 (要確認)",
-          "status": "warn"
+          "text": "10:30–17:00 (LO16:30)",
+          "status": "open"
         },
         {
           "label": "1/1",
-          "text": "要確認",
-          "status": "warn"
+          "text": "店休日",
+          "status": "closed"
         }
       ],
-      "address": "山口県下関市豊北町大字角島3042",
-      "tel": "083-250-8733",
+      "address": "山口県下関市豊浦町大字川棚5437（南本館は5429）",
+      "tel": "083-772-2680",
       "officialUrl": "https://www.kawarasoba.jp/"
     },
     {
-      "id": "motonosumi",
-      "name": "元乃隅神社・龍宮の潮吹",
-      "shortName": "元乃隅神社",
+      "id": "kagekiyodo",
+      "name": "景清洞（一般観光コース）",
+      "shortName": "景清洞",
       "category": "scenic",
       "must": true,
       "day": 1,
-      "lat": 34.419752,
-      "lng": 131.062739,
-      "photo": "./trips/yamaguchi-2026/assets/photos/motonosumi.jpg",
-      "guideBadge": "るるぶ P.101",
-      "guideChapterId": "p101",
-      "tagline": "123基の朱色鳥居×日本海・冬の龍宮の潮吹",
-      "desc": "123基の朱色鳥居と冬の「龍宮の潮吹」が圧巻の絶景スポット。12〜2月は土日祝含め参拝可（9:30–16:30・駐車場/売店営業）。【重要・公式情報】鳥居修繕工事（2027年春以降まで）のため現在鳥居はくぐれず、龍宮の潮吹側からの鑑賞となります。また高さ6mの賽銭箱は撤去済みです。",
+      "lat": 34.289593,
+      "lng": 131.326169,
+      "photo": "./trips/yamaguchi-2026/assets/photos/kagekiyodo.jpg",
+      "guideBadge": "るるぶ P.54",
+      "guideChapterId": "p54",
+      "tagline": "平家伝説と化石の鍾乳洞・約700mバリアフリー観光コース",
+      "desc": "壇ノ浦の戦いに敗れた平家の武将・大庭景清が潜んだと伝わる天然記念物の鍾乳洞。総延長約1.5kmのうち入口から約700mの一般観光コースは平坦なバリアフリー構造で歩きやすい。入洞料金は大人1,300円（中学生1,200円・小学生700円）。年中無休（9:00–16:30・増水時閉鎖の場合あり）。",
       "schedule": [
         {
           "label": "12/31",
-          "text": "9:30–16:30（鳥居工事中）",
-          "status": "warn"
+          "text": "9:00–16:30（¥1,300）",
+          "status": "open"
         },
         {
           "label": "1/1",
-          "text": "9:30–16:30（鳥居工事中）",
-          "status": "warn"
+          "text": "9:00–16:30（¥1,300）",
+          "status": "open"
         }
       ],
-      "address": "山口県長門市油谷津黄498",
-      "tel": "0837-26-0708",
-      "officialUrl": "https://nanavi.jp/news/32692/"
+      "address": "山口県美祢市美東町赤3108",
+      "tel": "08396-2-2201",
+      "officialUrl": "https://karusuto.com/spot-information/kagekiyodo/"
     },
     {
       "id": "yamamura-bekkan",
@@ -254,16 +224,16 @@
       "guideBadge": "るるぶ P.106",
       "guideChapterId": "p106",
       "tagline": "創業1925年の老舗宿・pH9.7源泉かけ流し",
-      "desc": "英国BBC「2027年に行くべき世界の20か所」選出の長門湯本温泉の老舗旅館。星空の洋風露天風呂、バレルサウナ、無料足湯を完備。音信川沿いの散策エリアへも徒歩圏内。",
+      "desc": "英国BBC「2027年に行くべき世界の20か所」選出の長門湯本温泉の老舗旅館。星空の洋風露天風呂、バレルサウナ、無料足湯を完備。食事時間はチェックイン時確認。近隣に立ち寄り湯「恩湯」（12/31例年10:00–18:00、1/1例年8:00–22:00 ※要確認）、音信川沿いの散策エリア（足湯・竹林の階段・川床テラス）、初詣の大寧寺（車約3分・終日開放）あり。",
       "schedule": [
         {
           "label": "12/31",
-          "text": "IN 15:00 / 会席夕食",
+          "text": "IN 16:00予定（15:00〜）/ 会席夕食",
           "status": "open"
         },
         {
           "label": "1/1",
-          "text": "朝食 / 09:00迄に出発",
+          "text": "朝食 / 08:30出発",
           "status": "open"
         }
       ],
@@ -282,7 +252,7 @@
       "lng": 131.244991,
       "photo": "./trips/yamaguchi-2026/assets/photos/beppu-benten.jpg",
       "tagline": "日本名水百選・コバルトブルーに輝く神秘の湧水池",
-      "desc": "別府厳島神社の境内にある透明度抜群の湧水池。水温は年間約14℃で環境省の名水百選に選定。常時開放・無料駐車場あり。2日目朝に山村別館から国道316号を南東へ約19分で立ち寄り。",
+      "desc": "別府厳島神社の境内にある透明度抜群の湧水池。水温は年間約14℃で環境省の名水百選に選定。常時開放・無料駐車場あり。2日目朝8:30に山村別館を出発し、国道316号を南東へ約25分で立ち寄り。",
       "schedule": [
         {
           "label": "12/31",
@@ -300,8 +270,38 @@
       "officialUrl": "https://karusuto.com/spot-information/beppubentenike/"
     },
     {
+      "id": "tsunoshima-bridge",
+      "name": "角島大橋・海士ヶ瀬公園",
+      "shortName": "角島大橋",
+      "category": "scenic",
+      "must": true,
+      "day": 2,
+      "lat": 34.347773,
+      "lng": 130.895461,
+      "photo": "./trips/yamaguchi-2026/assets/photos/tsunoshima-bridge.jpg",
+      "guideBadge": "るるぶ P.50",
+      "guideChapterId": "p50",
+      "tagline": "全長1,780m・コバルトブルーの海を渡る絶景橋",
+      "desc": "本州と角島を結ぶ通行無料の絶景橋。海士ヶ瀬公園から橋を眺めたあと角島側へ渡って散策。しおかぜの里のわかめソフトクリーム予定だが、公式発表では12/31・1/1は休館日（1/2〜営業）のため当日営業状況に注意。本州側高台「海士ヶ瀬公園」のウッドデッキが王道撮影スポット（無料駐車場46台）。橋上は駐停車禁止。",
+      "schedule": [
+        {
+          "label": "12/31",
+          "text": "24時間通行可",
+          "status": "open"
+        },
+        {
+          "label": "1/1",
+          "text": "24時間通行可",
+          "status": "open"
+        }
+      ],
+      "address": "山口県下関市豊北町大字神田附野3464-2",
+      "tel": "083-786-0234",
+      "officialUrl": "https://yamaguchi-tourism.jp/spot/detail_11030.html"
+    },
+    {
       "id": "houhoku-michinoeki",
-      "name": "道の駅 北浦街道 豊北",
+      "name": "道の駅 北浦街道 豊北（わくわく亭）",
       "shortName": "道の駅 豊北",
       "category": "food",
       "must": true,
@@ -312,7 +312,7 @@
       "guideBadge": "るるぶ P.50",
       "guideChapterId": "p50",
       "tagline": "元日も営業・海鮮ランチと土産が充実の人気道の駅",
-      "desc": "角島大橋を望む日本海沿いの人気道の駅。元日も10:00–17:00（レストランLO16:00）で休まず営業。2日目の海鮮昼食とお土産買い出しの拠点（大晦日は10:00–15:00・LO14:00）。",
+      "desc": "角島大橋を望む日本海沿いの人気道の駅。元日もレストラン「わくわく亭」を含め10:00–17:00（レストランLO16:00）で休まず営業。2日目の海鮮昼食とお土産買い出しの拠点（大晦日は10:00–15:00・LO14:00）。",
       "schedule": [
         {
           "label": "12/31",
@@ -347,7 +347,7 @@
       },
       {
         "id": "c4",
-        "text": "小銭（お賽銭・駐車場・別府弁天池の給水協力金など）"
+        "text": "小銭（お賽銭・駐車場・別府弁天池の給水協力金・景清洞入洞料など）"
       },
       {
         "id": "c5",
@@ -358,64 +358,52 @@
       {
         "id": "day1",
         "label": "12/31 Thu",
-        "routeLabel": "往路：角島（瓦そば）→ 元乃隅 → 長門湯本",
-        "metrics": "約390km · 車約5.5h",
+        "routeLabel": "往路：瓦そば（川棚）→ 景清洞 → 長門湯本",
+        "metrics": "県内約120km · 高速含め約6.5h",
         "stops": [
           {
-            "time": "07:30",
+            "time": "07:00",
             "spotId": null,
             "title": "出発",
-            "desc": "ゆとりペースで山口・角島エリアへ。",
+            "desc": "高速道路で山口方面へ（福山SA・宮島SAで休憩）。11:35頃に小月ICで高速を降り、川棚温泉へ。",
             "badge": {
               "text": "START",
               "type": "guide"
             },
             "transitMode": "car",
-            "nextTransit": "山陽道・中国道・国道191号 約4h20m（SAで2回休憩）"
+            "nextTransit": "高速（福山SA・宮島SA休憩）→ 11:35頃 小月IC → 川棚温泉へ 約5時間"
           },
           {
-            "time": "11:50",
-            "spotId": "tsunoshima-bridge",
-            "title": "角島大橋・海士ヶ瀬公園",
-            "desc": "海士ヶ瀬公園ウッドデッキで記念撮影（無料P46台・橋上駐停車禁止）→ 全長1,780mの橋を渡って島内へ。",
-            "badge": {
-              "text": "MUST",
-              "type": "warn"
-            },
-            "transitMode": "car",
-            "nextTransit": "角島大橋を渡り島西端へ 約10分（約6km）"
-          },
-          {
-            "time": "12:15",
+            "time": "12:00",
             "spotId": "kawarasoba-takase",
-            "title": "ランチ：元祖 瓦そば たかせ 角島岬店",
-            "desc": "角島灯台すぐそば（旧・夢岬2階）で熱々の瓦そば。通常11:00–16:00（LO15:30）。大晦日の営業は事前電話確認推奨（083-250-8733）。",
+            "title": "昼食：元祖 瓦そば たかせ（川棚本館・南本館）",
+            "desc": "12:00〜13:20。12/31は10:30–17:00（LO16:30・一部限定メニュー）で営業。※1/1は店休日。",
             "badge": {
-              "text": "12/31 要確認",
-              "type": "warn"
+              "text": "12/31 営業○",
+              "type": "open"
             },
             "transitMode": "car",
-            "nextTransit": "角島大橋を戻り日本海沿い 約40分（約34km）"
+            "nextTransit": "13:20〜14:35（約1時間15分目安）：国道491号→小月IC（約15km・30分）→中国道→美祢東JCT（約34.1km）→小郡萩道路→絵堂IC（約12.9km）→県道28・239号で約4km・5分 ※美祢ICでは降りず美祢東JCT→絵堂ICへ"
           },
           {
-            "time": "14:45",
-            "spotId": "motonosumi",
-            "title": "元乃隅神社 ＆ 龍宮の潮吹",
-            "desc": "123基の鳥居と冬の「龍宮の潮吹」。※鳥居修繕工事中のため龍宮の潮吹側から鑑賞（賽銭箱は撤去済み）。",
+            "time": "14:35",
+            "spotId": "kagekiyodo",
+            "title": "景清洞・一般観光コース（14:35〜15:20）",
+            "desc": "入口から約700mの平坦なバリアフリー観光コースを見学（入洞料金 大人1,300円・9:00–16:30 年中無休）。",
             "badge": {
-              "text": "16:30まで",
-              "type": "warn"
+              "text": "¥1,300 · バリアフリー",
+              "type": "open"
             },
             "transitMode": "car",
-            "nextTransit": "一般道 約25〜30分（約21km）"
+            "nextTransit": "15:20〜16:00（約45分目安）：県道239・242号（秋芳洞／別府弁天池方面）→県道31号→国道316号を長門方面へ北上→湯本交差点から長門湯本温泉街へ"
           },
           {
-            "time": "16:30",
+            "time": "16:00",
             "spotId": "yamamura-bekkan",
             "title": "山村別館 チェックイン",
-            "desc": "pH9.7の源泉かけ流し露天風呂と年越し会席でのんびり。",
+            "desc": "チェックイン15:00〜（16:00予定）／12/31会席夕食・1/1朝食（食事時間はチェックイン時確認）。周辺散策候補：恩湯（12/31例年10:00–18:00 ※要確認）、音信川沿い（足湯・竹林の階段・川床テラス）、大寧寺（初詣・車約3分・終日開放）。",
             "badge": {
-              "text": "IN 15:00〜",
+              "text": "IN 16:00予定",
               "type": "open"
             },
             "transitMode": "car",
@@ -426,50 +414,62 @@
       {
         "id": "day2",
         "label": "01/01 Fri",
-        "routeLabel": "復路：別府弁天池 → 道の駅 豊北 → 帰路",
-        "metrics": "約425km · 車約5.8h",
+        "routeLabel": "復路：別府弁天池 → 角島大橋 → 道の駅 豊北 → 帰路",
+        "metrics": "県内約120km · 13:55頃 美祢IC",
         "stops": [
           {
-            "time": "09:00迄",
+            "time": "08:30",
             "spotId": "yamamura-bekkan",
-            "title": "山村別館 出発",
-            "desc": "朝食・朝風呂を済ませて9:00までにチェックアウト。",
+            "title": "宿（長門湯本）出発",
+            "desc": "朝食・朝風呂を済ませて8:30にチェックアウト（通常10:00迄）。",
             "badge": {
-              "text": "09:00発",
+              "text": "08:30発",
               "type": "open"
             },
             "transitMode": "car",
-            "nextTransit": "国道316号経由で南東へ 約19分（約16.5km）"
+            "nextTransit": "国道316号を南東へ 約25分"
           },
           {
-            "time": "09:20",
+            "time": "08:55",
             "spotId": "beppu-benten",
-            "title": "別府弁天池 立ち寄り（09:20〜09:50）",
+            "title": "別府弁天池（08:55〜09:20）",
             "desc": "日本名水百選のコバルトブルー湧水池を散策（常時開放・無料駐車場あり）。",
             "badge": {
               "text": "元旦開放○",
               "type": "open"
             },
             "transitMode": "car",
-            "nextTransit": "国道316号・みのりロード経由で西へ 約1時間（約51.6km）"
+            "nextTransit": "09:20〜10:25 角島大橋へ移動（約1時間5分目安）"
           },
           {
-            "time": "10:50",
+            "time": "10:25",
+            "spotId": "tsunoshima-bridge",
+            "title": "角島大橋・海士ヶ瀬公園 ＆ 角島散策（10:25〜11:25）",
+            "desc": "海士ヶ瀬公園から橋を眺め、角島側へ渡って散策・わかめソフトクリーム＠しおかぜの里予定。※しおかぜの里は公式発表で12/31・1/1休館（1/2〜営業）のため当日要確認。",
+            "badge": {
+              "text": "しおかぜ1/1休館注意",
+              "type": "warn"
+            },
+            "transitMode": "car",
+            "nextTransit": "角島大橋を戻り国道191号へ 約15分"
+          },
+          {
+            "time": "11:40",
             "spotId": "houhoku-michinoeki",
-            "title": "道の駅 北浦街道 豊北（10:50〜12:30）",
-            "desc": "元日営業（10:00〜17:00）の人気道の駅で海鮮ランチとお土産買い物。",
+            "title": "道の駅 北浦街道 豊北「わくわく亭」で昼食（11:40〜12:50）",
+            "desc": "元日営業（10:00–17:00・レストランLO16:00）。海鮮ランチとお土産の買い出し。",
             "badge": {
               "text": "1/1 営業○",
               "type": "open"
             },
             "transitMode": "car",
-            "nextTransit": "山陽道・中国道 約4時間32分＋休憩（約357km）"
+            "nextTransit": "13:00 道の駅を出発 → 13:55頃 美祢ICから高速へ（約55分）"
           },
           {
-            "time": "17:30頃",
+            "time": "13:55頃",
             "spotId": null,
-            "title": "帰着（目安）",
-            "desc": "12:30に豊北を出発し、SA休憩を挟みながら安全運転で帰路へ。",
+            "title": "美祢ICから高速へ（帰路）",
+            "desc": "13:00に道の駅 豊北を出発し、13:55頃に美祢ICから高速道路へ乗って安全運転で帰路へ。",
             "badge": {
               "text": "GOAL",
               "type": "guide"
@@ -484,8 +484,8 @@
   "map": {
     "tilePreset": "gsi",
     "center": [
-      34.34,
-      131.05
+      34.26,
+      131.12
     ],
     "zoom": 10,
     "focusZoom": 13,
@@ -510,16 +510,12 @@
     ],
     "routeCoords": [
       [
-        34.347773,
-        130.895461
+        34.138743,
+        130.937579
       ],
       [
-        34.353215,
-        130.843238
-      ],
-      [
-        34.419752,
-        131.062739
+        34.289593,
+        131.326169
       ],
       [
         34.330829,
@@ -528,6 +524,10 @@
       [
         34.255093,
         131.244991
+      ],
+      [
+        34.347773,
+        130.895461
       ],
       [
         34.310601,
@@ -545,14 +545,6 @@
       "fullPdfSub": "軽量化のため全ページ版はDriveアプリ/別タブで表示",
       "chapters": [
         {
-          "id": "p50",
-          "label": "角島大橋",
-          "page": "P.50",
-          "fileId": "1K9kWWsqBczG4xHHif9DY4sUcP7hQgVGV",
-          "thumbUrl": "https://drive.google.com/thumbnail?id=1K9kWWsqBczG4xHHif9DY4sUcP7hQgVGV&sz=w1200",
-          "viewUrl": "https://drive.google.com/file/d/1K9kWWsqBczG4xHHif9DY4sUcP7hQgVGV/view"
-        },
-        {
           "id": "p38",
           "label": "瓦そば",
           "page": "P.38",
@@ -561,12 +553,12 @@
           "viewUrl": "https://drive.google.com/file/d/1nfWNJaB1wiCA87YbE3umSPfpx9AoEm6P/view"
         },
         {
-          "id": "p101",
-          "label": "元乃隅神社",
-          "page": "P.101",
-          "fileId": "1CqLJld7Yh4zB7a54qkBkuMegLHTV34rK",
-          "thumbUrl": "https://drive.google.com/thumbnail?id=1CqLJld7Yh4zB7a54qkBkuMegLHTV34rK&sz=w1200",
-          "viewUrl": "https://drive.google.com/file/d/1CqLJld7Yh4zB7a54qkBkuMegLHTV34rK/view"
+          "id": "p54",
+          "label": "秋吉台",
+          "page": "P.54",
+          "fileId": "1Pd1db-ptuy9sOhcc-TdJrMrCjRALekwE",
+          "thumbUrl": "https://drive.google.com/thumbnail?id=1Pd1db-ptuy9sOhcc-TdJrMrCjRALekwE&sz=w1200",
+          "viewUrl": "https://drive.google.com/file/d/1Pd1db-ptuy9sOhcc-TdJrMrCjRALekwE/view"
         },
         {
           "id": "p105",
@@ -583,6 +575,14 @@
           "fileId": "1GAw0kJejmWFwoc7tjDubjV3CpLMjS20n",
           "thumbUrl": "https://drive.google.com/thumbnail?id=1GAw0kJejmWFwoc7tjDubjV3CpLMjS20n&sz=w1200",
           "viewUrl": "https://drive.google.com/file/d/1GAw0kJejmWFwoc7tjDubjV3CpLMjS20n/view"
+        },
+        {
+          "id": "p50",
+          "label": "角島大橋",
+          "page": "P.50",
+          "fileId": "1K9kWWsqBczG4xHHif9DY4sUcP7hQgVGV",
+          "thumbUrl": "https://drive.google.com/thumbnail?id=1K9kWWsqBczG4xHHif9DY4sUcP7hQgVGV&sz=w1200",
+          "viewUrl": "https://drive.google.com/file/d/1K9kWWsqBczG4xHHif9DY4sUcP7hQgVGV/view"
         }
       ]
     },
@@ -596,44 +596,30 @@
       ],
       "rows": [
         {
-          "spotId": "tsunoshima-bridge",
-          "name": "角島大橋・海士ヶ瀬公園",
-          "cells": [
-            {
-              "text": "24h開放",
-              "status": "open"
-            },
-            {
-              "text": "24h開放",
-              "status": "open"
-            }
-          ]
-        },
-        {
           "spotId": "kawarasoba-takase",
-          "name": "瓦そば たかせ 角島岬店",
+          "name": "瓦そば たかせ（川棚本館・南本館）",
           "cells": [
             {
-              "text": "11–16時(要確認)",
-              "status": "warn"
+              "text": "10:30–17:00",
+              "status": "open"
             },
             {
-              "text": "要確認",
-              "status": "warn"
+              "text": "店休日",
+              "status": "closed"
             }
           ]
         },
         {
-          "spotId": "motonosumi",
-          "name": "元乃隅神社（鳥居工事中）",
+          "spotId": "kagekiyodo",
+          "name": "景清洞（一般観光コース）",
           "cells": [
             {
-              "text": "9:30–16:30",
-              "status": "warn"
+              "text": "9:00–16:30",
+              "status": "open"
             },
             {
-              "text": "9:30–16:30",
-              "status": "warn"
+              "text": "9:00–16:30",
+              "status": "open"
             }
           ]
         },
@@ -642,11 +628,11 @@
           "name": "山村別館（宿）",
           "cells": [
             {
-              "text": "IN 15:00〜",
+              "text": "IN 16:00予定",
               "status": "open"
             },
             {
-              "text": "09:00迄出発",
+              "text": "08:30出発",
               "status": "open"
             }
           ]
@@ -666,8 +652,22 @@
           ]
         },
         {
+          "spotId": "tsunoshima-bridge",
+          "name": "角島大橋・海士ヶ瀬公園",
+          "cells": [
+            {
+              "text": "24h開放",
+              "status": "open"
+            },
+            {
+              "text": "24h開放",
+              "status": "open"
+            }
+          ]
+        },
+        {
           "spotId": "houhoku-michinoeki",
-          "name": "道の駅 北浦街道 豊北",
+          "name": "道の駅 北浦街道 豊北「わくわく亭」",
           "cells": [
             {
               "text": "10:00–15:00",
@@ -697,15 +697,15 @@
         "label": "西南戦争発祥の瓦そば",
         "photo": "./trips/yamaguchi-2026/assets/photos/kawarasoba.jpg",
         "spotId": "kawarasoba-takase",
-        "detail": "薩摩軍の兵士が瓦で野草や肉を焼いた故事から川棚温泉で誕生。今回は角島灯台すぐそばの「角島岬店」で熱々の瓦そばを堪能予定（大晦日の営業は要電話確認）。"
+        "detail": "薩摩軍の兵士が瓦で野草や肉を焼いた故事から川棚温泉で誕生。川棚温泉の川棚本館・南本館（12/31 10:30–17:00営業・LO16:30）で熱々の瓦そばを堪能。"
       },
       {
-        "id": "d-torii",
-        "stat": "123基",
-        "label": "朱色の鳥居＆冬の龍宮の潮吹",
-        "photo": "./trips/yamaguchi-2026/assets/photos/motonosumi.jpg",
-        "spotId": "motonosumi",
-        "detail": "日本海へ向かって約100m連なる123基の朱色鳥居と、北風の強い冬こそ迫力が増す「龍宮の潮吹」が圧巻。※2026年末は鳥居修繕工事のため鳥居内は通行不可（龍宮の潮吹側から鑑賞可）・賽銭箱は撤去済み。"
+        "id": "d-kagekiyodo",
+        "stat": "約700m",
+        "label": "平家伝説とバリアフリー鍾乳洞",
+        "photo": "./trips/yamaguchi-2026/assets/photos/kagekiyodo.jpg",
+        "spotId": "kagekiyodo",
+        "detail": "総延長約1.5kmのうち入口から約700mの一般観光コースは平坦なバリアフリー構造。平家の武将・大庭景清の伝説が残る天然記念物で、入洞料金は大人1,300円。"
       },
       {
         "id": "d-onsen",
@@ -729,7 +729,36 @@
         "label": "名水百選・別府弁天池",
         "photo": "./trips/yamaguchi-2026/assets/photos/beppu-benten.jpg",
         "spotId": "beppu-benten",
-        "detail": "別府厳島神社の境内にあるコバルトブルーの湧水池。水温は年間を通じて約14℃を保ち、環境省の「名水百選」に選定。2日目朝に山村別館から約19分で立ち寄り。"
+        "detail": "別府厳島神社の境内にあるコバルトブルーの湧水池。水温は年間を通じて約14℃を保ち、環境省の「名水百選」に選定。2日目朝に山村別館から約25分で立ち寄り。"
+      }
+    ],
+    "tipsTitle": "ドライブ経路・現地メモ",
+    "tips": [
+      {
+        "title": "川棚→景清洞は「美祢東JCT→絵堂IC」ルート",
+        "tag": "経路",
+        "body": "たかせから国道491号を南東へ進み小月ICへ（約15km・30分）。中国自動車道・大阪／山口方面に入り、美祢ICでは降りず美祢東JCT（小月IC〜約34.1km）から小郡萩道路・萩方面へ分岐します。絵堂IC（美祢東JCT〜約12.9km）で降り、県道28・239号を秋吉台方面へ約4km・5分で景清洞です。"
+      },
+      {
+        "title": "景清洞→長門湯本の一般道ルート（約45分目安）",
+        "tag": "経路",
+        "body": "景清洞から県道239・242号を秋芳洞／別府弁天池方面へ進み、県道31号経由で国道316号へ。国道316号を長門方面へ北上し、湯本交差点から長門湯本温泉街へ入ります。2日目帰路は13:00に道の駅 豊北を出発し、13:55頃に美祢ICから高速へ乗る予定です。"
+      },
+      {
+        "title": "長門湯本 到着後の周辺散策候補",
+        "tag": "散策",
+        "body": "立ち寄り湯「恩湯」（12/31 例年10:00–18:00、1/1 例年8:00–22:00 ※要確認）、音信川沿いの散策（足湯・竹林の階段・川床テラス）、大寧寺（初詣／宿から車約3分・終日開放）。宿の食事時間はチェックイン時に確認してください。"
+      },
+      {
+        "title": "元日の「しおかぜの里 角島」休館に注意",
+        "tag": "要確認",
+        "body": "2026/12/1付の公式発表では、しおかぜの里 角島は12/31（木）・1/1（金）が休館日（1/2〜営業）となっています。わかめソフトクリームを予定している場合は当日現地で確認し、休館時は次の道の駅 北浦街道 豊北での立ち寄り・代替も想定しておくと安心です。",
+        "links": [
+          {
+            "label": "しおかぜの里 角島 公式",
+            "url": "https://shiokazenosato.jp/"
+          }
+        ]
       }
     ]
   },
@@ -739,28 +768,17 @@
       "./assets/music/yamaguchi-2.mp3"
     ],
     "views": {
-      "tsunoshima-bridge": {
-        "lng": 130.8903,
-        "lat": 34.3505,
-        "range": 700,
-        "tilt": 66,
-        "sound": "waves"
-      },
       "kawarasoba-takase": {
-        "lng": 130.8422,
-        "lat": 34.3529,
-        "range": 320,
-        "tilt": 64,
+        "range": 340,
+        "tilt": 62,
         "lift": 15,
-        "sound": "waves"
+        "sound": "stream"
       },
-      "motonosumi": {
-        "lng": 131.0628,
-        "lat": 34.42,
-        "range": 330,
-        "tilt": 57,
+      "kagekiyodo": {
+        "range": 420,
+        "tilt": 60,
         "lift": 20,
-        "sound": "waves"
+        "sound": "stream"
       },
       "yamamura-bekkan": {
         "range": 300,
@@ -772,6 +790,13 @@
         "tilt": 60,
         "lift": 10,
         "sound": "stream"
+      },
+      "tsunoshima-bridge": {
+        "lng": 130.8903,
+        "lat": 34.3505,
+        "range": 700,
+        "tilt": 66,
+        "sound": "waves"
       },
       "houhoku-michinoeki": {
         "range": 340,
@@ -790,10 +815,10 @@
         "url": "https://commons.wikimedia.org/wiki/File:Tsunoshima_Bridge_(32994549311).jpg"
       },
       {
-        "label": "元乃隅神社",
-        "author": "yuki5287",
-        "license": "CC BY 2.0",
-        "url": "https://commons.wikimedia.org/wiki/File:Motonosumi_Shrine,_Nagato;_March_2017_(01).jpg"
+        "label": "景清洞",
+        "author": "ノボホショコロトソ",
+        "license": "CC BY 4.0",
+        "url": "https://commons.wikimedia.org/wiki/File:Kagekiyo-do_20261130_04.jpg"
       },
       {
         "label": "長門湯本温泉街",
