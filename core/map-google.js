@@ -47,13 +47,15 @@ export async function createGoogleEngine(el, { center, zoom, dark, isCurrent }) 
   let frame = 0;
 
   class HtmlPin extends OverlayView {
-    constructor({ lat, lng, node, z = 1 }) {
+    constructor({ id = null, lat, lng, node, z = 1 }) {
       super();
+      this.id = id;
+      this.baseZ = z;
       this.at = new window.google.maps.LatLng(lat, lng);
       this.node = node;
       node.style.position = 'absolute';
-      node.style.transform = 'translate(-50%, -50%)';
-      node.style.zIndex = z;
+      node.style.translate = '-50% -50%';
+      node.style.zIndex = String(z);
       OverlayView.preventMapHitsAndGesturesFrom(node);
       this.setMap(map);
     }
@@ -96,6 +98,13 @@ export async function createGoogleEngine(el, { center, zoom, dark, isCurrent }) 
     setPins(list) {
       pins.forEach((p) => p.setMap(null));
       pins = list.map((p) => new HtmlPin(p));
+    },
+    setSelectedPin(id) {
+      pins.forEach((p) => {
+        const active = id !== null && p.id === id;
+        p.node.classList.toggle('is-selected', active);
+        p.node.style.zIndex = String(active ? 10 : p.baseZ);
+      });
     },
     setRoute(segments, { color, casing }) {
       lines.forEach((l) => l.setMap(null));

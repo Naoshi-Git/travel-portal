@@ -93,6 +93,7 @@ export async function createLeafletEngine(el, { center, zoom, preset }) {
   map.attributionControl.setPrefix(false);
   const routeLayer = L.layerGroup().addTo(map);
   const pinLayer = L.layerGroup().addTo(map);
+  let markers = [];
   let tiles = null;
   let user = null;
 
@@ -116,7 +117,17 @@ export async function createLeafletEngine(el, { center, zoom, preset }) {
     },
     setPins(list) {
       pinLayer.clearLayers();
-      list.forEach(({ lat, lng, node, z = 1 }) => L.marker([lat, lng], { icon: nodeIcon(node), keyboard: false, zIndexOffset: z * 100 }).addTo(pinLayer));
+      markers = list.map(({ id = null, lat, lng, node, z = 1 }) => {
+        const marker = L.marker([lat, lng], { icon: nodeIcon(node), keyboard: false, zIndexOffset: z * 100 }).addTo(pinLayer);
+        return { id, marker, node, baseZ: z };
+      });
+    },
+    setSelectedPin(id) {
+      markers.forEach((m) => {
+        const active = id !== null && m.id === id;
+        m.node.classList.toggle('is-selected', active);
+        m.marker.setZIndexOffset(active ? 10000 : m.baseZ * 100);
+      });
     },
     setRoute(segments, { color, casing }) {
       routeLayer.clearLayers();
@@ -131,15 +142,17 @@ export async function createLeafletEngine(el, { center, zoom, preset }) {
       if (!at) return;
       const node = document.createElement('div');
       node.className = 'tp-user-dot';
-      user = L.marker([at.lat, at.lng], { icon: L.divIcon({ className: '', html: node, iconSize: [18, 18] }), interactive: false }).addTo(map);
+      user = L.marker([at.lat, at.lng], { icon: L.divIcon({ className: '', html: node, iconSize: [18, 18] }), interactive: false, zIndexOffset: 500 }).addTo(map);
     },
     fit(points, pad, animate) {
       if (!points.length) return;
+      map.stop();
       const opts = { paddingTopLeft: [pad.left, pad.top], paddingBottomRight: [pad.right, pad.bottom], maxZoom: 15 };
       if (animate) map.flyToBounds(points, { ...opts, duration: 0.6 });
       else map.fitBounds(points, { ...opts, animate: false });
     },
     focus(at, targetZoom, offsetY, animate) {
+      map.stop();
       const z = Math.max(map.getZoom(), targetZoom);
       const p = map.project([at.lat, at.lng], z);
       const c = map.unproject([p.x, p.y + offsetY], z);

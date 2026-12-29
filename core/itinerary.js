@@ -14,6 +14,11 @@ function flattenStops(trip, courseMap = {}) {
   });
 }
 
+const transitText = (v) =>
+  Array.isArray(v)
+    ? v.map((x) => (typeof x === 'string' ? x : typeof x?.text === 'string' ? x.text : '').trim()).filter(Boolean).join(' → ')
+    : (typeof v === 'string' ? v.trim() : '');
+
 /**
  * 地点を初めて訪れる順に並べる。拠点の宿のように何度も戻る地点は最初の1回だけ残す。
  * 予定表に地点がなければ spots の並びをそのまま使う。
@@ -33,7 +38,7 @@ export function buildTour(trip, courseMap = {}) {
         arriveBy: tour.length ? transit : null
       });
     }
-    if (spot || tour.length) transit = { mode: stop.transitMode || 'car', text: stop.nextTransit || '' };
+    if (spot || tour.length) transit = { mode: stop.transitMode || 'car', text: transitText(stop.nextTransit) };
   }
   if (tour.length) return tour;
   return [...spots.values()].map((spot) => ({ spot, when: '', arriveBy: null }));

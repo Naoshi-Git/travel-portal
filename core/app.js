@@ -32,6 +32,10 @@ const SVG_ICONS = {
   flight: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>',
   walk: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M10 21l2-7 3 3v4M9 12l3-3 3 2 3 1M8 17l2-5"/></svg>',
   ferry: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16l2-6h12l2 6M2 19c2 1 4 1 6 0s4-1 6 0 4 1 6 0M9 10V6h6v4"/></svg>',
+  highway: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20L9 4M20 20L15 4M12 6v2M12 11v2M12 16v3"/></svg>',
+  rest: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h12v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V9z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2M7 4v2M11 4v2"/></svg>',
+  branch: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20V5M6 13c0-3 3-4 6-4h6"/><path d="M15 6l3 3-3 3M3.5 7.5L6 5l2.5 2.5"/></svg>',
+  warn: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>',
   clock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   wallet: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M16 12h2"/></svg>',
   calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
@@ -55,8 +59,47 @@ const TRANSIT_ICON_MAP = {
   flight: SVG_ICONS.flight,
   walk: SVG_ICONS.walk,
   ferry: SVG_ICONS.ferry,
-  car: SVG_ICONS.car
+  car: SVG_ICONS.car,
+  highway: SVG_ICONS.highway,
+  rest: SVG_ICONS.rest,
+  branch: SVG_ICONS.branch,
+  clock: SVG_ICONS.clock,
+  warn: SVG_ICONS.warn
 };
+
+const getTransitIcon = (mode) => (Object.hasOwn(TRANSIT_ICON_MAP, mode) ? TRANSIT_ICON_MAP[mode] : SVG_ICONS.car);
+
+function renderTransitHtml(st) {
+  const raw = st.nextTransit;
+  const fallbackMode = st.transitMode || 'car';
+  if (!raw) return '<div style="height:10px;"></div>';
+  if (!Array.isArray(raw)) {
+    const text = typeof raw === 'string' ? raw.trim() : '';
+    if (!text) return '<div style="height:10px;"></div>';
+    return `<div class="tl-transit">${getTransitIcon(fallbackMode)}<span>${esc(text)}</span></div>`;
+  }
+  const steps = raw
+    .map((item) => {
+      if (typeof item === 'string') {
+        const text = item.trim();
+        return text ? { text, mode: fallbackMode, tone: '' } : null;
+      }
+      if (!item || typeof item !== 'object') return null;
+      const text = typeof item.text === 'string' ? item.text.trim() : '';
+      if (!text) return null;
+      const mode = item.mode || fallbackMode;
+      const tone = item.tone || (mode === 'warn' ? 'warn' : '');
+      return { text, mode, tone };
+    })
+    .filter(Boolean);
+  if (!steps.length) return '<div style="height:10px;"></div>';
+  const renderItem = (step, asListItem) => {
+    const cls = step.tone === 'warn' ? 'tl-transit is-warn' : 'tl-transit';
+    return `<div class="${cls}"${asListItem ? ' role="listitem"' : ''}>${getTransitIcon(step.mode)}<span>${esc(step.text)}</span></div>`;
+  };
+  if (steps.length === 1) return renderItem(steps[0], false);
+  return `<div class="tl-transit-stack" role="list" aria-label="移動ステップ">${steps.map((s) => renderItem(s, true)).join('')}</div>`;
+}
 
 const QUICK_ICON_MAP = {
   plan: SVG_ICONS.calendar,
@@ -1068,7 +1111,6 @@ function renderPlan() {
   const stopsHtml = (activeCourse.stops || [])
     .map((st) => {
       const spot = st.spotId ? trip.spots?.find((x) => x.id === st.spotId) : null;
-      const transitIcon = TRANSIT_ICON_MAP[st.transitMode] || SVG_ICONS.car;
       return `
         <div class="tl-item">
           <div class="tl-time-col">
@@ -1090,7 +1132,7 @@ function renderPlan() {
                 <p class="tl-desc">${esc(st.desc)}</p>
               </div>
             </div>
-            ${st.nextTransit ? `<div class="tl-transit">${transitIcon}<span>${esc(st.nextTransit)}</span></div>` : '<div style="height:10px;"></div>'}
+            ${renderTransitHtml(st)}
           </div>
         </div>
       `;

@@ -35,6 +35,15 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
   let route = null;
   let resizeObserver = null;
   let session = 0;
+  let carouselAbort = null;
+  let scrollRaf = 0;
+  let scrollSettleTimer = 0;
+  let scrollLockUntil = 0;
+  let suppressChipClickUntil = 0;
+  let isPointerDragging = false;
+  let userScrolled = false;
+  let wheelAccum = 0;
+  let wheelStepUntil = 0;
 
   const mapEl = () => document.getElementById('trip-map');
   const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
@@ -55,13 +64,18 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
 
   function carouselHtml(spots) {
     return spots
-      .map((s) => {
+      .map((s, i) => {
         const sub = state.userLoc
           ? `現在地から ${haversineKm(state.userLoc.lat, state.userLoc.lng, s.lat, s.lng).toFixed(1)} km`
           : s.mapSubline || (s.schedule?.[0] ? `${s.schedule[0].label} ${s.schedule[0].text}` : '');
+        const selected = s.id === state.selectedSpotId;
+        const numCls = s.must ? 'is-must' : PIN_CLASS[s.category] || '';
         return `
-          <div class="map-spot-chip ${s.id === state.selectedSpotId ? 'is-selected' : ''}" data-focus-spot="${esc(s.id)}" role="button" tabindex="0" aria-label="${esc(s.shortName)} — ${esc(s.tagline)}">
-            <img src="${esc(s.photo)}" alt="" loading="lazy" decoding="async">
+          <div class="map-spot-chip ${selected ? 'is-selected' : ''}" data-focus-spot="${esc(s.id)}" role="button" tabindex="0"${selected ? ' aria-current="true"' : ''} aria-label="${esc(s.shortName)} — ${esc(s.tagline)}">
+            <div class="map-spot-thumb-wrap">
+              <img src="${esc(s.photo)}" alt="" loading="lazy" decoding="async" draggable="false">
+              <span class="map-spot-num ${numCls}" aria-hidden="true">${i + 1}</span>
+            </div>
             <div class="map-spot-chip-body">
               <div class="map-spot-chip-name">${esc(s.shortName)}</div>
               <div class="map-spot-chip-meta">${esc(s.tagline)}</div>
@@ -138,9 +152,10 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
         node.setAttribute('aria-label', s.shortName);
         node.title = s.shortName;
         node.addEventListener('click', () => focusSpot(s.id, { openDetail: true }));
-        return { lat: s.lat, lng: s.lng, node, z: s.must ? 3 : 2 };
+        return { id: s.id, lat: s.lat, lng: s.lng, node, z: s.must ? 3 : 2 };
       })
     );
+    engine.setSelectedPin?.(state.selectedSpotId);
   }
 
   /** カードやシートに隠れていない範囲の下端（地図要素の上端からの px） */
@@ -159,14 +174,59 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
     engine.focus(spot, trip?.map?.focusZoom || 13, Math.round(el.clientHeight / 2 - y), canAnimate(animate));
   }
 
-  function scrollToChip(id) {
-    document.querySelector(`.map-spot-chip[data-focus-spot="${CSS.escape(id)}"]`)
-      ?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+  function syncSelectionVisuals(spotId) {
+    document.querySelectorAll('.map-spot-chip').forEach((c) => {
+      const active = spotId !== null && c.dataset.focusSpot === spotId;
+      c.classList.toggle('is-selected', active);
+      if (active) c.setAttribute('aria-current', 'true');
+      else c.removeAttribute('aria-current');
+    });
+    engine?.setSelectedPin?.(spotId);
+  }
+
+  function nearestChip(carousel) {
+    const chips = carousel.querySelectorAll('.map-spot-chip');
+    if (!chips.length) return null;
+    const mid = carousel.scrollLeft + carousel.clientWidth / 2;
+    let best = null;
+    let bestDist = Infinity;
+    chips.forEach((chip) => {
+      const dist = Math.abs(chip.offsetLeft + chip.offsetWidth / 2 - mid);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = chip;
+      }
+    });
+    return best;
+  }
+
+  function scrollToChip(id, { animate = true } = {}) {
+    const carousel = document.getElementById('map-carousel');
+    const card = carousel?.querySelector(`.map-spot-chip[data-focus-spot="${CSS.escape(id)}"]`);
+    if (!carousel || !card) return;
+    const useAnim = canAnimate(animate);
+    const left = Math.max(0, card.offsetLeft - (carousel.clientWidth - card.offsetWidth) / 2);
+    userScrolled = false;
+    scrollLockUntil = performance.now() + (useAnim ? Math.min(1200, 450 + Math.abs(left - carousel.scrollLeft) * 0.2) : 180);
+    carousel.scrollTo({ left, behavior: useAnim ? 'smooth' : 'auto' });
+  }
+
+  function commitSnappedSpot() {
+    if (!userScrolled) return;
+    const carousel = document.getElementById('map-carousel');
+    if (!carousel) return;
+    const chip = nearestChip(carousel);
+    const spotId = chip?.dataset.focusSpot;
+    if (!spotId || spotId === state.selectedSpotId) return;
+    state.selectedSpotId = spotId;
+    syncSelectionVisuals(spotId);
+    const spot = trip?.spots?.find((s) => s.id === spotId);
+    if (spot) centerSpot(spot, { animate: true });
   }
 
   function focusSpot(spotId, { openDetail = false } = {}) {
     state.selectedSpotId = spotId;
-    document.querySelectorAll('.map-spot-chip').forEach((c) => c.classList.toggle('is-selected', c.dataset.focusSpot === spotId));
+    syncSelectionVisuals(spotId);
     scrollToChip(spotId);
     if (openDetail) openSpotSheet(spotId, { fromMap: true });
     else centerSpot(trip?.spots?.find((s) => s.id === spotId));
@@ -181,13 +241,22 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
   function updateInPlace({ animate = true } = {}) {
     const spots = filteredSpots();
     const carousel = document.getElementById('map-carousel');
+    const selected = spots.find((s) => s.id === state.selectedSpotId);
+    cancelAnimationFrame(scrollRaf);
+    scrollRaf = 0;
+    clearTimeout(scrollSettleTimer);
+    userScrolled = false;
+    scrollLockUntil = performance.now() + 250;
     if (carousel) {
       carousel.innerHTML = carouselHtml(spots);
       bindCarouselEvents();
-      carousel.scrollTo({ left: 0 });
+      if (selected) {
+        if (carousel.clientWidth) scrollToChip(selected.id, { animate: false });
+        else requestAnimationFrame(() => scrollToChip(selected.id, { animate: false }));
+      } else {
+        carousel.scrollTo({ left: 0, behavior: 'auto' });
+      }
     }
-    const selected = spots.find((s) => s.id === state.selectedSpotId);
-    if (selected) requestAnimationFrame(() => scrollToChip(selected.id));
     if (!engine) return;
     drawPins();
     engine.setUser(state.userLoc);
@@ -221,11 +290,153 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
   function bindCarouselEvents() {
     document.querySelectorAll('#map-carousel [data-focus-spot]').forEach((card) => {
       const activate = () => focusSpot(card.dataset.focusSpot, { openDetail: state.selectedSpotId === card.dataset.focusSpot });
-      card.addEventListener('click', activate);
+      card.addEventListener('click', () => {
+        if (performance.now() < suppressChipClickUntil) return;
+        activate();
+      });
       card.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
       });
     });
+  }
+
+  function bindCarouselTrack() {
+    carouselAbort?.abort();
+    const carousel = document.getElementById('map-carousel');
+    if (!carousel) return;
+    carouselAbort = new AbortController();
+    const sig = { signal: carouselAbort.signal };
+
+    carousel.addEventListener('touchstart', () => {
+      userScrolled = true;
+      scrollLockUntil = 0;
+    }, { ...sig, passive: true });
+
+    carousel.addEventListener('scroll', () => {
+      if (!userScrolled || performance.now() < scrollLockUntil) return;
+      if (!scrollRaf) {
+        scrollRaf = requestAnimationFrame(() => {
+          scrollRaf = 0;
+          if (!userScrolled || performance.now() < scrollLockUntil) return;
+          const chip = nearestChip(carousel);
+          if (chip?.dataset.focusSpot) syncSelectionVisuals(chip.dataset.focusSpot);
+        });
+      }
+      if (!isPointerDragging) {
+        clearTimeout(scrollSettleTimer);
+        scrollSettleTimer = setTimeout(commitSnappedSpot, 140);
+      }
+    }, { ...sig, passive: true });
+
+    carousel.addEventListener('scrollend', () => {
+      if (isPointerDragging || !userScrolled || performance.now() < scrollLockUntil) return;
+      clearTimeout(scrollSettleTimer);
+      commitSnappedSpot();
+    }, { ...sig, passive: true });
+
+    let mouseDown = false;
+    let pointerId = null;
+    let startX = 0;
+    let startLeft = 0;
+
+    carousel.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      userScrolled = true;
+      scrollLockUntil = 0;
+      mouseDown = true;
+      isPointerDragging = false;
+      pointerId = e.pointerId;
+      startX = e.clientX;
+      startLeft = carousel.scrollLeft;
+      clearTimeout(scrollSettleTimer);
+    }, sig);
+
+    carousel.addEventListener('pointermove', (e) => {
+      if (!mouseDown || e.pointerId !== pointerId) return;
+      const dx = e.clientX - startX;
+      if (!isPointerDragging && Math.abs(dx) > 6) {
+        isPointerDragging = true;
+        carousel.classList.add('is-dragging');
+        try { carousel.setPointerCapture(e.pointerId); } catch {}
+      }
+      if (isPointerDragging) {
+        scrollLockUntil = performance.now() + 120;
+        carousel.scrollLeft = startLeft - dx;
+      }
+    }, sig);
+
+    const endMouseDrag = (e) => {
+      if (!mouseDown || (e.pointerId !== undefined && e.pointerId !== pointerId)) return;
+      const wasDragging = isPointerDragging;
+      const capturedId = pointerId;
+      mouseDown = false;
+      isPointerDragging = false;
+      pointerId = null;
+      carousel.classList.remove('is-dragging');
+      if (wasDragging && capturedId !== null) {
+        try {
+          if (carousel.hasPointerCapture?.(capturedId)) carousel.releasePointerCapture(capturedId);
+        } catch {}
+        suppressChipClickUntil = performance.now() + 250;
+        const chip = nearestChip(carousel);
+        const spotId = chip?.dataset.focusSpot;
+        if (spotId) {
+          state.selectedSpotId = spotId;
+          syncSelectionVisuals(spotId);
+          scrollToChip(spotId, { animate: true });
+          const spot = trip?.spots?.find((s) => s.id === spotId);
+          if (spot) centerSpot(spot, { animate: true });
+        }
+      }
+    };
+    carousel.addEventListener('pointerup', endMouseDrag, sig);
+    carousel.addEventListener('pointercancel', endMouseDrag, sig);
+    carousel.addEventListener('lostpointercapture', endMouseDrag, sig);
+
+    carousel.addEventListener('wheel', (e) => {
+      const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? carousel.clientWidth : 1;
+      const dx = e.deltaX * unit;
+      const dy = e.deltaY * unit;
+      if (Math.abs(dy) > Math.abs(dx) && dy !== 0) {
+        e.preventDefault();
+        const chips = [...carousel.querySelectorAll('.map-spot-chip')];
+        if (!chips.length) return;
+        const now = performance.now();
+        if (now < wheelStepUntil) return;
+        if (wheelAccum !== 0 && Math.sign(dy) !== Math.sign(wheelAccum)) wheelAccum = 0;
+        wheelAccum += dy;
+        if (Math.abs(wheelAccum) < 40) return;
+        const dir = wheelAccum > 0 ? 1 : -1;
+        wheelAccum = 0;
+        wheelStepUntil = now + 220;
+        const curChip = state.selectedSpotId
+          ? chips.find((c) => c.dataset.focusSpot === state.selectedSpotId) || nearestChip(carousel)
+          : nearestChip(carousel);
+        const curIdx = Math.max(0, chips.indexOf(curChip));
+        const nextIdx = Math.max(0, Math.min(chips.length - 1, curIdx + dir));
+        const target = chips[nextIdx];
+        if (target && target.dataset.focusSpot !== state.selectedSpotId) {
+          focusSpot(target.dataset.focusSpot, { openDetail: false });
+        }
+      } else if (dx !== 0) {
+        userScrolled = true;
+        scrollLockUntil = 0;
+      }
+    }, { ...sig, passive: false });
+
+    carousel.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const chips = [...carousel.querySelectorAll('.map-spot-chip')];
+      if (!chips.length) return;
+      e.preventDefault();
+      const curEl = document.activeElement?.closest?.('.map-spot-chip') || nearestChip(carousel);
+      const curIdx = Math.max(0, chips.indexOf(curEl));
+      const nextIdx = Math.max(0, Math.min(chips.length - 1, curIdx + (e.key === 'ArrowRight' ? 1 : -1)));
+      const nextChip = chips[nextIdx];
+      if (!nextChip) return;
+      focusSpot(nextChip.dataset.focusSpot, { openDetail: false });
+      nextChip.focus({ preventScroll: true });
+    }, sig);
   }
 
   function bindEvents() {
@@ -239,7 +450,6 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
       });
       updateInPlace();
     }));
-    bindCarouselEvents();
     document.getElementById('btn-locate-me')?.addEventListener('click', requestLocation);
     document.getElementById('btn-toggle-layer')?.addEventListener('click', (e) => {
       const photo = state.mapLayer !== 'photo';
@@ -258,6 +468,18 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
   /* ---- 生成と破棄 ---- */
   function destroy() {
     session++;
+    carouselAbort?.abort();
+    carouselAbort = null;
+    cancelAnimationFrame(scrollRaf);
+    scrollRaf = 0;
+    clearTimeout(scrollSettleTimer);
+    scrollSettleTimer = 0;
+    scrollLockUntil = 0;
+    suppressChipClickUntil = 0;
+    isPointerDragging = false;
+    userScrolled = false;
+    wheelAccum = 0;
+    wheelStepUntil = 0;
     resizeObserver?.disconnect();
     resizeObserver = null;
     engine?.destroy();
@@ -317,6 +539,8 @@ export function createMapController({ esc, icons, showToast, openSpotSheet }) {
     state = nextState;
     const el = mapEl();
     if (!el) return;
+    bindCarouselTrack();
+    bindCarouselEvents();
     startEngine();
     loadRoute(trip.id);
     resizeObserver = new ResizeObserver(() => engine?.resize());

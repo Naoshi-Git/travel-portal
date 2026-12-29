@@ -168,6 +168,7 @@ function validateTripData(data, relPath, { isTemplate = false, manifestEntry = n
     }
   }
 
+  const TRANSIT_MODES = new Set(['car', 'train', 'bus', 'flight', 'walk', 'ferry', 'highway', 'rest', 'branch', 'clock', 'warn']);
   const dayIds = new Set();
   for (const d of data.plan?.days || []) {
     if (!d.id || !d.label) fail(`[SCHEMA] ${ctx}: plan day missing id/label`);
@@ -179,6 +180,31 @@ function validateTripData(data, relPath, { isTemplate = false, manifestEntry = n
     for (const st of stopLists) {
       if (st.spotId && !spotIds.has(st.spotId)) {
         fail(`[REF] ${ctx}: plan day "${d.id}" stop "${st.title}" references unknown spotId "${st.spotId}"`);
+      }
+      if (st.nextTransit !== null && st.nextTransit !== undefined) {
+        if (typeof st.nextTransit === 'string') {
+          if (!st.nextTransit.trim()) fail(`[SCHEMA] ${ctx}: plan day "${d.id}" stop "${st.title}" has empty nextTransit`);
+        } else if (Array.isArray(st.nextTransit)) {
+          st.nextTransit.forEach((step, idx) => {
+            if (typeof step === 'string') {
+              if (!step.trim()) fail(`[SCHEMA] ${ctx}: plan day "${d.id}" stop "${st.title}" nextTransit[${idx}] is empty`);
+            } else if (step && typeof step === 'object') {
+              if (typeof step.text !== 'string' || !step.text.trim()) {
+                fail(`[SCHEMA] ${ctx}: plan day "${d.id}" stop "${st.title}" nextTransit[${idx}].text must be non-empty string`);
+              }
+              if (step.mode !== undefined && !TRANSIT_MODES.has(step.mode)) {
+                fail(`[SCHEMA] ${ctx}: plan day "${d.id}" stop "${st.title}" nextTransit[${idx}].mode invalid "${step.mode}"`);
+              }
+              if (step.tone !== undefined && !['warn', 'default'].includes(step.tone)) {
+                fail(`[SCHEMA] ${ctx}: plan day "${d.id}" stop "${st.title}" nextTransit[${idx}].tone invalid "${step.tone}"`);
+              }
+            } else {
+              fail(`[SCHEMA] ${ctx}: plan day "${d.id}" stop "${st.title}" nextTransit[${idx}] must be string or object`);
+            }
+          });
+        } else {
+          fail(`[SCHEMA] ${ctx}: plan day "${d.id}" stop "${st.title}" nextTransit must be string, array, or null`);
+        }
       }
     }
   }
