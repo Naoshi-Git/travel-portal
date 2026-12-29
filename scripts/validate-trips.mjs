@@ -26,7 +26,7 @@ const warn = (msg) => warnings.push(msg);
 const readText = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const exists = (rel) => fs.existsSync(path.join(ROOT, rel));
 
-function walkFiles(dir, ignoreDirs = new Set(['.git', 'node_modules'])) {
+function walkFiles(dir, ignoreDirs = new Set(['.git', 'node_modules', '.playwright-mcp', '_site'])) {
   const out = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (ignoreDirs.has(entry.name)) continue;
